@@ -1,10 +1,53 @@
 import AppKit
+import UniformTypeIdentifiers
 
 /// A borderless, always-on-top window that holds a pinned image. Unlike a plain
 /// borderless `NSWindow` it can become key, so it receives keystrokes: Esc
 /// or X closes it.
 final class PinWindow: NSWindow {
     override var canBecomeKey: Bool { true }
+
+    /// Opacity chosen by the user, 0.1–1. Click-through dims an opaque pin
+    /// to half so the content underneath shows, then restores this value.
+    var pinOpacity: CGFloat = 1 {
+        didSet {
+            pinOpacity = PinWindow.clampedOpacity(pinOpacity)
+            applyAlpha()
+        }
+    }
+
+    /// While on, clicks and scrolls pass to the windows underneath. The pin
+    /// can no longer be clicked, so it is turned off from the Clip menu.
+    private(set) var isClickThrough = false
+
+    static let opacitySteps: [CGFloat] = [1, 0.8, 0.6, 0.4, 0.2]
+    static let clickThroughOpacity: CGFloat = 0.5
+
+    static func clampedOpacity(_ value: CGFloat) -> CGFloat {
+        guard value.isFinite else { return 1 }
+        return min(1, max(0.1, value))
+    }
+
+    static func effectiveAlpha(opacity: CGFloat, clickThrough: Bool) -> CGFloat {
+        let opacity = clampedOpacity(opacity)
+        guard clickThrough, opacity > 0.99 else { return opacity }
+        return clickThroughOpacity
+    }
+
+    func setClickThrough(_ enabled: Bool) {
+        guard enabled != isClickThrough else { return }
+        isClickThrough = enabled
+        ignoresMouseEvents = enabled
+        applyAlpha()
+        if enabled, isKeyWindow {
+            resignKey()
+        }
+        PinWindowManager.shared.clickThroughDidChange()
+    }
+
+    private func applyAlpha() {
+        alphaValue = PinWindow.effectiveAlpha(opacity: pinOpacity, clickThrough: isClickThrough)
+    }
 
     override func keyDown(with event: NSEvent) {
         switch event.keyCode {
@@ -17,9 +60,13 @@ final class PinWindow: NSWindow {
 
     /// Tears the window down and drops it from the manager so it deallocates.
     func dismiss() {
+        let wasClickThrough = isClickThrough
         orderOut(nil)
         contentView = nil
         PinWindowManager.shared.remove(self)
+        if wasClickThrough {
+            PinWindowManager.shared.clickThroughDidChange()
+        }
     }
 }
 
@@ -41,6 +88,32 @@ enum PinLauncher {
             size: size,
             origin: frameOrigin
         )
+    }
+
+    /// Pins the image on the clipboard: image data, or an image file copied
+    /// in Finder. Shows a toast when the clipboard holds no image.
+    static func pinClipboardImage() {
+        guard let image = clipboardImage(from: .general) else {
+            ToastWindow.show(message: L10n.pinClipboardNoImage, on: activeScreen())
+            return
+        }
+        pin(image: image)
+    }
+
+    static func clipboardImage(from pasteboard: NSPasteboard) -> NSImage? {
+        let options: [NSPasteboard.ReadingOptionKey: Any] = [
+            .urlReadingFileURLsOnly: true,
+            .urlReadingContentsConformToTypes: [UTType.image.identifier],
+        ]
+        if let url = (pasteboard.readObjects(forClasses: [NSURL.self], options: options) as? [URL])?.first,
+           let image = NSImage(contentsOf: url), image.isValid {
+            return image
+        }
+        // A copied file that is not an image must not pin its Finder icon.
+        if pasteboard.types?.contains(.fileURL) == true { return nil }
+        guard let image = NSImage(pasteboard: pasteboard), image.isValid,
+              image.size.width >= 1, image.size.height >= 1 else { return nil }
+        return image
     }
 
     private static func makeWindow(
@@ -189,6 +262,25 @@ final class PinWindowManager {
     func remove(_ window: NSWindow) {
         windows.removeAll { $0 === window }
     }
+
+    var hasClickThroughPins: Bool {
+        windows.contains { ($0 as? PinWindow)?.isClickThrough == true }
+    }
+
+    /// Turns click-through off on every pin so they take the mouse again.
+    func restoreMouseForAllPins() {
+        for case let pin as PinWindow in windows where pin.isClickThrough {
+            pin.setClickThrough(false)
+        }
+    }
+
+    func clickThroughDidChange() {
+        NotificationCenter.default.post(name: .pinClickThroughDidChange, object: nil)
+    }
+}
+
+extension Notification.Name {
+    static let pinClickThroughDidChange = Notification.Name("ClipPinClickThroughDidChange")
 }
 
 // MARK: - Pin Content View (zoomable image with floating controls)
@@ -869,6 +961,10 @@ final class PinContentView: NSView, NSDraggingSource {
         if handleOCRKeyEquivalent(event) {
             return
         }
+        if let opacity = Self.opacity(forDigitKey: event) {
+            pinWindow?.pinOpacity = opacity
+            return
+        }
         switch event.keyCode {
         case 7, 53: // X, Esc
             pinWindow?.dismiss()
@@ -905,6 +1001,14 @@ final class PinContentView: NSView, NSDraggingSource {
         }
     }
 
+    /// 1–9 set opacity to 10–90%, 0 back to 100%. Only bare digit keys.
+    static func opacity(forDigitKey event: NSEvent) -> CGFloat? {
+        let mods = event.modifierFlags.intersection([.command, .option, .control, .shift])
+        guard mods.isEmpty, let chars = event.charactersIgnoringModifiers,
+              chars.count == 1, let digit = Int(chars) else { return nil }
+        return digit == 0 ? 1 : CGFloat(digit) / 10
+    }
+
     /// Edit > Copy (⌘C) copies the pinned image unless OCR text selection
     /// already handled the shortcut.
     @objc func copy(_ sender: Any?) {
@@ -931,8 +1035,37 @@ final class PinContentView: NSView, NSDraggingSource {
             add(L10n.pinMenuActualSize, #selector(contextActualSize))
         }
         menu.addItem(.separator())
+        let opacityItem = NSMenuItem(title: L10n.pinMenuOpacity, action: nil, keyEquivalent: "")
+        let opacityMenu = NSMenu()
+        let current = pinWindow?.pinOpacity ?? 1
+        for step in PinWindow.opacitySteps {
+            let item = NSMenuItem(
+                title: "\(Int((step * 100).rounded()))%",
+                action: #selector(contextSetOpacity(_:)),
+                keyEquivalent: ""
+            )
+            item.target = self
+            item.representedObject = step
+            item.state = abs(step - current) < 0.01 ? .on : .off
+            opacityMenu.addItem(item)
+        }
+        opacityItem.submenu = opacityMenu
+        menu.addItem(opacityItem)
+        add(L10n.pinMenuClickThrough, #selector(contextClickThrough))
+        menu.addItem(.separator())
         add(L10n.pinMenuClose, #selector(contextClose))
         return menu
+    }
+
+    @objc private func contextSetOpacity(_ sender: NSMenuItem) {
+        guard let step = sender.representedObject as? CGFloat else { return }
+        pinWindow?.pinOpacity = step
+    }
+
+    @objc private func contextClickThrough() {
+        guard let pinWindow else { return }
+        pinWindow.setClickThrough(true)
+        ToastWindow.show(message: L10n.pinClickThroughOn, on: pinWindow.screen ?? NSScreen.main)
     }
 
     @objc private func contextCopy() { copyPinnedImage() }

@@ -14,6 +14,7 @@ final class HotkeyManager {
     private var recordHotKeyRef: EventHotKeyRef?
     private var fullScreenScreenshotHotKeyRef: EventHotKeyRef?
     private var colorPickerHotKeyRef: EventHotKeyRef?
+    private var pinClipboardHotKeyRef: EventHotKeyRef?
     private var callback: ((CaptureTriggerContext) -> Void)?
     private var quickPinCallback: (() -> Void)?
     private var textRecognitionCallback: (() -> Void)?
@@ -21,6 +22,7 @@ final class HotkeyManager {
     private var recordCallback: (() -> Void)?
     private var fullScreenScreenshotCallback: (() -> Void)?
     private var colorPickerCallback: (() -> Void)?
+    private var pinClipboardCallback: (() -> Void)?
     private var eventHandlerRef: EventHandlerRef?
 
     private static let regularHotKeySignature: OSType = OSType(0x4341_5043) // 'CAPC'
@@ -31,6 +33,7 @@ final class HotkeyManager {
     private static let colorPickerHotKeyID: UInt32 = 12
     private static let copyImageTextHotKeyID: UInt32 = 13
     private static let quickPinHotKeyID: UInt32 = 18
+    private static let pinClipboardHotKeyID: UInt32 = 19
 
     private init() {}
 
@@ -42,6 +45,7 @@ final class HotkeyManager {
         unregisterRecord()
         unregisterFullScreenScreenshot()
         unregisterColorPicker()
+        unregisterPinClipboard()
         if let handler = eventHandlerRef {
             RemoveEventHandler(handler)
             eventHandlerRef = nil
@@ -233,6 +237,32 @@ final class HotkeyManager {
         }
     }
 
+    /// Register the saved pin-clipboard-image hotkey, if any.
+    func registerPinClipboard(callback: @escaping () -> Void) {
+        self.pinClipboardCallback = callback
+        unregisterPinClipboard()
+
+        guard let (keyCode, modifiers) = currentPinClipboardHotkey() else { return }
+
+        installEventHandlerIfNeeded()
+        var ref: EventHotKeyRef?
+        let id = EventHotKeyID(signature: Self.regularHotKeySignature, id: Self.pinClipboardHotKeyID)
+        let status = RegisterEventHotKey(
+            keyCode, modifiers, id,
+            GetApplicationEventTarget(), 0, &ref
+        )
+        if status == noErr, let ref = ref {
+            pinClipboardHotKeyRef = ref
+        }
+    }
+
+    func unregisterPinClipboard() {
+        if let ref = pinClipboardHotKeyRef {
+            UnregisterEventHotKey(ref)
+            pinClipboardHotKeyRef = nil
+        }
+    }
+
     // MARK: - Recording lifecycle
 
     /// Called by Settings UI when the user starts capturing a new key combo.
@@ -246,6 +276,7 @@ final class HotkeyManager {
         unregisterRecord()
         unregisterFullScreenScreenshot()
         unregisterColorPicker()
+        unregisterPinClipboard()
         NotificationCenter.default.post(name: .hotkeyDidChange, object: nil)
     }
 
@@ -364,6 +395,21 @@ final class HotkeyManager {
         return modifierString(mods) + keyString(kc)
     }
 
+    /// Returns (keyCode, carbonModifiers) for the saved pin-clipboard-image hotkey.
+    func currentPinClipboardHotkey() -> (keyCode: UInt32, modifiers: UInt32)? {
+        guard Defaults.hasCustomPinClipboardHotkey else { return nil }
+        let kc = UInt32(Defaults.pinClipboardHotkeyKeyCode)
+        let mods = UInt32(Defaults.pinClipboardHotkeyModifiers)
+        guard mods != 0 || Self.isFunctionKey(kc) else { return nil }
+        return (kc, mods)
+    }
+
+    /// Display string for the pin-clipboard-image hotkey, or nil if not set.
+    static func currentPinClipboardDisplayString() -> String? {
+        guard let (kc, mods) = HotkeyManager.shared.currentPinClipboardHotkey() else { return nil }
+        return modifierString(mods) + keyString(kc)
+    }
+
     /// Returns (keyCode, carbonModifiers) for the saved copy-to-clipboard
     /// hotkey, or nil when the user hasn't bound one (the default is
     /// "double-tap ⌘", handled separately by `KeyMonitor`).
@@ -441,6 +487,7 @@ final class HotkeyManager {
         case record
         case fullScreenScreenshot
         case colorPicker
+        case pinClipboard
         case clipboard
         case fileSave
     }
@@ -484,6 +531,11 @@ final class HotkeyManager {
            let (kc, m) = currentColorPickerHotkey(),
            kc == keyCode, m == modifiers {
             return L10n.shortcutConflictColorPicker
+        }
+        if slot != .pinClipboard,
+           let (kc, m) = currentPinClipboardHotkey(),
+           kc == keyCode, m == modifiers {
+            return L10n.shortcutConflictPinClipboard
         }
         if slot != .clipboard, let (kc, m) = currentClipboardHotkey(), kc == keyCode, m == modifiers {
             return L10n.shortcutConflictClipboard
@@ -553,6 +605,8 @@ final class HotkeyManager {
                     callback = mgr.fullScreenScreenshotCallback
                 case HotkeyManager.colorPickerHotKeyID:
                     callback = mgr.colorPickerCallback
+                case HotkeyManager.pinClipboardHotKeyID:
+                    callback = mgr.pinClipboardCallback
                 default:
                     callback = nil
                 }
@@ -645,6 +699,16 @@ final class HotkeyManager {
     static func applyColorPickerToMenuItem(_ item: NSMenuItem) {
         item.attributedTitle = nil
         guard let (kc, mods) = HotkeyManager.shared.currentColorPickerHotkey() else {
+            item.keyEquivalent = ""
+            item.keyEquivalentModifierMask = []
+            return
+        }
+        apply(keyCode: kc, modifiers: mods, to: item)
+    }
+
+    static func applyPinClipboardToMenuItem(_ item: NSMenuItem) {
+        item.attributedTitle = nil
+        guard let (kc, mods) = HotkeyManager.shared.currentPinClipboardHotkey() else {
             item.keyEquivalent = ""
             item.keyEquivalentModifierMask = []
             return

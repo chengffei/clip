@@ -366,3 +366,12 @@
 
 "lastSelectionHint" = "上次选区（L）";
 "lastSelectionUnavailable" = "上次选区所在的屏幕已断开";
+
+"pinClipboardShortcutHeader" = "钉住剪贴板图片";
+"pinClipboardShortcutDefaultDisplay" = "未设置";
+"pinClipboardNoImage" = "剪贴板里没有图片";
+"shortcutConflictPinClipboard" = "该按键组合已被钉住剪贴板图片快捷键占用，请换一个";
+"pinRestoreMouse" = "恢复钉图的鼠标操作";
+"pinMenuOpacity" = "不透明度";
+"pinMenuClickThrough" = "鼠标穿透";
+"pinClickThroughOn" = "已开启鼠标穿透，到菜单栏 Clip 图标里恢复";

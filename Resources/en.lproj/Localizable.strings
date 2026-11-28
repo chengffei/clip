@@ -366,3 +366,12 @@
 
 "lastSelectionHint" = "Last selection (L)";
 "lastSelectionUnavailable" = "The screen of the last selection is not connected";
+
+"pinClipboardShortcutHeader" = "Pin Clipboard Image";
+"pinClipboardShortcutDefaultDisplay" = "Not set";
+"pinClipboardNoImage" = "No image on the clipboard";
+"shortcutConflictPinClipboard" = "This key combination is already used by the Pin Clipboard Image shortcut. Please choose a different one";
+"pinRestoreMouse" = "Restore Mouse for Pins";
+"pinMenuOpacity" = "Opacity";
+"pinMenuClickThrough" = "Click Through";
+"pinClickThroughOn" = "Click through is on. Restore it from the Clip menu bar icon.";

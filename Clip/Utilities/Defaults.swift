@@ -129,6 +129,13 @@ enum L10n {
     static var fullScreenScreenshotShortcutDefaultDisplay: String { s("fullScreenScreenshotShortcutDefaultDisplay") }
     static var colorPickerShortcutHeader: String { s("colorPickerShortcutHeader") }
     static var colorPickerShortcutDefaultDisplay: String { s("colorPickerShortcutDefaultDisplay") }
+    static var pinClipboardShortcutHeader: String { s("pinClipboardShortcutHeader") }
+    static var pinClipboardShortcutDefaultDisplay: String { s("pinClipboardShortcutDefaultDisplay") }
+    static var pinClipboardNoImage: String { s("pinClipboardNoImage") }
+    static var pinRestoreMouse: String { s("pinRestoreMouse") }
+    static var pinMenuOpacity: String { s("pinMenuOpacity") }
+    static var pinMenuClickThrough: String { s("pinMenuClickThrough") }
+    static var pinClickThroughOn: String { s("pinClickThroughOn") }
 
     // Magnifier lens panel (overlay magnifier lens panel)
     static var magnifierLensPanelCoordinatesLabel: String { s("magnifierLensPanelCoordinatesLabel") }
@@ -159,6 +166,7 @@ enum L10n {
     static var shortcutConflictRecord: String { s("shortcutConflictRecord") }
     static var shortcutConflictFullScreenScreenshot: String { s("shortcutConflictFullScreenScreenshot") }
     static var shortcutConflictColorPicker: String { s("shortcutConflictColorPicker") }
+    static var shortcutConflictPinClipboard: String { s("shortcutConflictPinClipboard") }
 
     // Menu bar
     static var takeScreenshot: String { s("takeScreenshot") }
@@ -610,6 +618,7 @@ struct Defaults {
         clearRecordHotkey()
         clearFullScreenScreenshotHotkey()
         clearColorPickerHotkey()
+        clearPinClipboardHotkey()
         clearClipboardHotkey()
         clearFileSaveHotkey()
     }
@@ -711,6 +720,25 @@ struct Defaults {
     static func clearColorPickerHotkey() {
         defaults.removeObject(forKey: "colorPickerHotkeyKeyCode")
         defaults.removeObject(forKey: "colorPickerHotkeyModifiers")
+    }
+
+    static var pinClipboardHotkeyKeyCode: Int {
+        get { defaults.integer(forKey: "pinClipboardHotkeyKeyCode") }
+        set { defaults.set(newValue, forKey: "pinClipboardHotkeyKeyCode") }
+    }
+
+    static var pinClipboardHotkeyModifiers: Int {
+        get { defaults.integer(forKey: "pinClipboardHotkeyModifiers") }
+        set { defaults.set(newValue, forKey: "pinClipboardHotkeyModifiers") }
+    }
+
+    static var hasCustomPinClipboardHotkey: Bool {
+        defaults.object(forKey: "pinClipboardHotkeyKeyCode") != nil
+    }
+
+    static func clearPinClipboardHotkey() {
+        defaults.removeObject(forKey: "pinClipboardHotkeyKeyCode")
+        defaults.removeObject(forKey: "pinClipboardHotkeyModifiers")
     }
 
     static var recordingSaveFormat: ScreenRecordingFormat {

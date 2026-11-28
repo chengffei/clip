@@ -220,6 +220,14 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         } else {
             HotkeyManager.shared.unregisterColorPicker()
         }
+
+        if Defaults.hasCustomPinClipboardHotkey {
+            HotkeyManager.shared.registerPinClipboard {
+                PinLauncher.pinClipboardImage()
+            }
+        } else {
+            HotkeyManager.shared.unregisterPinClipboard()
+        }
     }
 
     private func unregisterNonScreenshotHotkeys() {
@@ -229,6 +237,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         HotkeyManager.shared.unregisterRecord()
         HotkeyManager.shared.unregisterFullScreenScreenshot()
         HotkeyManager.shared.unregisterColorPicker()
+        HotkeyManager.shared.unregisterPinClipboard()
     }
 
     /// A lone ⌘ tap may be the first half of ⌘⌘. Start the frozen-desktop

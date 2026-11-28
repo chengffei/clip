@@ -43,6 +43,9 @@ class StatusBarController: NSObject {
         NotificationCenter.default.addObserver(forName: .hotkeyDidChange, object: nil, queue: .main) { [weak self] _ in
             self?.setupMenu()
         }
+        NotificationCenter.default.addObserver(forName: .pinClickThroughDidChange, object: nil, queue: .main) { [weak self] _ in
+            self?.setupMenu()
+        }
     }
 
     private func setupMenu() {
@@ -77,6 +80,19 @@ class StatusBarController: NSObject {
         colorPickerItem.image = Self.menuIcon(systemName: "eyedropper")
         HotkeyManager.applyColorPickerToMenuItem(colorPickerItem)
         menu.addItem(colorPickerItem)
+
+        let pinClipboardItem = NSMenuItem(title: L10n.pinClipboardShortcutHeader, action: #selector(pinClipboard), keyEquivalent: "")
+        pinClipboardItem.target = self
+        pinClipboardItem.image = Self.menuIcon(systemName: "pin")
+        HotkeyManager.applyPinClipboardToMenuItem(pinClipboardItem)
+        menu.addItem(pinClipboardItem)
+
+        if PinWindowManager.shared.hasClickThroughPins {
+            let restoreItem = NSMenuItem(title: L10n.pinRestoreMouse, action: #selector(restorePinMouse), keyEquivalent: "")
+            restoreItem.target = self
+            restoreItem.image = Self.menuIcon(systemName: "cursorarrow.click")
+            menu.addItem(restoreItem)
+        }
 
         menu.addItem(NSMenuItem.separator())
 
@@ -131,6 +147,8 @@ class StatusBarController: NSObject {
     @objc private func record() { onRecord() }
     @objc private func copyImageText() { onCopyImageText() }
     @objc private func colorPicker() { onColorPicker() }
+    @objc private func pinClipboard() { PinLauncher.pinClipboardImage() }
+    @objc private func restorePinMouse() { PinWindowManager.shared.restoreMouseForAllPins() }
     @objc private func openSettings() { onOpenSettings() }
     @objc private func checkForUpdates() { UpdateChecker.checkInteractively() }
 

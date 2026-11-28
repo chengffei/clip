@@ -91,6 +91,11 @@ class SettingsView: NSView {
     private var colorPickerShortcutSetButton: NSButton!
     private var colorPickerShortcutRestoreButton: NSButton!
     private var colorPickerShortcutRecordingMonitor: Any?
+    private var pinClipboardShortcutTitleLabel: NSTextField!
+    private var pinClipboardShortcutField: NSTextField!
+    private var pinClipboardShortcutSetButton: NSButton!
+    private var pinClipboardShortcutRestoreButton: NSButton!
+    private var pinClipboardShortcutRecordingMonitor: Any?
 
     // Quick Pin shortcut card
     private var quickPinShortcutTitleLabel: NSTextField!
@@ -246,6 +251,7 @@ class SettingsView: NSView {
         cancelShortcutRecording()
         cancelFullScreenScreenshotShortcutRecording()
         cancelColorPickerShortcutRecording()
+        cancelPinClipboardShortcutRecording()
         cancelQuickPinShortcutRecording()
         cancelTextRecognitionShortcutRecording()
         cancelCopyImageTextShortcutRecording()
@@ -318,6 +324,7 @@ class SettingsView: NSView {
         refreshShortcutDisplay()
         refreshFullScreenScreenshotShortcutDisplay()
         refreshColorPickerShortcutDisplay()
+        refreshPinClipboardShortcutDisplay()
         refreshQuickPinShortcutDisplay()
         refreshTextRecognitionShortcutDisplay()
         refreshCopyImageTextShortcutDisplay()
@@ -802,6 +809,18 @@ class SettingsView: NSView {
         quickPinShortcutRestoreButton = quickPinShortcut.restoreButton
         quickPinShortcutRestoreButton.toolTip = L10n.quickPinShortcutClear
         addRow(quickPinShortcut.card)
+
+        // Pin clipboard image shortcut card
+        let pinClipboardShortcut = buildShortcutCard(
+            title: L10n.pinClipboardShortcutHeader,
+            setAction: #selector(pinClipboardShortcutSetClicked),
+            restoreAction: #selector(pinClipboardShortcutRestoreClicked)
+        )
+        pinClipboardShortcutTitleLabel = pinClipboardShortcut.title
+        pinClipboardShortcutField = pinClipboardShortcut.field
+        pinClipboardShortcutSetButton = pinClipboardShortcut.setButton
+        pinClipboardShortcutRestoreButton = pinClipboardShortcut.restoreButton
+        addRow(pinClipboardShortcut.card)
 
         // Text recognition shortcut card
         let textRecognitionShortcut = buildShortcutCard(
@@ -2055,6 +2074,9 @@ class SettingsView: NSView {
         if slot != .colorPicker, colorPickerShortcutRecordingMonitor != nil {
             cancelColorPickerShortcutRecording()
         }
+        if slot != .pinClipboard, pinClipboardShortcutRecordingMonitor != nil {
+            cancelPinClipboardShortcutRecording()
+        }
         if slot != .quickPin, quickPinShortcutRecordingMonitor != nil {
             cancelQuickPinShortcutRecording()
         }
@@ -2360,6 +2382,95 @@ class SettingsView: NSView {
         } else {
             colorPickerShortcutField?.stringValue = L10n.colorPickerShortcutDefaultDisplay
             colorPickerShortcutRestoreButton?.isHidden = true
+        }
+    }
+
+    @objc private func pinClipboardShortcutSetClicked() {
+        if pinClipboardShortcutRecordingMonitor != nil {
+            cancelPinClipboardShortcutRecording()
+            return
+        }
+        cancelShortcutRecordings(except: .pinClipboard)
+        HotkeyManager.shared.beginRecording()
+        pinClipboardShortcutSetButton.title = L10n.shortcutCancel
+        pinClipboardShortcutField.stringValue = L10n.shortcutWaiting
+        pinClipboardShortcutRestoreButton.isHidden = true
+
+        pinClipboardShortcutRecordingMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
+            guard let self = self else { return event }
+            let modifiers = event.modifierFlags
+            let isEscape = event.keyCode == UInt16(kVK_Escape)
+            let activeModifierMask: NSEvent.ModifierFlags = [.command, .shift, .option, .control]
+            let pressedModifiers = modifiers.intersection(activeModifierMask)
+
+            if isEscape && pressedModifiers.isEmpty {
+                self.cancelPinClipboardShortcutRecording()
+                return nil
+            }
+
+            var carbonMods: UInt32 = 0
+            if modifiers.contains(.command) { carbonMods |= UInt32(cmdKey) }
+            if modifiers.contains(.shift)   { carbonMods |= UInt32(shiftKey) }
+            if modifiers.contains(.option)  { carbonMods |= UInt32(optionKey) }
+            if modifiers.contains(.control) { carbonMods |= UInt32(controlKey) }
+            let keyCode = UInt32(event.keyCode)
+
+            if carbonMods == 0 && !HotkeyManager.isFunctionKey(keyCode) {
+                self.cancelPinClipboardShortcutRecording()
+                self.presentShortcutNeedsModifierAlert()
+                return nil
+            }
+
+            if let conflict = HotkeyManager.shared.hotkeyConflictMessage(
+                forKeyCode: keyCode, modifiers: carbonMods, assigningTo: .pinClipboard) {
+                self.cancelPinClipboardShortcutRecording()
+                self.presentHotkeyConflictAlert(conflict)
+                return nil
+            }
+
+            Defaults.pinClipboardHotkeyKeyCode = Int(keyCode)
+            Defaults.pinClipboardHotkeyModifiers = Int(carbonMods)
+            self.finishPinClipboardShortcutRecording()
+            return nil
+        }
+    }
+
+    @objc private func pinClipboardShortcutRestoreClicked() {
+        if pinClipboardShortcutRecordingMonitor != nil {
+            cancelPinClipboardShortcutRecording()
+        }
+        Defaults.clearPinClipboardHotkey()
+        NotificationCenter.default.post(name: .hotkeyDidChange, object: nil)
+        refreshPinClipboardShortcutDisplay()
+    }
+
+    private func finishPinClipboardShortcutRecording() {
+        if let m = pinClipboardShortcutRecordingMonitor {
+            NSEvent.removeMonitor(m)
+            pinClipboardShortcutRecordingMonitor = nil
+        }
+        HotkeyManager.shared.endRecording()
+        refreshPinClipboardShortcutDisplay()
+    }
+
+    func cancelPinClipboardShortcutRecording() {
+        guard pinClipboardShortcutRecordingMonitor != nil else { return }
+        if let m = pinClipboardShortcutRecordingMonitor {
+            NSEvent.removeMonitor(m)
+            pinClipboardShortcutRecordingMonitor = nil
+        }
+        HotkeyManager.shared.endRecording()
+        refreshPinClipboardShortcutDisplay()
+    }
+
+    private func refreshPinClipboardShortcutDisplay() {
+        pinClipboardShortcutSetButton?.title = L10n.shortcutSet
+        if let display = HotkeyManager.currentPinClipboardDisplayString() {
+            pinClipboardShortcutField?.stringValue = display
+            pinClipboardShortcutRestoreButton?.isHidden = false
+        } else {
+            pinClipboardShortcutField?.stringValue = L10n.pinClipboardShortcutDefaultDisplay
+            pinClipboardShortcutRestoreButton?.isHidden = true
         }
     }
 
