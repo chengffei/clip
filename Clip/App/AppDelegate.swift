@@ -27,6 +27,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         FileLog.write("launch accessibility=\(AppPermissions.accessibilityGranted) screenRecording=\(AppPermissions.screenRecordingGranted)")
         Defaults.removeRetiredKeys()
+        MCPBridgeServer.shared.applyPreference()
 
         if AppPermissions.accessibilityGranted {
             // Start as soon as the ⌘⌘ trigger can work. Screen Recording is

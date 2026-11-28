@@ -41,12 +41,13 @@ Pull the words out of a video frame, a locked PDF or an image someone sent you. 
 Clip is free, and so is everything in it.
 
 - Mark up with arrows, boxes, numbered steps and mosaic, and change any mark until you copy.
-- Record the area you framed as an MP4, or as a GIF that plays right in a chat. The file is copied when you stop, ready to paste.
+- Record the area you framed as an MP4, or as a GIF that plays right in a chat. The file is copied when you stop, ready to paste. Turn on Show Keys and Clicks to draw shortcuts and clicks into the video.
 - Scroll through a long page or conversation and Clip stitches it as you go, without repeating sticky headers.
-- Drag an edge and a loupe shows the exact pixel under it. Arrow keys nudge the frame one point at a time.
-- Pin a capture above your windows while you work, and pick any color on screen.
+- Drag an edge and a loupe shows the exact pixel under it. Arrow keys nudge the frame one point at a time, and L brings back your last selection.
+- Pin a capture or the image on your clipboard above your windows. Make it see-through and let clicks pass to compare against a design. Pick any color on screen.
 - Hover a window and Clip outlines it to the pixel, on any display.
 - Keep the tools you use on the toolbar and tuck the rest into More.
+- Let Claude Code and other AI clients take screenshots and read text through MCP, all on your Mac. Off until you turn it on.
 - Native AppKit, about 15 MB, for Apple silicon and Intel.
 
 ## How it compares

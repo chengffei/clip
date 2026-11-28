@@ -96,7 +96,10 @@ final class HUDPinSnapshotTests: XCTestCase {
         ))
         let menu = try XCTUnwrap(pin.menu(for: event))
         let titles = menu.items.filter { !$0.isSeparatorItem }.map(\.title)
-        XCTAssertEqual(titles, [L10n.pinMenuCopy, L10n.pinMenuEdit, L10n.pinMenuRecognizeText, L10n.pinMenuClose])
+        XCTAssertEqual(titles, [
+            L10n.pinMenuCopy, L10n.pinMenuEdit, L10n.pinMenuRecognizeText,
+            L10n.pinMenuOpacity, L10n.pinMenuClickThrough, L10n.pinMenuClose,
+        ])
         XCTAssertTrue(menu.items.allSatisfy { $0.keyEquivalent.isEmpty })
         XCTAssertTrue(pin.responds(to: #selector(NSText.copy(_:))), "Edit > Copy (⌘C) reaches the pin")
     }

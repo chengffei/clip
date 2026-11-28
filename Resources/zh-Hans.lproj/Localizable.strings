@@ -377,3 +377,7 @@
 "pinClickThroughOn" = "已开启鼠标穿透，到菜单栏 Clip 图标里恢复";
 "recordingShowsInput" = "显示按键与点击";
 "recordingShowsInputHint" = "录屏里画出鼠标点击和快捷键。普通打字不显示";
+"mcpEnabledTitle" = "允许 AI 客户端调用（MCP）";
+"mcpEnabledHint" = "Claude Code 等可以截屏、读取窗口列表、识别文字。只在本机，不联网";
+"mcpCopyConfig" = "复制 MCP 配置";
+"mcpConfigCopied" = "MCP 配置已复制";

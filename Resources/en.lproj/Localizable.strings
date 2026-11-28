@@ -377,3 +377,7 @@
 "pinClickThroughOn" = "Click through is on. Restore it from the Clip menu bar icon.";
 "recordingShowsInput" = "Show Keys and Clicks";
 "recordingShowsInputHint" = "Draws mouse clicks and shortcuts into the recording. Plain typing is never shown";
+"mcpEnabledTitle" = "Allow AI Clients (MCP)";
+"mcpEnabledHint" = "Claude Code and others can take screenshots, list windows and recognize text. On this Mac only, no network";
+"mcpCopyConfig" = "Copy MCP Config";
+"mcpConfigCopied" = "MCP config copied";

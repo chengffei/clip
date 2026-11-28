@@ -206,6 +206,9 @@ class SettingsView: NSView {
     private var recordingSaveFormatTitleLabel: NSTextField!
     private var recordingSaveFormatPopup: NSPopUpButton!
     private var recordingShowsInputTitleLabel: NSTextField!
+    private var mcpTitleLabel: NSTextField!
+    private var mcpSubtitleLabel: NSTextField!
+    private var mcpCopyButton: NSButton!
     private var recordingShowsInputSubtitleLabel: NSTextField!
     private var screenshotSavePathTitleLabel: NSTextField!
     private var screenshotSavePathValueLabel: NSTextField!
@@ -533,6 +536,24 @@ class SettingsView: NSView {
         launchAtLoginTitleLabel = login.title
         togglesInner.addArrangedSubview(login.row)
         login.row.widthAnchor.constraint(equalTo: togglesInner.widthAnchor).isActive = true
+        togglesInner.addArrangedSubview(rowDivider())
+
+        let mcp = makeToggleRow(
+            title: L10n.mcpEnabledTitle,
+            subtitle: L10n.mcpEnabledHint,
+            isOn: Defaults.mcpEnabled,
+            action: #selector(mcpToggled(_:))
+        )
+        mcpTitleLabel = mcp.title
+        mcpSubtitleLabel = mcp.subtitle
+        togglesInner.addArrangedSubview(mcp.row)
+        mcp.row.widthAnchor.constraint(equalTo: togglesInner.widthAnchor).isActive = true
+        mcpCopyButton = NSButton(title: L10n.mcpCopyConfig, target: self, action: #selector(mcpCopyConfigClicked))
+        mcpCopyButton.controlSize = .small
+        mcpCopyButton.bezelStyle = .rounded
+        mcpCopyButton.font = NSFont.systemFont(ofSize: 12)
+        togglesInner.addArrangedSubview(mcpCopyButton)
+        togglesInner.setCustomSpacing(10, after: mcp.row)
 
         basic.addArrangedSubview(togglesCard)
         togglesCard.widthAnchor.constraint(equalTo: basic.widthAnchor).isActive = true
@@ -1961,6 +1982,18 @@ class SettingsView: NSView {
         }
     }
 
+    @objc private func mcpToggled(_ sender: NSSwitch) {
+        Defaults.mcpEnabled = sender.state == .on
+        MCPBridgeServer.shared.applyPreference()
+    }
+
+    @objc private func mcpCopyConfigClicked() {
+        let pasteboard = NSPasteboard.general
+        pasteboard.clearContents()
+        pasteboard.setString(MCPBridge.clientConfigJSON, forType: .string)
+        ToastWindow.show(message: L10n.mcpConfigCopied, on: window?.screen ?? NSScreen.main)
+    }
+
     @objc private func recordingShowsInputToggled(_ sender: NSSwitch) {
         Defaults.recordingShowsInput = sender.state == .on
     }
@@ -3072,6 +3105,9 @@ class SettingsView: NSView {
         recordingSavePathTitleLabel?.stringValue = L10n.recordingSavePathLabel
         recordingSaveFormatTitleLabel?.stringValue = L10n.recordingSaveFormatSettingLabel
         recordingShowsInputTitleLabel?.stringValue = L10n.recordingShowsInput
+        mcpTitleLabel?.stringValue = L10n.mcpEnabledTitle
+        mcpSubtitleLabel?.stringValue = L10n.mcpEnabledHint
+        mcpCopyButton?.title = L10n.mcpCopyConfig
         recordingShowsInputSubtitleLabel?.stringValue = L10n.recordingShowsInputHint
         screenshotSavePathTitleLabel?.stringValue = L10n.screenshotSavePathLabel
         recordingSavePathChooseButton?.title = L10n.savePathChooseButton

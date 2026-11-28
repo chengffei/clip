@@ -62,6 +62,10 @@ enum L10n {
     static var launchAtLogin: String { s("launchAtLogin") }
     static var pinAcrossSpaces: String { s("pinAcrossSpaces") }
     static var recordingShowsInput: String { s("recordingShowsInput") }
+    static var mcpEnabledTitle: String { s("mcpEnabledTitle") }
+    static var mcpEnabledHint: String { s("mcpEnabledHint") }
+    static var mcpCopyConfig: String { s("mcpCopyConfig") }
+    static var mcpConfigCopied: String { s("mcpConfigCopied") }
     static var recordingShowsInputHint: String { s("recordingShowsInputHint") }
     static var pinAcrossSpacesHint: String { s("pinAcrossSpacesHint") }
     static var windowShadowToggleLabel: String { s("windowShadowToggleLabel") }
@@ -1532,6 +1536,12 @@ struct Defaults {
         set {
             defaults.set(newValue, forKey: "showMenuBar")
         }
+    }
+
+    /// Lets AI clients call Clip over MCP (`Clip mcp`). Off by default.
+    static var mcpEnabled: Bool {
+        get { defaults.bool(forKey: "mcpEnabled") }
+        set { defaults.set(newValue, forKey: "mcpEnabled") }
     }
 
     /// Draw clicks and keyboard shortcuts into screen recordings.

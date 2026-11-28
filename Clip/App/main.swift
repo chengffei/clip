@@ -38,6 +38,12 @@ if CommandLine.arguments.contains("--diagnose") {
     exit(0)
 }
 
+// `Clip mcp` is started by AI clients (Claude Code and others) as an MCP
+// server over stdio. It forwards to the running app and never shows UI.
+if CommandLine.arguments.dropFirst().first == "mcp" {
+    MCPStdioServer.run()
+}
+
 let app = NSApplication.shared
 // Light chrome everywhere: lock the appearance so semantic colors (labelColor etc.) stay dark on it.
 app.appearance = NSAppearance(named: .aqua)
