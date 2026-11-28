@@ -172,6 +172,7 @@
   <div class="wrap">
     <a class="brand" href="#"><img src="images/favicon.png" width="28" height="28" alt="">Clip</a>
     <div class="nav-links">
+      <a class="hide-sm" href="#ai">AI</a>
       <a class="hide-sm" href="#features">Features</a>
       <a class="hide-sm" href="#privacy">Privacy</a>
       <a class="hide-sm" href="#compare">Compare</a>
@@ -194,6 +195,7 @@
     <a class="btn btn-primary" href="https://github.com/chengffei/clip/releases/latest/download/Clip-0.9.0.dmg">Download Clip</a>
     <a class="btn btn-secondary" href="#features">See what it does</a>
   </div>
+  <a class="ai-pill" href="#ai"><span>New</span>Let Claude see your screen through Clip<span class="tag-next">Next version</span> →</a>
   <p class="meta">Free and open source · macOS 14 or later · Apple silicon and Intel · Version 0.9.0</p>
   <div class="wrap" style="margin-top:56px">
     <div class="shot">
@@ -208,13 +210,59 @@
   </div>
 </header>
 
-<section id="features" class="band alt">
+<section id="ai" class="band alt ai-band">
+  <div class="wrap">
+    <p class="eyebrow center">Clip × AI<span class="tag-next">Next version</span></p>
+    <h2 class="center">Let your AI see what you see.</h2>
+    <p class="section-lead center">Clip has a built-in MCP server. AI tools such as Claude Code can grab the shot you just took, ask you to frame what they need, read the buttons and text in a window, and pin their findings back on your screen. No more capture, save, drag into the chat.</p>
+    <div class="ai-grid">
+      <div class="ai-uses">
+        <div class="ai-use"><b>“Look at the screenshot I just took.”</b><p>Capture and mark up with ⌘⌘ as usual. Your AI gets exactly that image, arrows and all.</p></div>
+        <div class="ai-use"><b>“I’ll frame it for you.”</b><p>When the AI needs to see something, Clip’s overlay opens and you frame it. More precise than guessed coordinates, and nothing private sneaks in.</p></div>
+        <div class="ai-use"><b>“Circle what’s wrong.”</b><p>The AI draws boxes, arrows and notes on the screenshot and pins it on your screen, ready to forward.</p></div>
+        <div class="ai-use"><b>“Read this window.”</b><p>Buttons, fields and text with their positions, more precise than OCR and far smaller than an image. Password fields are never read.</p></div>
+      </div>
+      <div class="demo" data-demo="ai">
+        <div class="demo-bar"><span class="label">Claude Code</span>
+          <div class="demo-controls"><button class="demo-btn" data-act="run">Replay</button></div>
+        </div>
+        <div class="demo-stage tall-sm">
+          <div class="term">
+            <div class="row you" data-delay="300">› Look at my last screenshot. What’s off in this dialog?</div>
+            <div class="row tool">● clip.get_latest_capture</div>
+            <div class="row"><span class="thumb"></span></div>
+            <div class="row" data-delay="900">The close button is clipped at the top right, and the gap under the title is 8 px larger than the design. I marked both.</div>
+            <div class="row tool">● clip.show_to_user  2 marks</div>
+            <div class="row dim">  Pinned on your screen</div>
+          </div>
+        </div>
+        <div class="demo-note">Sample conversation · Clip provides capture, text and marks; the answer comes from your AI client</div>
+      </div>
+    </div>
+    <div class="ai-tools">
+      <div><code>get_latest_capture</code>The shot you just took, and 9 before it</div>
+      <div><code>capture_interactive</code>Ask you to frame what it needs</div>
+      <div><code>capture</code>Screen, window, region or last selection</div>
+      <div><code>capture_frames</code>A short sequence to catch changes</div>
+      <div><code>recognize_text</code>Text, optionally with line boxes</div>
+      <div><code>read_window_ui</code>A window’s buttons, fields and text</div>
+      <div><code>show_to_user</code>Mark up an image and pin it for you</div>
+      <div><code>list_targets</code>Displays and windows</div>
+    </div>
+    <div class="ai-setup">
+      <div><b>Two steps to connect</b><p>Turn on Settings › General › Allow AI Clients (MCP) in Clip, then run:</p><pre>claude mcp add clip -- /Applications/Clip.app/Contents/MacOS/Clip mcp</pre><p class="small">Other MCP clients take the JSON from Copy MCP Config.</p></div>
+      <div><b>It looks, it doesn’t touch</b><p>Every tool is read-only apart from pinning a marked-up image for you. No clicking, no typing. Capture and recognition run on your Mac, the switch is off by default, and only your user account can connect.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="features" class="band">
   <div class="wrap">
     <p class="eyebrow center">Try it here</p>
     <h2 class="center">Try every feature before you install.</h2>
     <p class="section-lead center">These demos run on a fixed sample screen. They never read or touch yours.</p>
     <div class="tour-nav">
-      <a href="#f-region">Capture</a><a href="#f-annotate">Mark up</a><a href="#f-ocr">Text</a><a href="#f-long">Scrolling</a><a href="#f-pin">Pin</a><a href="#f-record">Record</a><a href="#f-ai">AI</a>
+      <a href="#f-region">Capture</a><a href="#f-annotate">Mark up</a><a href="#f-ocr">Text</a><a href="#f-long">Scrolling</a><a href="#f-pin">Pin</a><a href="#f-record">Record</a><a href="#ai">AI</a>
     </div>
 
     <article id="f-region" class="feature">
@@ -360,34 +408,10 @@
       </div>
     </article>
 
-    <article id="f-ai" class="feature">
-      <div class="copy">
-        <p class="eyebrow">AI that can see<span class="tag-next">Next version</span></p>
-        <h3>Let Claude look at your screen.</h3>
-        <p>Turn on MCP in Settings and AI tools such as Claude Code can take screenshots, list windows and read text through Clip, without you capturing and pasting first.</p>
-        <p>It all runs on your Mac and is read-only: no clicking, no typing. Off until you turn it on.</p>
-      </div>
-      <div class="demo" data-demo="ai">
-        <div class="demo-bar"><span class="label">Claude Code</span>
-          <div class="demo-controls"><button class="demo-btn" data-act="run">Replay</button></div>
-        </div>
-        <div class="demo-stage">
-          <div class="term">
-            <div class="row you" data-delay="300">› What’s the error on my screen?</div>
-            <div class="row tool">● clip.list_targets</div>
-            <div class="row dim">  2 windows: Xcode, Chrome</div>
-            <div class="row tool">● clip.capture  target: window · Xcode</div>
-            <div class="row"><span class="thumb"></span></div>
-            <div class="row" data-delay="900">PinLauncher.swift line 42 force-unwraps an optional. Switch image to a guard let and it builds.</div>
-          </div>
-        </div>
-        <div class="demo-note">Sample conversation · Clip provides the screenshots and text; the answer comes from your AI client</div>
-      </div>
-    </article>
   </div>
 </section>
 
-<section id="privacy" class="band">
+<section id="privacy" class="band alt">
   <div class="wrap">
     <p class="eyebrow center">Privacy</p>
     <h2 class="center">Your screen stays yours.</h2>
@@ -400,7 +424,7 @@
   </div>
 </section>
 
-<section id="compare" class="band alt">
+<section id="compare" class="band">
   <div class="wrap">
     <p class="eyebrow center">Compare</p>
     <h2 class="center">Clip vs Shottr, CleanShot X and PixPin</h2>
@@ -423,7 +447,7 @@
   </div>
 </section>
 
-<section id="install" class="band">
+<section id="install" class="band alt">
   <div class="wrap">
     <p class="eyebrow center">Get started</p>
     <h2 class="center">Up and running in three steps.</h2>
@@ -437,7 +461,7 @@
   </div>
 </section>
 
-<section id="shortcuts" class="band alt">
+<section id="shortcuts" class="band">
   <div class="wrap">
     <p class="eyebrow center">Shortcuts</p>
     <h2 class="center">Start with ⌘⌘. Finish with ⌘⌘.</h2>
@@ -454,7 +478,7 @@
   </div>
 </section>
 
-<section id="faq" class="band">
+<section id="faq" class="band alt">
   <div class="wrap">
     <p class="eyebrow center">FAQ</p>
     <h2 class="center">Before you install.</h2>
@@ -471,7 +495,7 @@
   </div>
 </section>
 
-<section class="band alt closing">
+<section class="band closing">
   <div class="wrap">
     <h2>Start with your next screenshot.</h2>
     <p class="section-lead center" style="margin-bottom:32px">Free, open source and offline. Tap ⌘ twice and you’re in.</p>

@@ -31,6 +31,25 @@
   <img src="docs/images/hero.png" width="760" alt="選択範囲とツールバーを表示したClipのキャプチャ画面">
 </p>
 
+## AIに画面を見せる（次のバージョン）
+
+ClipはMCPサーバーを内蔵しています。Claude CodeなどのAIクライアントが、あなたの見ているものをそのまま見られます。撮って、保存して、チャットにドラッグする手間はもういりません。
+
+- **「さっき撮ったスクショを見て」** いつもどおり⌘⌘で撮って書き込むだけ。AIが受け取るのはその画像そのもの、矢印も含めて。
+- **「ここを囲んで見せるね」** AIがもっと見たいとき、Clipのキャプチャ画面が開き、あなたが範囲を囲みます。座標の当て推量も、余計な個人情報の写り込みもありません。
+- **「おかしいところに印をつけて」** AIがスクリーンショットに枠、矢印、メモを描き、画面にピン留めします。
+- **「このウインドウを読んで」** ボタン、入力欄、テキストを位置つきで。OCRより正確で、画像よりずっと小さく済みます。
+
+つなぐのは2ステップ。「Settings › General › Allow AI Clients (MCP)」をオンにして、次を実行します。
+
+```sh
+claude mcp add clip -- /Applications/Clip.app/Contents/MacOS/Clip mcp
+```
+
+ほかのクライアントには「Copy MCP Config」のJSONを使います。ツール：`get_latest_capture` と `list_recent_captures`（直近10枚。`clip://captures/` リソースとしても提供）、`capture_interactive`、`capture` と `capture_frames`（画面、ウインドウ、範囲、前回の範囲）、`list_targets`、`recognize_text`（行ごとの位置つきも可）、`read_window_ui`（専用スイッチが必要）、`show_to_user`。画像は初期設定でJPEG。`format`、`max_side`、`include_image` で精細さとコンテキスト量を調整できます。
+
+書き込み画像をピン留めする以外はすべて読み取り専用で、クリックも入力もしません。キャプチャと認識はMac上で完結し、スイッチは初期設定でオフ、接続できるのはあなたのユーザーだけ。パスワード欄は決して読みません。
+
 ## 特長
 
 - **⌘⌘から始まる。** 1回目の⌘を離した瞬間にキャプチャを開始。2回目を押すころには、静止した画面が用意できています。もう一度⌘を2回押せば、クリップボードへ。
@@ -85,19 +104,6 @@ macOS 14以降が必要です。インターフェイスは現在、英語と簡
 | 収録、OCR、画像内テキストのコピー、ピン、クリップボード画像のピン、全画面、カラーピッカー | Settings › Shortcuts で設定 |
 
 エディタの各ツールには1キーのショートカットがあります。たとえばRは四角形、Aは矢印、Tはテキスト。ツールにポインタを合わせると確認できます。
-
-</details>
-
-<details>
-<summary><b>Claude CodeからClipを使う（MCP）</b>（次のバージョン）</summary>
-
-「Settings › General › Allow AI Clients (MCP)」をオンにして、クライアントにClipを追加します。
-
-```sh
-claude mcp add clip -- /Applications/Clip.app/Contents/MacOS/Clip mcp
-```
-
-ほかのクライアントには「Copy MCP Config」でコピーされるJSONを使います。ツール：`get_latest_capture`（直前に撮った画像、書き込み込み）、`capture_interactive`（AIの依頼であなたが範囲を囲む）、`capture` と `capture_frames`（画面、ウインドウ、範囲、前回の範囲。1枚または連続）、`list_targets`、`recognize_text`（行ごとの位置つきも可）、`read_window_ui`（ウインドウ内のボタン、入力欄、テキストを読む。専用スイッチが必要で、パスワード欄は読みません）、`show_to_user`（AIが画像に印をつけてピン留め）。
 
 </details>
 

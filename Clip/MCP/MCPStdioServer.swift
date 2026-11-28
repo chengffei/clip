@@ -29,7 +29,7 @@ enum MCPStdioServer {
             let requested = params["protocolVersion"] as? String
             return result(id, [
                 "protocolVersion": requested ?? protocolVersion,
-                "capabilities": ["tools": [String: Any]()],
+                "capabilities": ["tools": [String: Any](), "resources": [String: Any]()],
                 "serverInfo": ["name": "clip", "title": "Clip", "version": appVersion],
                 "instructions": instructions,
             ])
@@ -37,6 +37,16 @@ enum MCPStdioServer {
             return result(id, [String: Any]())
         case "tools/list":
             return result(id, ["tools": tools])
+        case "resources/list":
+            return result(id, ["resources": listResources()])
+        case "resources/templates/list":
+            return result(id, ["resourceTemplates": [[String: Any]]()])
+        case "resources/read":
+            let uri = params["uri"] as? String ?? ""
+            guard let read = readResource(uri) else {
+                return ["jsonrpc": "2.0", "id": id, "error": ["code": -32002, "message": "Resource not found: \(uri)"]]
+            }
+            return result(id, ["contents": [read]])
         case "tools/call":
             let name = params["name"] as? String ?? ""
             let arguments = params["arguments"] as? [String: Any] ?? [:]
@@ -63,15 +73,14 @@ enum MCPStdioServer {
             return errorContent(reply["error"] as? String ?? "Clip returned an error")
         }
         var content: [[String: Any]] = []
-        if let base64 = payload.removeValue(forKey: "png_base64") as? String {
-            content.append(["type": "image", "data": base64, "mimeType": "image/png"])
+        func takeImage(_ dict: inout [String: Any]) {
+            guard let base64 = dict.removeValue(forKey: "image_base64") as? String else { return }
+            let mime = dict.removeValue(forKey: "image_mime") as? String ?? "image/png"
+            content.append(["type": "image", "data": base64, "mimeType": mime])
         }
+        takeImage(&payload)
         if var frames = payload["frames"] as? [[String: Any]] {
-            for index in frames.indices {
-                if let base64 = frames[index].removeValue(forKey: "png_base64") as? String {
-                    content.append(["type": "image", "data": base64, "mimeType": "image/png"])
-                }
-            }
+            for index in frames.indices { takeImage(&frames[index]) }
             payload["frames"] = frames
         }
         if name == "read_window_ui", let tree = payload.removeValue(forKey: "tree") as? String {
@@ -99,6 +108,30 @@ enum MCPStdioServer {
         }
     }
 
+    // MARK: - Resources (recent captures)
+
+    static func listResources() -> [[String: Any]] {
+        guard let reply = try? MCPBridge.send(["tool": "list_recent_captures"]),
+              let captures = (reply["result"] as? [String: Any])?["captures"] as? [[String: Any]] else { return [] }
+        return captures.compactMap { item in
+            guard let uri = item["uri"] as? String else { return nil }
+            let when = item["captured_at"] as? String ?? ""
+            let source = item["source"] as? String ?? ""
+            return ["uri": uri, "name": "Clip capture \(when)", "mimeType": "image/png",
+                    "description": "Captured with Clip (\(source)) at \(when)"]
+        }
+    }
+
+    static func readResource(_ uri: String) -> [String: Any]? {
+        let prefix = "clip://captures/"
+        guard uri.hasPrefix(prefix),
+              let reply = try? MCPBridge.send(["tool": "read_capture_resource",
+                                               "arguments": ["name": String(uri.dropFirst(prefix.count))]]),
+              let payload = reply["result"] as? [String: Any],
+              let blob = payload["blob"] as? String else { return nil }
+        return ["uri": uri, "mimeType": payload["mime"] as? String ?? "image/png", "blob": blob]
+    }
+
     // MARK: - Tool definitions
 
     private static let captureProperties: [String: Any] = [
@@ -114,6 +147,14 @@ enum MCPStdioServer {
         "width": ["type": "number", "description": "Region width in points."],
         "height": ["type": "number", "description": "Region height in points."],
         "max_side": ["type": "integer", "description": "Longest side of the returned image in pixels, 256–2560. Smaller saves context. The saved PNG is always full size."],
+        "format": ["type": "string", "enum": ["jpeg", "png"], "description": "Encoding of the returned image. Default jpeg (much smaller); png for pixel-exact detail."],
+        "include_image": ["type": "boolean", "description": "Set false to get only the saved path and size, with no image in the reply."],
+    ]
+
+    private static let imageOptions: [String: Any] = [
+        "max_side": captureProperties["max_side"]!,
+        "format": captureProperties["format"]!,
+        "include_image": captureProperties["include_image"]!,
     ]
 
     private static let readOnly: [String: Any] = ["readOnlyHint": true, "openWorldHint": false]
@@ -150,14 +191,23 @@ enum MCPStdioServer {
             "name": "get_latest_capture",
             "title": "Get the user's latest capture",
             "description": "Returns the image the user most recently finished in Clip (copied with ⌘⌘, saved or pinned), including their annotations. Use it when the user says \"look at this\" or \"the screenshot I just took\".",
-            "inputSchema": ["type": "object", "properties": ["max_side": captureProperties["max_side"]!]],
+            "inputSchema": ["type": "object", "properties": imageOptions.merging([
+                "index": ["type": "integer", "description": "0 is the latest, 1 the one before, up to 9. See list_recent_captures."],
+            ], uniquingKeysWith: { a, _ in a })],
+            "annotations": readOnly,
+        ],
+        [
+            "name": "list_recent_captures",
+            "title": "List recent captures",
+            "description": "Lists the user's last 10 finished captures (newest first) with time, source (copy, save, pin, ai), size and index for get_latest_capture. Also exposed as clip://captures/ resources.",
+            "inputSchema": ["type": "object", "properties": [String: Any]()],
             "annotations": readOnly,
         ],
         [
             "name": "capture_interactive",
             "title": "Ask the user to frame something",
             "description": "Opens Clip's capture overlay so the user selects the region you need (and may mark it up), then returns that image. Waits up to 3 minutes; returns an error if the user cancels. Prefer this over guessing coordinates.",
-            "inputSchema": ["type": "object", "properties": ["max_side": captureProperties["max_side"]!]],
+            "inputSchema": ["type": "object", "properties": imageOptions],
             "annotations": readOnly,
         ],
         [

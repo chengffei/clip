@@ -180,6 +180,7 @@
   <div class="wrap">
     <a class="brand" href="#"><img src="../images/favicon.png" width="28" height="28" alt="">Clip</a>
     <div class="nav-links">
+      <a class="hide-sm" href="#ai">AI 看屏幕</a>
       <a class="hide-sm" href="#features">功能</a>
       <a class="hide-sm" href="#privacy">隐私</a>
       <a class="hide-sm" href="#compare">对比</a>
@@ -202,6 +203,7 @@
     <a class="btn btn-primary" href="https://github.com/chengffei/clip/releases/latest/download/Clip-0.9.0.dmg">下载 Clip</a>
     <a class="btn btn-secondary" href="#features">看看它能做什么</a>
   </div>
+  <a class="ai-pill" href="#ai"><span>新</span>让 Claude 通过 Clip 看你的屏幕<span class="tag-next">下一版</span> →</a>
   <p class="meta">免费开源 · macOS 14 或更高版本 · Apple 芯片与 Intel · 版本 0.9.0</p>
   <div class="wrap" style="margin-top:56px">
     <div class="shot">
@@ -216,13 +218,59 @@
   </div>
 </header>
 
-<section id="features" class="band alt">
+<section id="ai" class="band alt ai-band">
+  <div class="wrap">
+    <p class="eyebrow center">Clip × AI<span class="tag-next">下一版</span></p>
+    <h2 class="center">让 AI 看见你看到的。</h2>
+    <p class="section-lead center">Clip 内置 MCP 服务。Claude Code 这类 AI 工具可以直接取你刚截的图、请你框出要看的地方、读懂窗口里的按钮和文字，再把问题圈出来钉给你看。不用再截图、保存、拖进对话框。</p>
+    <div class="ai-grid">
+      <div class="ai-uses">
+        <div class="ai-use"><b>「看我刚截的图」</b><p>你照常按两下 ⌘ 截图、标注。AI 拿到的就是这张，连你画的箭头一起。</p></div>
+        <div class="ai-use"><b>「我框给你看」</b><p>AI 需要看哪里，就弹出 Clip 的截图浮层，你框好按两下 ⌘ 发给它。比让它猜坐标准，也不会多截到隐私内容。</p></div>
+        <div class="ai-use"><b>「哪里不对，圈出来」</b><p>AI 在截图上画框、箭头和文字，钉在你屏幕上。转给同事时，问题一眼就能看到。</p></div>
+        <div class="ai-use"><b>「读一下这个窗口」</b><p>直接读出按钮、输入框和文字的位置，比识别截图更准，也更省对话额度。密码框永远不读。</p></div>
+      </div>
+      <div class="demo" data-demo="ai">
+        <div class="demo-bar"><span class="label">Claude Code</span>
+          <div class="demo-controls"><button class="demo-btn" data-act="run">重播</button></div>
+        </div>
+        <div class="demo-stage tall-sm">
+          <div class="term">
+            <div class="row you" data-delay="300">› 看我刚截的图，这个弹窗哪里不对？</div>
+            <div class="row tool">● clip.get_latest_capture</div>
+            <div class="row"><span class="thumb"></span></div>
+            <div class="row" data-delay="900">右上角的关闭按钮被裁掉了一半，标题和正文的间距也比设计稿大 8px。我在图上标出来了。</div>
+            <div class="row tool">● clip.show_to_user  2 处标注</div>
+            <div class="row dim">  已钉到你的屏幕</div>
+          </div>
+        </div>
+        <div class="demo-note">示例对话 · Clip 提供截图、识别与标注，AI 回答来自你的客户端</div>
+      </div>
+    </div>
+    <div class="ai-tools">
+      <div><code>get_latest_capture</code>你刚截的图，可往前翻 10 张</div>
+      <div><code>capture_interactive</code>请你框选要看的地方</div>
+      <div><code>capture</code>截屏幕、窗口、区域或上次选区</div>
+      <div><code>capture_frames</code>连拍几张，看动画和加载</div>
+      <div><code>recognize_text</code>识别文字，可带每行位置</div>
+      <div><code>read_window_ui</code>读窗口里的按钮和文字</div>
+      <div><code>show_to_user</code>在图上标出重点钉给你</div>
+      <div><code>list_targets</code>列出屏幕和窗口</div>
+    </div>
+    <div class="ai-setup">
+      <div><b>两步接上</b><p>在 Clip「设置 › 通用」打开「允许 AI 客户端调用（MCP）」，再运行：</p><pre>claude mcp add clip -- /Applications/Clip.app/Contents/MacOS/Clip mcp</pre><p class="small">其他 MCP 客户端用设置里「复制 MCP 配置」得到的 JSON。</p></div>
+      <div><b>只看，不动手</b><p>全部工具都只读，除了把标注图钉给你，不能点击或输入。截图和识别都在本机完成，开关默认关闭，只有你的账户能连接。</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="features" class="band">
   <div class="wrap">
     <p class="eyebrow center">动手试一试</p>
     <h2 class="center">每个功能，都能在这里先用一下。</h2>
     <p class="section-lead center">下面的演示用固定的示例画面，不会读取或操作你的屏幕。</p>
     <div class="tour-nav">
-      <a href="#f-region">区域截图</a><a href="#f-annotate">标注</a><a href="#f-ocr">识别文字</a><a href="#f-long">长截图</a><a href="#f-pin">钉图</a><a href="#f-record">录屏</a><a href="#f-ai">AI 看屏幕</a>
+      <a href="#f-region">区域截图</a><a href="#f-annotate">标注</a><a href="#f-ocr">识别文字</a><a href="#f-long">长截图</a><a href="#f-pin">钉图</a><a href="#f-record">录屏</a><a href="#ai">AI 看屏幕</a>
     </div>
 
     <article id="f-region" class="feature">
@@ -368,34 +416,10 @@
       </div>
     </article>
 
-    <article id="f-ai" class="feature">
-      <div class="copy">
-        <p class="eyebrow">AI 看屏幕<span class="tag-next">下一版</span></p>
-        <h3>让 Claude 自己看你的屏幕。</h3>
-        <p>打开设置里的 MCP，Claude Code 这类 AI 工具就能通过 Clip 截屏、列出窗口、识别文字，不用你先截图再粘贴。</p>
-        <p>截图和识别都在本机完成，只读，不能点击或操作。默认关闭。</p>
-      </div>
-      <div class="demo" data-demo="ai">
-        <div class="demo-bar"><span class="label">Claude Code</span>
-          <div class="demo-controls"><button class="demo-btn" data-act="run">重播</button></div>
-        </div>
-        <div class="demo-stage">
-          <div class="term">
-            <div class="row you" data-delay="300">› 看看我屏幕上的报错</div>
-            <div class="row tool">● clip.list_targets</div>
-            <div class="row dim">  找到 2 个窗口：Xcode、Chrome</div>
-            <div class="row tool">● clip.capture  target: window · Xcode</div>
-            <div class="row"><span class="thumb"></span></div>
-            <div class="row" data-delay="900">报错在 PinLauncher.swift 第 42 行：可选值没有解包。把 image 改成 guard let 就行。</div>
-          </div>
-        </div>
-        <div class="demo-note">示例对话 · Clip 只提供截图与识别，AI 回答来自你的客户端</div>
-      </div>
-    </article>
   </div>
 </section>
 
-<section id="privacy" class="band">
+<section id="privacy" class="band alt">
   <div class="wrap">
     <p class="eyebrow center">隐私</p>
     <h2 class="center">你的屏幕，只归你。</h2>
@@ -408,7 +432,7 @@
   </div>
 </section>
 
-<section id="compare" class="band alt">
+<section id="compare" class="band">
   <div class="wrap">
     <p class="eyebrow center">对比</p>
     <h2 class="center">Clip 与 Shottr、CleanShot X、PixPin</h2>
@@ -431,7 +455,7 @@
   </div>
 </section>
 
-<section id="install" class="band">
+<section id="install" class="band alt">
   <div class="wrap">
     <p class="eyebrow center">开始使用</p>
     <h2 class="center">三步装好。</h2>
@@ -445,7 +469,7 @@
   </div>
 </section>
 
-<section id="shortcuts" class="band alt">
+<section id="shortcuts" class="band">
   <div class="wrap">
     <p class="eyebrow center">快捷键</p>
     <h2 class="center">从 ⌘⌘ 开始，到 ⌘⌘ 结束。</h2>
@@ -462,7 +486,7 @@
   </div>
 </section>
 
-<section id="faq" class="band">
+<section id="faq" class="band alt">
   <div class="wrap">
     <p class="eyebrow center">常见问题</p>
     <h2 class="center">装之前，你可能想知道。</h2>
@@ -479,7 +503,7 @@
   </div>
 </section>
 
-<section class="band alt closing">
+<section class="band closing">
   <div class="wrap">
     <h2>从下一张截图开始。</h2>
     <p class="section-lead center" style="margin-bottom:32px">免费，开源，不联网。按两下 ⌘ 就能用。</p>

@@ -31,6 +31,25 @@
   <img src="docs/images/hero.png" width="760" alt="Clip capture overlay with a selection and a single toolbar">
 </p>
 
+## Let your AI see your screen *(next version)*
+
+Clip has a built-in MCP server. Claude Code and other AI clients can see what you see, without the capture, save, drag-into-chat routine.
+
+- **“Look at the screenshot I just took.”** Capture and mark up with ⌘⌘ as usual; your AI gets exactly that image, arrows and all.
+- **“I’ll frame it for you.”** When the AI needs a closer look, Clip’s overlay opens and you frame it. No guessed coordinates, nothing private sneaking in.
+- **“Circle what’s wrong.”** The AI draws boxes, arrows and notes on the screenshot and pins it on your screen.
+- **“Read this window.”** Buttons, fields and text with their positions, more precise than OCR and far smaller than an image.
+
+Connect in two steps: turn on **Settings › General › Allow AI Clients (MCP)**, then run
+
+```sh
+claude mcp add clip -- /Applications/Clip.app/Contents/MacOS/Clip mcp
+```
+
+Other clients take the JSON from **Copy MCP Config**. Tools: `get_latest_capture` and `list_recent_captures` (your last 10 shots, also as `clip://captures/` resources), `capture_interactive`, `capture` and `capture_frames` (screen, window, region or last selection), `list_targets`, `recognize_text` (optionally with line boxes), `read_window_ui` (needs its own switch) and `show_to_user`. Images come back as JPEG by default; pass `format`, `max_side` or `include_image` to trade detail for context.
+
+Everything is read-only apart from pinning a marked-up image for you: no clicking, no typing. Capture and recognition run on your Mac, the switch is off by default, only your user account can connect, and password fields are never read.
+
 ## Features
 
 - **Starts with ⌘⌘.** Clip begins capturing as your first tap of ⌘ lifts, so the frozen screen is ready when the second lands. Tap ⌘ twice again and the shot is on your clipboard.
@@ -85,19 +104,6 @@ Requires macOS 14 or later. The interface is in English and Simplified Chinese.
 | Record, OCR, copy image text, pin, pin clipboard image, full screen, color picker | Set in Settings › Shortcuts |
 
 Editor tools have single-key shortcuts, such as R for rectangle, A for arrow and T for text. Hover a tool to see its key.
-
-</details>
-
-<details>
-<summary><b>Use Clip from Claude Code (MCP)</b> <i>(next version)</i></summary>
-
-Turn on **Settings › General › Allow AI Clients (MCP)**, then add Clip to your client:
-
-```sh
-claude mcp add clip -- /Applications/Clip.app/Contents/MacOS/Clip mcp
-```
-
-Other clients take the JSON that **Copy MCP Config** puts on the clipboard. Tools: `get_latest_capture` (the shot you just took, with your marks), `capture_interactive` (you frame what the AI asks for), `capture` and `capture_frames` (screen, window, region or last selection), `list_targets`, `recognize_text` (optionally with line boxes), `read_window_ui` (a window’s buttons, fields and text; needs its own switch, password fields are never read) and `show_to_user` (the AI marks up an image and pins it for you).
 
 </details>
 

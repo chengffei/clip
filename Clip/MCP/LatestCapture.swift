@@ -6,6 +6,8 @@ import AppKit
 enum LatestCapture {
     static var imageURL: URL { MCPBridge.captureDirectoryURL.appendingPathComponent("latest.png") }
     static var infoURL: URL { MCPBridge.captureDirectoryURL.appendingPathComponent("latest.json") }
+    static var historyURL: URL { MCPBridge.captureDirectoryURL.appendingPathComponent("history", isDirectory: true) }
+    static let historyLimit = 10
 
     private static let queue = DispatchQueue(label: "com.chengffei.clip.latest-capture")
     private static let lock = NSLock()
@@ -37,11 +39,50 @@ enum LatestCapture {
             if let json = try? JSONSerialization.data(withJSONObject: info) {
                 try? json.write(to: infoURL, options: .atomic)
             }
+            appendHistory(data: data, info: info)
+        }
+    }
+
+    /// Keeps the last `historyLimit` captures as name-stamped PNG + JSON pairs.
+    private static func appendHistory(data: Data, info: [String: Any]) {
+        let fm = FileManager.default
+        try? fm.createDirectory(at: historyURL, withIntermediateDirectories: true)
+        let formatter = DateFormatter()
+        formatter.dateFormat = "yyyyMMdd-HHmmss-SSS"
+        let base = "capture-\(formatter.string(from: Date()))"
+        try? data.write(to: historyURL.appendingPathComponent(base + ".png"), options: .atomic)
+        if let json = try? JSONSerialization.data(withJSONObject: info) {
+            try? json.write(to: historyURL.appendingPathComponent(base + ".json"), options: .atomic)
+        }
+        let entries = historyEntries()
+        for old in entries.dropFirst(historyLimit) {
+            try? fm.removeItem(at: old)
+            try? fm.removeItem(at: old.deletingPathExtension().appendingPathExtension("json"))
+        }
+    }
+
+    private static func historyEntries() -> [URL] {
+        let files = (try? FileManager.default.contentsOfDirectory(at: historyURL, includingPropertiesForKeys: nil)) ?? []
+        return files.filter { $0.pathExtension == "png" }
+            .sorted { $0.lastPathComponent > $1.lastPathComponent }
+    }
+
+    /// Newest first.
+    static func history() -> [(url: URL, info: [String: Any])] {
+        queue.sync {}
+        return historyEntries().map { url in
+            let info = (try? Data(contentsOf: url.deletingPathExtension().appendingPathExtension("json")))
+                .flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: Any] } ?? [:]
+            return (url, info)
         }
     }
 
     /// Waits for pending writes, then returns the file and its metadata.
-    static func load() -> (url: URL, info: [String: Any])? {
+    static func load(index: Int = 0) -> (url: URL, info: [String: Any])? {
+        if index > 0 {
+            let entries = history()
+            return index < entries.count ? entries[index] : nil
+        }
         queue.sync {}
         guard FileManager.default.fileExists(atPath: imageURL.path) else { return nil }
         let info = (try? Data(contentsOf: infoURL))
@@ -53,6 +94,7 @@ enum LatestCapture {
         queue.async {
             try? FileManager.default.removeItem(at: imageURL)
             try? FileManager.default.removeItem(at: infoURL)
+            try? FileManager.default.removeItem(at: historyURL)
         }
     }
 }

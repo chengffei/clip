@@ -118,7 +118,7 @@ final class MCPBridgeServer {
             return onMain { Self.listTargets() }
         case "capture":
             let capture = try captureImage(args: args)
-            return try Self.describe(capture, maxSide: Self.maxSide(args, default: 1568))
+            return try Self.describe(capture, maxSide: Self.maxSide(args, default: 1568), args: args)
         case "recognize_text":
             let capture: Capture
             if let path = args["image_path"] as? String, !path.isEmpty {
@@ -136,16 +136,33 @@ final class MCPBridgeServer {
             }
             return reply
         case "get_latest_capture":
-            guard let latest = LatestCapture.load(), let image = NSImage(contentsOf: latest.url) else {
-                throw ToolError("no capture yet; take one with Clip (double-tap ⌘) while MCP is on")
+            let index = min(LatestCapture.historyLimit - 1, max(0, (args["index"] as? NSNumber)?.intValue ?? 0))
+            guard let latest = LatestCapture.load(index: index), let image = NSImage(contentsOf: latest.url) else {
+                throw ToolError(index == 0
+                    ? "no capture yet; take one with Clip (double-tap ⌘) while MCP is on"
+                    : "there is no capture \(index) back; see list_recent_captures")
             }
-            var reply = try Self.describe(Capture(image: image, frame: .null), maxSide: Self.maxSide(args, default: 1568), save: false)
+            var reply = try Self.describe(Capture(image: image, frame: .null), maxSide: Self.maxSide(args, default: 1568), save: false, args: args)
             reply["path"] = latest.url.path
             reply.merge(latest.info) { current, _ in current }
             return reply
+        case "list_recent_captures":
+            return ["captures": LatestCapture.history().enumerated().map { index, entry -> [String: Any] in
+                var item = entry.info
+                item["index"] = index
+                item["path"] = entry.url.path
+                item["uri"] = "clip://captures/" + entry.url.lastPathComponent
+                return item
+            }]
+        case "read_capture_resource":
+            guard let name = args["name"] as? String,
+                  let entry = LatestCapture.history().first(where: { $0.url.lastPathComponent == name }) else {
+                throw ToolError("no such capture")
+            }
+            return ["blob": try Data(contentsOf: entry.url).base64EncodedString(), "mime": "image/png"]
         case "capture_interactive":
             let image = try Self.interactiveCapture()
-            return try Self.describe(Capture(image: image, frame: .null), maxSide: Self.maxSide(args, default: 1568))
+            return try Self.describe(Capture(image: image, frame: .null), maxSide: Self.maxSide(args, default: 1568), args: args)
         case "capture_frames":
             let count = min(8, max(2, (args["count"] as? NSNumber)?.intValue ?? 4))
             let interval = min(2000, max(200, (args["interval_ms"] as? NSNumber)?.intValue ?? 500))
@@ -154,7 +171,7 @@ final class MCPBridgeServer {
             let start = Date()
             for index in 0..<count {
                 if index > 0 { Thread.sleep(forTimeInterval: Double(interval) / 1000) }
-                var frame = try Self.describe(try captureImage(args: args), maxSide: maxSide)
+                var frame = try Self.describe(try captureImage(args: args), maxSide: maxSide, args: args)
                 frame["t_ms"] = Int(Date().timeIntervalSince(start) * 1000)
                 frames.append(frame)
             }
@@ -261,7 +278,7 @@ final class MCPBridgeServer {
 
     // MARK: - Helpers
 
-    private static func describe(_ capture: Capture, maxSide: Int, save: Bool = true) throws -> [String: Any] {
+    private static func describe(_ capture: Capture, maxSide: Int, save: Bool = true, args: [String: Any] = [:]) throws -> [String: Any] {
         guard let cg = capture.image.cgImage(forProposedRect: nil, context: nil, hints: nil) else {
             throw ToolError("capture failed")
         }
@@ -273,9 +290,14 @@ final class MCPBridgeServer {
             reply["frame"] = ["x": capture.frame.minX, "y": capture.frame.minY,
                               "width": capture.frame.width, "height": capture.frame.height]
         }
+        // include_image false: path and size only, for when the client reads the file itself.
+        guard args["include_image"] as? Bool ?? true else { return reply }
         let preview = downscaled(cg, maxSide: maxSide) ?? cg
-        guard let previewData = pngData(preview) else { throw ToolError("encode failed") }
-        reply["png_base64"] = previewData.base64EncodedString()
+        // JPEG by default: a fraction of the PNG size for the same screenshot.
+        let usePNG = (args["format"] as? String)?.lowercased() == "png"
+        guard let data = usePNG ? pngData(preview) : jpegData(preview) else { throw ToolError("encode failed") }
+        reply["image_base64"] = data.base64EncodedString()
+        reply["image_mime"] = usePNG ? "image/png" : "image/jpeg"
         return reply
     }
 
@@ -451,6 +473,10 @@ final class MCPBridgeServer {
         (value as? NSNumber).map { CGFloat($0.doubleValue) }
     }
 
+    private static func jpegData(_ image: CGImage) -> Data? {
+        NSBitmapImageRep(cgImage: image).representation(using: .jpeg, properties: [.compressionFactor: 0.8])
+    }
+
     private static func pngData(_ image: CGImage) -> Data? {
         NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:])
     }
@@ -474,7 +500,7 @@ final class MCPBridgeServer {
         let dir = MCPBridge.captureDirectoryURL
         guard let files = try? fm.contentsOfDirectory(at: dir, includingPropertiesForKeys: [.contentModificationDateKey]) else { return }
         let cutoff = Date().addingTimeInterval(-24 * 3600)
-        for file in files where file.pathExtension == "png" {
+        for file in files where file.pathExtension == "png" && file.lastPathComponent != "latest.png" {
             let date = (try? file.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate
             if let date, date < cutoff { try? fm.removeItem(at: file) }
         }

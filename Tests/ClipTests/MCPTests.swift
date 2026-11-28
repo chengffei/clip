@@ -43,7 +43,7 @@ final class MCPTests: XCTestCase {
         let tools = try XCTUnwrap((listReply["result"] as? [String: Any])?["tools"] as? [[String: Any]])
         XCTAssertEqual(tools.compactMap { $0["name"] as? String }, [
             "list_targets", "capture", "recognize_text", "get_latest_capture",
-            "capture_interactive", "capture_frames", "read_window_ui", "show_to_user",
+            "list_recent_captures", "capture_interactive", "capture_frames", "read_window_ui", "show_to_user",
         ])
         XCTAssertTrue(JSONSerialization.isValidJSONObject(listReply))
     }
@@ -243,5 +243,70 @@ final class MCPTests: XCTestCase {
     func testAnnotationColorParsing() {
         XCTAssertEqual(AnnotationRenderer.color("#00FF00").greenComponent, 1, accuracy: 0.01)
         XCTAssertEqual(AnnotationRenderer.color("nope"), .systemRed)
+    }
+
+    // MARK: - Third batch: history, resources, image options
+
+    private func solid(_ color: NSColor) -> NSImage {
+        let image = NSImage(size: NSSize(width: 60, height: 40))
+        image.lockFocus(); color.setFill(); NSRect(x: 0, y: 0, width: 60, height: 40).fill(); image.unlockFocus()
+        return image
+    }
+
+    func testHistoryKeepsTenNewestFirstAndServesResources() throws {
+        UserDefaults.standard.set(true, forKey: "mcpEnabled")
+        for i in 0..<12 {
+            LatestCapture.record(solid(i == 11 ? .systemRed : .systemGray), source: i == 11 ? "pin" : "copy")
+            Thread.sleep(forTimeInterval: 0.005)
+        }
+        let history = LatestCapture.history()
+        XCTAssertEqual(history.count, 10)
+        XCTAssertEqual(history.first?.info["source"] as? String, "pin")
+
+        MCPBridgeServer.shared.start()
+        let resources = MCPStdioServer.listResourcesOffMain(self)
+        XCTAssertEqual(resources.count, 10)
+        let uri = try XCTUnwrap(resources.first?["uri"] as? String)
+        XCTAssertTrue(uri.hasPrefix("clip://captures/"))
+        let read = try XCTUnwrap(MCPStdioServer.readResourceOffMain(self, uri))
+        XCTAssertEqual(read["mimeType"] as? String, "image/png")
+        XCTAssertNotNil(Data(base64Encoded: read["blob"] as? String ?? ""))
+
+        let older = call("get_latest_capture", ["index": 9])
+        XCTAssertEqual(older["isError"] as? Bool, false, texts(older).joined())
+        XCTAssertTrue(texts(older).joined().contains("\"source\":\"copy\""))
+    }
+
+    func testImagesDefaultToJPEGAndCanBeOmitted() throws {
+        UserDefaults.standard.set(true, forKey: "mcpEnabled")
+        LatestCapture.record(solid(.systemTeal), source: "copy")
+        MCPBridgeServer.shared.start()
+        let jpeg = call("get_latest_capture")
+        let image = try XCTUnwrap((jpeg["content"] as? [[String: Any]])?.first)
+        XCTAssertEqual(image["mimeType"] as? String, "image/jpeg")
+        let png = call("get_latest_capture", ["format": "png"])
+        XCTAssertEqual((png["content"] as? [[String: Any]])?.first?["mimeType"] as? String, "image/png")
+        let bare = call("get_latest_capture", ["include_image": false])
+        XCTAssertFalse(((bare["content"] as? [[String: Any]]) ?? []).contains { $0["type"] as? String == "image" })
+    }
+}
+
+extension MCPStdioServer {
+    /// The bridge answers on its own queue but some lookups hop to the main
+    /// thread, so tests call these from a background queue.
+    static func listResourcesOffMain(_ test: XCTestCase) -> [[String: Any]] {
+        let done = test.expectation(description: "resources")
+        var out: [[String: Any]] = []
+        DispatchQueue.global().async { out = listResources(); done.fulfill() }
+        test.wait(for: [done], timeout: 20)
+        return out
+    }
+
+    static func readResourceOffMain(_ test: XCTestCase, _ uri: String) -> [String: Any]? {
+        let done = test.expectation(description: "read")
+        var out: [String: Any]?
+        DispatchQueue.global().async { out = readResource(uri); done.fulfill() }
+        test.wait(for: [done], timeout: 20)
+        return out
     }
 }

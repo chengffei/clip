@@ -31,6 +31,25 @@
   <img src="docs/images/hero.png" width="760" alt="Clip 截图界面：一个选区和一条工具栏">
 </p>
 
+## 让 AI 看你的屏幕（下一版）
+
+Clip 内置 MCP 服务。Claude Code 等 AI 客户端可以直接看到你看到的东西，不用再截图、保存、拖进对话框。
+
+- **「看我刚截的图」** 照常按两下 ⌘ 截图、标注，AI 拿到的就是这张，连你画的箭头一起。
+- **「我框给你看」** AI 需要细看时，弹出 Clip 的截图浮层，由你框选。不用猜坐标，也不会多截到隐私内容。
+- **「哪里不对，圈出来」** AI 在截图上画框、箭头和文字，钉在你的屏幕上。
+- **「读一下这个窗口」** 读出按钮、输入框和文字的位置，比识别截图更准，也更省对话额度。
+
+两步接上：打开「设置 › 通用 › 允许 AI 客户端调用（MCP）」，再运行
+
+```sh
+claude mcp add clip -- /Applications/Clip.app/Contents/MacOS/Clip mcp
+```
+
+其他客户端用「复制 MCP 配置」得到的 JSON。工具：`get_latest_capture` 与 `list_recent_captures`（最近 10 张，也以 `clip://captures/` 资源提供）、`capture_interactive`、`capture` 与 `capture_frames`（屏幕、窗口、区域或上次选区）、`list_targets`、`recognize_text`（可带每行位置）、`read_window_ui`（需单独开关）、`show_to_user`。图片默认以 JPEG 返回，可用 `format`、`max_side`、`include_image` 在清晰度和额度之间取舍。
+
+除了把标注图钉给你，所有工具都只读，不能点击或输入。截图和识别都在本机完成，开关默认关闭，只有你的账户能连接，密码框永远不读。
+
 ## 特性
 
 - **从 ⌘⌘ 开始。** 第一下 ⌘ 抬起时就开始截屏，第二下落下，定格的画面已经准备好。再按两下 ⌘，截图就进了剪贴板。
@@ -85,19 +104,6 @@
 | 录屏、OCR、复制图中文字、贴图、钉住剪贴板图片、全屏、取色 | 在「设置 › 快捷键」中设置 |
 
 编辑器里的工具都有单键快捷键，比如 R 是矩形，A 是箭头，T 是文字。鼠标停在工具上就能看到。
-
-</details>
-
-<details>
-<summary><b>在 Claude Code 里调用 Clip（MCP）</b>（下一版）</summary>
-
-打开「设置 › 通用 › 允许 AI 客户端调用（MCP）」，再把 Clip 加进客户端：
-
-```sh
-claude mcp add clip -- /Applications/Clip.app/Contents/MacOS/Clip mcp
-```
-
-其他客户端用「复制 MCP 配置」放进剪贴板的 JSON。工具：`get_latest_capture`（你刚截的图，带标注）、`capture_interactive`（AI 请你框选）、`capture` 与 `capture_frames`（屏幕、窗口、区域或上次选区，单张或连续几张）、`list_targets`、`recognize_text`（可带每行位置）、`read_window_ui`（读窗口里的按钮、输入框和文字，需单独开关，密码框不读）、`show_to_user`（AI 在图上标出重点并钉给你看）。
 
 </details>
 
