@@ -734,6 +734,9 @@ class OverlayWindowController {
                 self?.cancel()
                 return nil
             }
+            if self?.recallLastSelectionFromKeyboard(for: event) == true {
+                return nil
+            }
             if self?.cycleSelectionAspectRatioFromKeyboard(for: event) == true {
                 return nil
             }
@@ -931,13 +934,43 @@ class OverlayWindowController {
     }
 
     private var currentCursorChipText: String {
+        let base: String
         if usesAspectRatioSelection {
-            return Self.aspectRatioCursorChipText(
+            base = Self.aspectRatioCursorChipText(
                 for: postCaptureAction,
                 aspectRatio: Self.persistedSelectionAspectRatio
             )
+        } else {
+            base = postCaptureAction.cursorChipText
         }
-        return postCaptureAction.cursorChipText
+        guard canRecallLastSelection else { return base }
+        return base + " · " + L10n.lastSelectionHint
+    }
+
+    /// L reuses the last completed selection: same screen, position and size.
+    private var canRecallLastSelection: Bool {
+        presetImage == nil && suspendedDraft == nil && Defaults.lastSelectionScreenRect != nil
+    }
+
+    private func recallLastSelectionFromKeyboard(for event: NSEvent) -> Bool {
+        guard canRecallLastSelection, editController == nil, !sessionEnded else { return false }
+        guard event.keyCode == 37 else { return false } // kVK_ANSI_L
+        let modifierMask: NSEvent.ModifierFlags = [.command, .option, .control, .shift]
+        guard event.modifierFlags.intersection(modifierMask).isEmpty, !event.isARepeat else { return false }
+        guard let screenRect = Defaults.lastSelectionScreenRect else { return false }
+        let center = NSPoint(x: screenRect.midX, y: screenRect.midY)
+        guard let window = windows.first(where: { $0.screen?.frame.contains(center) == true }),
+              let selectionView = window.contentView as? SelectionView else {
+            let toastScreen = NSScreen.screens.first(where: { $0.frame.contains(NSEvent.mouseLocation) }) ?? NSScreen.main
+            ToastWindow.show(message: L10n.lastSelectionUnavailable, on: toastScreen)
+            return true
+        }
+        let windowRect = window.convertFromScreen(screenRect.intersection(window.frame))
+        let viewRect = selectionView.convert(windowRect, from: nil).integral
+        guard viewRect.width >= 2, viewRect.height >= 2 else { return true }
+        selectionView.updateSelectionRect(viewRect)
+        selectionDidComplete(rect: viewRect, inView: selectionView, isWindowSelection: false, windowID: nil)
+        return true
     }
 
     private var usesAspectRatioSelection: Bool {
@@ -1009,7 +1042,7 @@ class OverlayWindowController {
         }
         applySelectionAspectRatio(nextAspectRatio)
         if usesAspectRatioSelection {
-            chipWindow?.updateText(Self.aspectRatioCursorChipText(for: postCaptureAction, aspectRatio: nextAspectRatio))
+            chipWindow?.updateText(currentCursorChipText)
             magnifierLensPanel?.refreshDisplay()
         }
         return true
@@ -1512,6 +1545,9 @@ extension OverlayWindowController: SelectionViewDelegate {
 
         let screenRect = convertToScreenRect(rect, view: view)
         let cgRect = convertToCGRect(screenRect)
+        if presetImage == nil, suspendedDraft == nil {
+            Defaults.lastSelectionScreenRect = screenRect
+        }
 
         if editController != nil {
             // Selection was adjusted — it no longer matches the clicked

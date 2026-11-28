@@ -363,3 +363,6 @@
 "settingsTabOCR" = "文字识别";
 "ocrSettingsSaved" = "设置自动保存，下次识别时生效";
 
+
+"lastSelectionHint" = "上次选区（L）";
+"lastSelectionUnavailable" = "上次选区所在的屏幕已断开";

@@ -363,3 +363,6 @@
 "settingsTabOCR" = "OCR";
 "ocrSettingsSaved" = "Settings save automatically and apply to the next recognition";
 
+
+"lastSelectionHint" = "Last selection (L)";
+"lastSelectionUnavailable" = "The screen of the last selection is not connected";

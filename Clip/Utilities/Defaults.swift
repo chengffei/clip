@@ -172,6 +172,8 @@ enum L10n {
     static var dragToScreenshot: String { s("dragToScreenshot") }
     static var dragToQuickPin: String { s("dragToQuickPin") }
     static var dragToScreenshotAspectFree: String { s("dragToScreenshotAspectFree") }
+    static var lastSelectionHint: String { s("lastSelectionHint") }
+    static var lastSelectionUnavailable: String { s("lastSelectionUnavailable") }
     static func dragToScreenshotAspect(_ ratio: String) -> String {
         String(format: s("dragToScreenshotAspect"), ratio)
     }
@@ -513,6 +515,25 @@ struct Defaults {
 
     static func clearSelectionAspectRatio() {
         defaults.removeObject(forKey: "selectionAspectRatio")
+    }
+
+    /// Last completed selection in global AppKit screen coordinates, so the
+    /// next capture can reuse it with L. Stored as "x,y,w,h".
+    static var lastSelectionScreenRect: NSRect? {
+        get {
+            guard let raw = defaults.string(forKey: "lastSelectionScreenRect") else { return nil }
+            let parts = raw.split(separator: ",").compactMap { Double($0) }
+            guard parts.count == 4, parts.allSatisfy(\.isFinite), parts[2] >= 2, parts[3] >= 2 else { return nil }
+            return NSRect(x: parts[0], y: parts[1], width: parts[2], height: parts[3])
+        }
+        set {
+            guard let rect = newValue, rect.width >= 2, rect.height >= 2 else {
+                defaults.removeObject(forKey: "lastSelectionScreenRect")
+                return
+            }
+            let r = rect.integral
+            defaults.set("\(Double(r.origin.x)),\(Double(r.origin.y)),\(Double(r.width)),\(Double(r.height))", forKey: "lastSelectionScreenRect")
+        }
     }
 
     // Quick Pin hotkey. A global Carbon hotkey with no default: users opt in
