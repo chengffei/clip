@@ -97,7 +97,7 @@ Turn on **Settings › General › Allow AI Clients (MCP)**, then add Clip to yo
 claude mcp add clip -- /Applications/Clip.app/Contents/MacOS/Clip mcp
 ```
 
-Other clients take the JSON that **Copy MCP Config** puts on the clipboard. Clip offers three read-only tools: `list_targets`, `capture` (screen, window, region or last selection) and `recognize_text`.
+Other clients take the JSON that **Copy MCP Config** puts on the clipboard. Tools: `get_latest_capture` (the shot you just took, with your marks), `capture_interactive` (you frame what the AI asks for), `capture` and `capture_frames` (screen, window, region or last selection), `list_targets`, `recognize_text` (optionally with line boxes), `read_window_ui` (a window’s buttons, fields and text; needs its own switch, password fields are never read) and `show_to_user` (the AI marks up an image and pins it for you).
 
 </details>
 

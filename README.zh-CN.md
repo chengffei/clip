@@ -97,7 +97,7 @@
 claude mcp add clip -- /Applications/Clip.app/Contents/MacOS/Clip mcp
 ```
 
-其他客户端用「复制 MCP 配置」放进剪贴板的 JSON。Clip 提供三个只读工具：`list_targets`、`capture`（屏幕、窗口、区域或上次选区）和 `recognize_text`。
+其他客户端用「复制 MCP 配置」放进剪贴板的 JSON。工具：`get_latest_capture`（你刚截的图，带标注）、`capture_interactive`（AI 请你框选）、`capture` 与 `capture_frames`（屏幕、窗口、区域或上次选区，单张或连续几张）、`list_targets`、`recognize_text`（可带每行位置）、`read_window_ui`（读窗口里的按钮、输入框和文字，需单独开关，密码框不读）、`show_to_user`（AI 在图上标出重点并钉给你看）。
 
 </details>
 

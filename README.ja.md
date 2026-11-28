@@ -97,7 +97,7 @@ macOS 14以降が必要です。インターフェイスは現在、英語と簡
 claude mcp add clip -- /Applications/Clip.app/Contents/MacOS/Clip mcp
 ```
 
-ほかのクライアントには「Copy MCP Config」でコピーされるJSONを使います。Clipが提供するのは読み取り専用の3つのツール、`list_targets`、`capture`（画面、ウインドウ、範囲、前回の範囲）、`recognize_text` です。
+ほかのクライアントには「Copy MCP Config」でコピーされるJSONを使います。ツール：`get_latest_capture`（直前に撮った画像、書き込み込み）、`capture_interactive`（AIの依頼であなたが範囲を囲む）、`capture` と `capture_frames`（画面、ウインドウ、範囲、前回の範囲。1枚または連続）、`list_targets`、`recognize_text`（行ごとの位置つきも可）、`read_window_ui`（ウインドウ内のボタン、入力欄、テキストを読む。専用スイッチが必要で、パスワード欄は読みません）、`show_to_user`（AIが画像に印をつけてピン留め）。
 
 </details>
 

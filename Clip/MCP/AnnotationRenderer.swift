@@ -51,7 +51,10 @@ enum AnnotationRenderer {
                     path.stroke()
                 }
                 if let label = mark["label"] as? String {
-                    drawLabel(label, at: CGPoint(x: rect.minX, y: max(0, rect.minY - fontSize * 1.8)), color: color, fontSize: fontSize)
+                    // Above the shape, or below it when there is no room at the top.
+                    let above = rect.minY - fontSize * 1.8
+                    let y = above >= 0 ? above : rect.maxY + line
+                    drawLabel(label, at: CGPoint(x: rect.minX, y: y), color: color, fontSize: fontSize)
                 }
             }
         }
