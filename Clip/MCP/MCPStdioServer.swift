@@ -54,8 +54,10 @@ enum MCPStdioServer {
         let reply: [String: Any]
         do {
             reply = try MCPBridge.send(["tool": name, "arguments": arguments])
-        } catch {
+        } catch MCPBridge.BridgeError.unavailable {
             return errorContent("Clip is not running, or Settings › General › Allow AI Clients (MCP) is off.")
+        } catch {
+            return errorContent("Clip did not answer completely (\(error)). Try again.")
         }
         guard reply["ok"] as? Bool == true, var payload = reply["result"] as? [String: Any] else {
             return errorContent(reply["error"] as? String ?? "Clip returned an error")

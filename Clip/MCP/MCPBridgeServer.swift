@@ -66,6 +66,10 @@ final class MCPBridgeServer {
         while true {
             let client = accept(listenFD, nil, nil)
             guard client >= 0 else { return }
+            // BSD accept() inherits O_NONBLOCK from the listening socket; a
+            // non-blocking write stops at the first full buffer (8 KB) and
+            // truncated every capture reply.
+            _ = fcntl(client, F_SETFL, fcntl(client, F_GETFL) & ~O_NONBLOCK)
             var noSigPipe: Int32 = 1
             setsockopt(client, SOL_SOCKET, SO_NOSIGPIPE, &noSigPipe, socklen_t(MemoryLayout<Int32>.size))
             var tv = timeval(tv_sec: 60, tv_usec: 0)
@@ -121,6 +125,12 @@ final class MCPBridgeServer {
                 image = try captureImage(args: args).image
             }
             return ["text": try Self.recognize(image)]
+        #if DEBUG
+        case "echo_file_for_test":
+            // Test-only: returns a file as base64 to exercise large replies.
+            let data = try Data(contentsOf: URL(fileURLWithPath: args["path"] as? String ?? ""))
+            return ["png_base64": data.base64EncodedString()]
+        #endif
         default:
             throw ToolError("unknown tool \(tool)")
         }
