@@ -11,8 +11,11 @@ Clip has no upload, no account and no telemetry. Its only network requests are a
 - Annotations: rectangle, ellipse, arrow, line, pen, highlighter, mosaic, numbered markers, text; editable with undo and redo
 - Recording: selected region to MP4 or GIF with a pause/stop HUD; the saved file is copied to the clipboard
 - OCR: Apple Vision on device, with a built-in PP-OCRv6 model (Core ML) taking over when Vision errors, finds nothing or takes longer than 1.5 s; Chinese and English by default, copied straight to the clipboard
+- Capture extras: L reuses the last selection; pins take opacity (keys 1–9) and click-through; any clipboard image can be pinned
+- Recording extras: optional Show Keys and Clicks draws shortcuts and clicks into the video (plain typing is never shown)
+- MCP server: `Clip mcp` (stdio) for Claude Code and other MCP clients, off until enabled in Settings › General. Tools: get_latest_capture, list_recent_captures (also clip://captures/ resources), capture_interactive (the user frames a region), capture, capture_frames, list_targets, recognize_text (optional line boxes), read_window_ui (accessibility tree, separate switch, password fields never read), show_to_user (pins an AI-annotated image). Read-only apart from pinning; local user-only socket
 - Toolbar: one bar; any tool on the bar, in the More menu or hidden, with dividers anywhere (Settings › Toolbar)
-- Network: only the manual update check; nothing is uploaded
+- Network: only the manual update check; nothing is uploaded (MCP talks over a local socket only)
 - Download: about 15 MB DMG (the OCR model accounts for most of it)
 - Platform: macOS 14 or later; Apple silicon and Intel
 - Price: free; source code under the GPL-3.0
@@ -32,4 +35,4 @@ Checked 30 October 2026.
 - [Website](https://chengffei.github.io/clip/): overview, screenshots, install steps and FAQ
 - [中文介绍页](https://chengffei.github.io/clip/zh/): Chinese version of the website
 - [Source code](https://github.com/chengffei/clip): GitHub repository and README
-- [Download Clip-0.9.0.dmg](https://github.com/chengffei/clip/releases/latest/download/Clip-0.9.0.dmg): latest release (also a .zip and a .sha256 on the Releases page)
+- [Download Clip-0.10.0.dmg](https://github.com/chengffei/clip/releases/latest/download/Clip-0.10.0.dmg): latest release (also a .zip and a .sha256 on the Releases page)

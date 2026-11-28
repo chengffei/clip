@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Clip — Mac 截图、录屏与文字识别工具</title>
-<meta name="description" content="Clip 是免费开源的 Mac 截图工具。连按两下 ⌘ 截图、标注、录成 MP4 或 GIF，或复制图中文字。所有内容都留在你的 Mac 上。需要 macOS 14。">
+<meta name="description" content="Clip 是免费开源的 Mac 截图工具。连按两下 ⌘ 截图、标注、录成 MP4 或 GIF，或复制图中文字。内置 MCP，让 Claude 等 AI 看你的屏幕。所有内容都留在你的 Mac 上。需要 macOS 14。">
 <link rel="canonical" href="https://chengffei.github.io/clip/zh/">
 <link rel="alternate" hreflang="en" href="https://chengffei.github.io/clip/">
 <link rel="alternate" hreflang="zh-Hans" href="https://chengffei.github.io/clip/zh/">
@@ -15,7 +15,7 @@
 <meta property="og:site_name" content="Clip">
 <meta property="og:url" content="https://chengffei.github.io/clip/zh/">
 <meta property="og:title" content="Clip — Mac 截图、录屏与文字识别工具">
-<meta property="og:description" content="按两下 ⌘，截图就到手。免费开源的 Mac 截图、录屏和文字识别工具，全部在本机完成。">
+<meta property="og:description" content="按两下 ⌘，截图就到手。免费开源的 Mac 截图、录屏和文字识别工具，内置 MCP 让 AI 看你的屏幕，全部在本机完成。">
 <meta property="og:image" content="https://chengffei.github.io/clip/images/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -24,7 +24,7 @@
 <meta property="og:locale:alternate" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Clip — Mac 截图、录屏与文字识别工具">
-<meta name="twitter:description" content="按两下 ⌘，截图就到手。免费开源的 Mac 截图、录屏和文字识别工具，全部在本机完成。">
+<meta name="twitter:description" content="按两下 ⌘，截图就到手。免费开源的 Mac 截图、录屏和文字识别工具，内置 MCP 让 AI 看你的屏幕，全部在本机完成。">
 <meta name="twitter:image" content="https://chengffei.github.io/clip/images/og.png">
 <link rel="icon" type="image/png" sizes="64x64" href="../images/favicon.png">
 <link rel="apple-touch-icon" href="../images/apple-touch-icon.png">
@@ -33,13 +33,13 @@
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
   "name": "Clip",
-  "description": "免费开源的 Mac 截图工具，支持标注、区域录屏和本机文字识别。从不上传任何内容，也不收集数据。",
+  "description": "免费开源的 Mac 截图工具，支持标注、区域录屏和本机文字识别，内置 MCP 服务让 Claude 等 AI 客户端截屏、识别文字、读取窗口结构。从不上传任何内容，也不收集数据。",
   "applicationCategory": "UtilitiesApplication",
   "applicationSubCategory": "截图工具",
   "operatingSystem": "macOS 14 或更高版本",
-  "softwareVersion": "0.9.0",
-  "dateModified": "2026-11-26",
-  "downloadUrl": "https://github.com/chengffei/clip/releases/latest/download/Clip-0.9.0.dmg",
+  "softwareVersion": "0.10.0",
+  "dateModified": "2026-11-28",
+  "downloadUrl": "https://github.com/chengffei/clip/releases/latest/download/Clip-0.10.0.dmg",
   "inLanguage": "zh-Hans",
   "url": "https://chengffei.github.io/clip/zh/",
   "screenshot": "https://chengffei.github.io/clip/images/hero.png",
@@ -142,7 +142,7 @@
     {
       "@type": "HowToStep",
       "name": "获取应用",
-      "text": "下载 Clip-0.9.0.dmg，打开后把 Clip 拖进「应用程序」。"
+      "text": "下载 Clip-0.10.0.dmg，打开后把 Clip 拖进「应用程序」。"
     },
     {
       "@type": "HowToStep",
@@ -187,7 +187,7 @@
       <a class="hide-sm" href="#faq">常见问题</a>
       <a class="hide-sm" href="https://github.com/chengffei/clip">GitHub</a>
       <a class="lang-toggle" href="../" hreflang="en" lang="en">English</a>
-      <a class="nav-cta" href="https://github.com/chengffei/clip/releases/latest/download/Clip-0.9.0.dmg">下载</a>
+      <a class="nav-cta" href="https://github.com/chengffei/clip/releases/latest/download/Clip-0.10.0.dmg">下载</a>
     </div>
   </div>
 </nav>
@@ -200,11 +200,11 @@
   <h1>按两下 ⌘，<br>截图就到手。</h1>
   <p class="lead">截图、标注、长截图、录屏、识别文字，都从同一个手势开始。全程在你的 Mac 上完成，不登录，不上传。</p>
   <div class="actions">
-    <a class="btn btn-primary" href="https://github.com/chengffei/clip/releases/latest/download/Clip-0.9.0.dmg">下载 Clip</a>
+    <a class="btn btn-primary" href="https://github.com/chengffei/clip/releases/latest/download/Clip-0.10.0.dmg">下载 Clip</a>
     <a class="btn btn-secondary" href="#features">看看它能做什么</a>
   </div>
-  <a class="ai-pill" href="#ai"><span>新</span>让 Claude 通过 Clip 看你的屏幕<span class="tag-next">下一版</span> →</a>
-  <p class="meta">免费开源 · macOS 14 或更高版本 · Apple 芯片与 Intel · 版本 0.9.0</p>
+  <a class="ai-pill" href="#ai"><span>新</span>让 Claude 通过 Clip 看你的屏幕 →</a>
+  <p class="meta">免费开源 · macOS 14 或更高版本 · Apple 芯片与 Intel · 版本 0.10.0</p>
   <div class="wrap" style="margin-top:56px">
     <div class="shot">
       <img src="../images/hero.png" width="2400" height="1260" alt="Clip 截图界面：蓝色选框带圆形手柄、尺寸标签，下方一条工具栏" loading="eager">
@@ -220,7 +220,7 @@
 
 <section id="ai" class="band alt ai-band">
   <div class="wrap">
-    <p class="eyebrow center">Clip × AI<span class="tag-next">下一版</span></p>
+    <p class="eyebrow center">Clip × AI</p>
     <h2 class="center">让 AI 看见你看到的。</h2>
     <p class="section-lead center">Clip 内置 MCP 服务。Claude Code 这类 AI 工具可以直接取你刚截的图、请你框出要看的地方、读懂窗口里的按钮和文字，再把问题圈出来钉给你看。不用再截图、保存、拖进对话框。</p>
     <div class="ai-grid">
@@ -281,7 +281,7 @@
         <p>同一块区域要反复截，按 L 就能套用上次的选区。</p>
         <ul class="keys">
           <li><kbd>⌘</kbd><kbd>⌘</kbd> 开始截图，再按一次复制</li>
-          <li><kbd>L</kbd> 上次选区<span class="tag-next">下一版</span></li>
+          <li><kbd>L</kbd> 上次选区</li>
           <li><kbd>←</kbd><kbd>→</kbd> 逐点微调，拖边时有放大镜</li>
         </ul>
       </div>
@@ -378,7 +378,7 @@
         <p>把截图钉在所有窗口上方，边看边做，不用来回切换。剪贴板里的图片也能直接钉上去。</p>
         <p>调成半透明再开鼠标穿透，就能盖在页面上对照设计稿，点击照常落到下面的窗口。</p>
         <ul class="keys">
-          <li><kbd>1</kbd>–<kbd>9</kbd> 不透明度 10%–90%，<kbd>0</kbd> 回到 100%<span class="tag-next">下一版</span></li>
+          <li><kbd>1</kbd>–<kbd>9</kbd> 不透明度 10%–90%，<kbd>0</kbd> 回到 100%</li>
           <li>滚轮或双指缩放，<kbd>Esc</kbd> 关闭</li>
         </ul>
       </div>
@@ -391,7 +391,7 @@
           <div class="pin"><div class="pin-img"><b>设计稿 · 首页按钮</b>间距 16，圆角 10<div class="swatches"><i style="background:#007aff"></i><i style="background:#5ac8fa"></i><i style="background:#1d1d1f"></i><i style="background:#f5f5f7"></i></div></div></div>
           <span class="stage-hint">穿透已开启：钉图不再接收点击</span>
         </div>
-        <div class="demo-note">拖动钉图试试 · 不透明度与鼠标穿透在下一版提供</div>
+        <div class="demo-note">拖动钉图，调透明度，再试试鼠标穿透</div>
       </div>
     </article>
 
@@ -412,7 +412,7 @@
           <div class="keycap"></div>
           <div class="rec-toast">已保存为 clip.mp4，并已复制</div>
         </div>
-        <div class="demo-note">示例演示 · 显示按键与点击在下一版提供</div>
+        <div class="demo-note">示例演示 · 普通打字不会显示</div>
       </div>
     </article>
 
@@ -461,7 +461,7 @@
     <h2 class="center">三步装好。</h2>
     <p class="section-lead center">Clip 已签名，但未经 Apple 公证，第一次打开时需要手动允许一次。</p>
     <div class="steps">
-      <div class="step"><h3>下载并拖进「应用程序」</h3><p>下载 <a href="https://github.com/chengffei/clip/releases/latest/download/Clip-0.9.0.dmg">Clip-0.9.0.dmg</a>，打开后把 Clip 拖进「应用程序」。</p></div>
+      <div class="step"><h3>下载并拖进「应用程序」</h3><p>下载 <a href="https://github.com/chengffei/clip/releases/latest/download/Clip-0.10.0.dmg">Clip-0.10.0.dmg</a>，打开后把 Clip 拖进「应用程序」。</p></div>
       <div class="step"><h3>允许打开一次</h3><p>双击 Clip，系统提示无法验证开发者时点「完成」。再到「系统设置 › 隐私与安全性」点「仍要打开」。也可以在终端运行：</p><pre>xattr -dr com.apple.quarantine /Applications/Clip.app</pre></div>
       <div class="step"><h3>允许两项权限</h3><p>「辅助功能」用于识别连按 ⌘，「屏幕录制」用于截图和录屏。Clip 会通过系统弹窗申请。</p></div>
     </div>
@@ -477,7 +477,7 @@
     <table class="keys-table">
       <tr><td>区域截图</td><td><kbd>⌘</kbd><kbd>⌘</kbd> 连按两下</td></tr>
       <tr><td>复制到剪贴板</td><td>再按 <kbd>⌘</kbd><kbd>⌘</kbd></td></tr>
-      <tr><td>套用上次选区<span class="tag-next">下一版</span></td><td><kbd>L</kbd></td></tr>
+      <tr><td>套用上次选区</td><td><kbd>L</kbd></td></tr>
       <tr><td>切换截图比例</td><td><kbd>R</kbd></td></tr>
       <tr><td>微调选区</td><td>方向键，<kbd>⇧</kbd> 一次 10 点</td></tr>
       <tr><td>取消</td><td><kbd>Esc</kbd></td></tr>
@@ -508,7 +508,7 @@
     <h2>从下一张截图开始。</h2>
     <p class="section-lead center" style="margin-bottom:32px">免费，开源，不联网。按两下 ⌘ 就能用。</p>
     <div class="actions">
-      <a class="btn btn-primary" href="https://github.com/chengffei/clip/releases/latest/download/Clip-0.9.0.dmg">下载 Clip 0.9.0</a>
+      <a class="btn btn-primary" href="https://github.com/chengffei/clip/releases/latest/download/Clip-0.10.0.dmg">下载 Clip 0.10.0</a>
       <a class="btn btn-secondary" href="https://github.com/chengffei/clip">在 GitHub 上查看</a>
     </div>
   </div>
@@ -524,7 +524,7 @@
       <div><h4>资源</h4><a href="https://github.com/chengffei/clip/releases">更新日志</a><a href="https://github.com/chengffei/clip/issues/new?labels=bug">报告问题</a><a href="https://github.com/chengffei/clip/issues/new?labels=enhancement">功能建议</a><a href="../llms.txt">llms.txt</a></div>
       <div><h4>Felix 的其他应用</h4><a href="../../leaf/zh/">Leaf 电子书阅读器</a><a href="../../uptick/zh/">Uptick 应用更新器</a></div>
     </div>
-    <div class="foot-legal"><span>GPL-3.0 开源 · 由 <a href="https://github.com/chengffei">Felix</a> 制作</span><span>版本 0.9.0 · 更新于 <time datetime="2026-11-26">2026 年 11 月 26 日</time></span></div>
+    <div class="foot-legal"><span>GPL-3.0 开源 · 由 <a href="https://github.com/chengffei">Felix</a> 制作</span><span>版本 0.10.0 · 更新于 <time datetime="2026-11-28">2026 年 11 月 28 日</time></span></div>
   </div>
 </footer>
 

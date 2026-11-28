@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Clip — Screenshot, Recording &amp; OCR for Mac</title>
-<meta name="description" content="Clip is a free, open-source screenshot tool for Mac. Double-tap ⌘ to capture, mark up, record to MP4 or GIF, or copy the text. Everything stays on your Mac. Requires macOS 14.">
+<meta name="description" content="Clip is a free, open-source screenshot tool for Mac. Double-tap ⌘ to capture, mark up, record to MP4 or GIF, or copy the text. A built-in MCP server lets Claude and other AI tools see your screen. Everything stays on your Mac. Requires macOS 14.">
 <link rel="canonical" href="https://chengffei.github.io/clip/">
 <link rel="alternate" hreflang="en" href="https://chengffei.github.io/clip/">
 <link rel="alternate" hreflang="zh-Hans" href="https://chengffei.github.io/clip/zh/">
@@ -15,7 +15,7 @@
 <meta property="og:site_name" content="Clip">
 <meta property="og:url" content="https://chengffei.github.io/clip/">
 <meta property="og:title" content="Clip — Screenshot, Recording &amp; OCR for Mac">
-<meta property="og:description" content="Tap ⌘ twice and get the shot. Free, open-source screenshots, screen recording and text recognition for Mac, all on device.">
+<meta property="og:description" content="Tap ⌘ twice and get the shot. Free, open-source screenshots, screen recording and text recognition for Mac, with a built-in MCP server for AI tools, all on device.">
 <meta property="og:image" content="https://chengffei.github.io/clip/images/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -24,7 +24,7 @@
 <meta property="og:locale:alternate" content="zh_CN">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Clip — Screenshot, Recording &amp; OCR for Mac">
-<meta name="twitter:description" content="Tap ⌘ twice and get the shot. Free, open-source screenshots, screen recording and text recognition for Mac, all on device.">
+<meta name="twitter:description" content="Tap ⌘ twice and get the shot. Free, open-source screenshots, screen recording and text recognition for Mac, with a built-in MCP server for AI tools, all on device.">
 <meta name="twitter:image" content="https://chengffei.github.io/clip/images/og.png">
 <link rel="icon" type="image/png" sizes="64x64" href="images/favicon.png">
 <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
@@ -33,13 +33,13 @@
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
   "name": "Clip",
-  "description": "A free, open-source Mac screenshot tool with annotation, region recording and on-device OCR. It never uploads anything and collects no data.",
+  "description": "A free, open-source Mac screenshot tool with annotation, region recording and on-device OCR, plus a built-in MCP server that lets Claude and other AI clients capture the screen, read text and read window structure. It never uploads anything and collects no data.",
   "applicationCategory": "UtilitiesApplication",
   "applicationSubCategory": "Screenshot tool",
   "operatingSystem": "macOS 14 or later",
-  "softwareVersion": "0.9.0",
-  "dateModified": "2026-11-26",
-  "downloadUrl": "https://github.com/chengffei/clip/releases/latest/download/Clip-0.9.0.dmg",
+  "softwareVersion": "0.10.0",
+  "dateModified": "2026-11-28",
+  "downloadUrl": "https://github.com/chengffei/clip/releases/latest/download/Clip-0.10.0.dmg",
   "inLanguage": "en",
   "url": "https://chengffei.github.io/clip/",
   "screenshot": "https://chengffei.github.io/clip/images/hero.png",
@@ -134,7 +134,7 @@
     {
       "@type": "HowToStep",
       "name": "Get the app",
-      "text": "Download Clip-0.9.0.dmg, open it and drag Clip into Applications."
+      "text": "Download Clip-0.10.0.dmg, open it and drag Clip into Applications."
     },
     {
       "@type": "HowToStep",
@@ -179,7 +179,7 @@
       <a class="hide-sm" href="#faq">FAQ</a>
       <a class="hide-sm" href="https://github.com/chengffei/clip">GitHub</a>
       <a class="lang-toggle" href="zh/" hreflang="zh-Hans" lang="zh-Hans">中文</a>
-      <a class="nav-cta" href="https://github.com/chengffei/clip/releases/latest/download/Clip-0.9.0.dmg">Download</a>
+      <a class="nav-cta" href="https://github.com/chengffei/clip/releases/latest/download/Clip-0.10.0.dmg">Download</a>
     </div>
   </div>
 </nav>
@@ -192,11 +192,11 @@
   <h1>Tap ⌘ twice.<br>Get the shot.</h1>
   <p class="lead">Capture, mark up, scroll, record and pull out the text, all from one gesture. Everything happens on your Mac. No account, no uploads.</p>
   <div class="actions">
-    <a class="btn btn-primary" href="https://github.com/chengffei/clip/releases/latest/download/Clip-0.9.0.dmg">Download Clip</a>
+    <a class="btn btn-primary" href="https://github.com/chengffei/clip/releases/latest/download/Clip-0.10.0.dmg">Download Clip</a>
     <a class="btn btn-secondary" href="#features">See what it does</a>
   </div>
-  <a class="ai-pill" href="#ai"><span>New</span>Let Claude see your screen through Clip<span class="tag-next">Next version</span> →</a>
-  <p class="meta">Free and open source · macOS 14 or later · Apple silicon and Intel · Version 0.9.0</p>
+  <a class="ai-pill" href="#ai"><span>New</span>Let Claude see your screen through Clip →</a>
+  <p class="meta">Free and open source · macOS 14 or later · Apple silicon and Intel · Version 0.10.0</p>
   <div class="wrap" style="margin-top:56px">
     <div class="shot">
       <img src="images/hero.png" width="2400" height="1260" alt="Clip capture overlay: a blue selection frame with round handles, a size label, and one toolbar underneath" loading="eager">
@@ -212,7 +212,7 @@
 
 <section id="ai" class="band alt ai-band">
   <div class="wrap">
-    <p class="eyebrow center">Clip × AI<span class="tag-next">Next version</span></p>
+    <p class="eyebrow center">Clip × AI</p>
     <h2 class="center">Let your AI see what you see.</h2>
     <p class="section-lead center">Clip has a built-in MCP server. AI tools such as Claude Code can grab the shot you just took, ask you to frame what they need, read the buttons and text in a window, and pin their findings back on your screen. No more capture, save, drag into the chat.</p>
     <div class="ai-grid">
@@ -273,7 +273,7 @@
         <p>Capturing the same area again? Press L to bring back your last selection.</p>
         <ul class="keys">
           <li><kbd>⌘</kbd><kbd>⌘</kbd> start, and again to copy</li>
-          <li><kbd>L</kbd> last selection<span class="tag-next">Next version</span></li>
+          <li><kbd>L</kbd> last selection</li>
           <li><kbd>←</kbd><kbd>→</kbd> nudge one point; a loupe appears as you drag an edge</li>
         </ul>
       </div>
@@ -370,7 +370,7 @@
         <p>Pin a capture above every window and work alongside it. Images on your clipboard pin just as easily.</p>
         <p>Make it see-through and let clicks pass, and it sits over the page like tracing paper while you keep working underneath.</p>
         <ul class="keys">
-          <li><kbd>1</kbd>–<kbd>9</kbd> opacity 10–90%, <kbd>0</kbd> back to 100%<span class="tag-next">Next version</span></li>
+          <li><kbd>1</kbd>–<kbd>9</kbd> opacity 10–90%, <kbd>0</kbd> back to 100%</li>
           <li>Scroll or pinch to zoom, <kbd>Esc</kbd> to close</li>
         </ul>
       </div>
@@ -383,7 +383,7 @@
           <div class="pin"><div class="pin-img"><b>Design · home button</b>Spacing 16, radius 10<div class="swatches"><i style="background:#007aff"></i><i style="background:#5ac8fa"></i><i style="background:#1d1d1f"></i><i style="background:#f5f5f7"></i></div></div></div>
           <span class="stage-hint">Click through is on: the pin ignores clicks</span>
         </div>
-        <div class="demo-note">Drag the pin · opacity and click-through arrive in the next version</div>
+        <div class="demo-note">Drag the pin, change its opacity, then try click-through</div>
       </div>
     </article>
 
@@ -404,7 +404,7 @@
           <div class="keycap"></div>
           <div class="rec-toast">Saved as clip.mp4 and copied</div>
         </div>
-        <div class="demo-note">Sample demo · Show Keys and Clicks arrives in the next version</div>
+        <div class="demo-note">Sample demo · plain typing never shows</div>
       </div>
     </article>
 
@@ -453,7 +453,7 @@
     <h2 class="center">Up and running in three steps.</h2>
     <p class="section-lead center">Clip is signed but not notarized by Apple, so you allow it once on first launch.</p>
     <div class="steps">
-      <div class="step"><h3>Download and drag it in</h3><p>Download <a href="https://github.com/chengffei/clip/releases/latest/download/Clip-0.9.0.dmg">Clip-0.9.0.dmg</a>, open it and drag Clip into Applications.</p></div>
+      <div class="step"><h3>Download and drag it in</h3><p>Download <a href="https://github.com/chengffei/clip/releases/latest/download/Clip-0.10.0.dmg">Clip-0.10.0.dmg</a>, open it and drag Clip into Applications.</p></div>
       <div class="step"><h3>Allow it once</h3><p>Double-click Clip. When macOS says it can’t verify the developer, click Done, then in System Settings › Privacy &amp; Security click Open Anyway. Or run this once in Terminal:</p><pre>xattr -dr com.apple.quarantine /Applications/Clip.app</pre></div>
       <div class="step"><h3>Grant two permissions</h3><p>Accessibility for the ⌘ double-tap, Screen Recording for capture and recording. Clip asks through the system prompts.</p></div>
     </div>
@@ -469,7 +469,7 @@
     <table class="keys-table">
       <tr><td>Region screenshot</td><td><kbd>⌘</kbd><kbd>⌘</kbd> double-tap</td></tr>
       <tr><td>Copy to clipboard</td><td><kbd>⌘</kbd><kbd>⌘</kbd> again</td></tr>
-      <tr><td>Last selection<span class="tag-next">Next version</span></td><td><kbd>L</kbd></td></tr>
+      <tr><td>Last selection</td><td><kbd>L</kbd></td></tr>
       <tr><td>Cycle aspect ratio</td><td><kbd>R</kbd></td></tr>
       <tr><td>Nudge the selection</td><td>Arrow keys, <kbd>⇧</kbd> for 10 points</td></tr>
       <tr><td>Cancel</td><td><kbd>Esc</kbd></td></tr>
@@ -500,7 +500,7 @@
     <h2>Start with your next screenshot.</h2>
     <p class="section-lead center" style="margin-bottom:32px">Free, open source and offline. Tap ⌘ twice and you’re in.</p>
     <div class="actions">
-      <a class="btn btn-primary" href="https://github.com/chengffei/clip/releases/latest/download/Clip-0.9.0.dmg">Download Clip 0.9.0</a>
+      <a class="btn btn-primary" href="https://github.com/chengffei/clip/releases/latest/download/Clip-0.10.0.dmg">Download Clip 0.10.0</a>
       <a class="btn btn-secondary" href="https://github.com/chengffei/clip">View on GitHub</a>
     </div>
   </div>
@@ -516,7 +516,7 @@
       <div><h4>Resources</h4><a href="https://github.com/chengffei/clip/releases">Release notes</a><a href="https://github.com/chengffei/clip/issues/new?labels=bug">Report a bug</a><a href="https://github.com/chengffei/clip/issues/new?labels=enhancement">Suggest a feature</a><a href="llms.txt">llms.txt</a></div>
       <div><h4>More apps by Felix</h4><a href="../leaf/">Leaf ebook reader</a><a href="../uptick/">Uptick app updater</a></div>
     </div>
-    <div class="foot-legal"><span>Open source under the GPL-3.0 · Made by <a href="https://github.com/chengffei">Felix</a></span><span>Version 0.9.0 · Last updated <time datetime="2026-11-26">26 November 2026</time></span></div>
+    <div class="foot-legal"><span>Open source under the GPL-3.0 · Made by <a href="https://github.com/chengffei">Felix</a></span><span>Version 0.10.0 · Last updated <time datetime="2026-11-28">28 November 2026</time></span></div>
   </div>
 </footer>
 

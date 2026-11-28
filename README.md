@@ -22,7 +22,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/chengffei/clip/releases/latest/download/Clip-0.9.0.dmg"><b>Download</b></a> ·
+  <a href="https://github.com/chengffei/clip/releases/latest/download/Clip-0.10.0.dmg"><b>Download</b></a> ·
   <a href="https://chengffei.github.io/clip/">Website and live demos</a> ·
   <a href="#build-from-source">Build from source</a>
 </p>
@@ -31,7 +31,7 @@
   <img src="docs/images/hero.png" width="760" alt="Clip capture overlay with a selection and a single toolbar">
 </p>
 
-## Let your AI see your screen *(next version)*
+## Let your AI see your screen
 
 Clip has a built-in MCP server. Claude Code and other AI clients can see what you see, without the capture, save, drag-into-chat routine.
 
@@ -53,13 +53,13 @@ Everything is read-only apart from pinning a marked-up image for you: no clickin
 ## Features
 
 - **Starts with ⌘⌘.** Clip begins capturing as your first tap of ⌘ lifts, so the frozen screen is ready when the second lands. Tap ⌘ twice again and the shot is on your clipboard.
-- **Frames exactly what you mean.** Hover a window to outline it to the pixel, on any display. Drag an edge and a loupe shows the pixel under it. Arrow keys nudge one point, and L brings back your last selection *(next version)*.
+- **Frames exactly what you mean.** Hover a window to outline it to the pixel, on any display. Drag an edge and a loupe shows the pixel under it. Arrow keys nudge one point, and L brings back your last selection.
 - **Makes the point.** Arrows, boxes, numbered steps, text and mosaic. Every mark stays editable until you copy, and every tool has a single-key shortcut.
 - **Captures the whole page.** Scroll a long page or conversation at your own pace and Clip stitches as you go. Sticky headers appear once.
 - **Reads text, even when Vision can’t.** Apple Vision reads first; if it comes up empty, Clip’s built-in model takes another pass. Both run on your Mac.
-- **Keeps a reference in view.** Pin a capture, or the image on your clipboard, above every window. Make it see-through and let clicks pass to trace over a design *(next version)*.
-- **Shows how it’s done.** Record a region as an MP4, or a GIF that plays right in a chat. The file is copied when you stop. Show Keys and Clicks draws shortcuts and clicks into the video *(next version)*.
-- **Lets your AI look.** Claude Code and other MCP clients can take screenshots, list windows and read text through Clip. Read-only, on device, off until you turn it on *(next version)*.
+- **Keeps a reference in view.** Pin a capture, or the image on your clipboard, above every window. Make it see-through and let clicks pass to trace over a design.
+- **Shows how it’s done.** Record a region as an MP4, or a GIF that plays right in a chat. The file is copied when you stop. Show Keys and Clicks draws shortcuts and clicks into the video.
+- **Lets your AI look.** Claude Code and other MCP clients can take screenshots, list windows and read text through Clip. Read-only, on device, off until you turn it on.
 - **Made for the Mac.** Native AppKit, about 15 MB, universal for Apple silicon and Intel. Keep your tools on the toolbar and tuck the rest into More.
 
 Try each one in the browser first: the [website](https://chengffei.github.io/clip/#features) has an interactive demo for every feature.
@@ -74,7 +74,7 @@ A screenshot can catch anything: a private message, a bank balance, an email you
 
 ## Install
 
-1. Download [Clip-0.9.0.dmg](https://github.com/chengffei/clip/releases/latest/download/Clip-0.9.0.dmg) and drag Clip into Applications.
+1. Download [Clip-0.10.0.dmg](https://github.com/chengffei/clip/releases/latest/download/Clip-0.10.0.dmg) and drag Clip into Applications.
 2. Clip is signed but not notarized, so macOS blocks the first launch. Open it, close the warning, then click **Open Anyway** in *System Settings › Privacy & Security*. Or run this once in Terminal:
 
    ```sh
@@ -97,10 +97,10 @@ Requires macOS 14 or later. The interface is in English and Simplified Chinese.
 |---|---|
 | Region screenshot | ⌘ ⌘ (double-tap) |
 | Copy to clipboard | ⌘ ⌘ again |
-| Last selection *(next version)* | L |
+| Last selection | L |
 | Cycle aspect ratio | R |
 | Nudge the selection | Arrow keys, ⇧ for 10 points |
-| Pin opacity *(next version)* | 1–9, 0 for 100% |
+| Pin opacity | 1–9, 0 for 100% |
 | Record, OCR, copy image text, pin, pin clipboard image, full screen, color picker | Set in Settings › Shortcuts |
 
 Editor tools have single-key shortcuts, such as R for rectangle, A for arrow and T for text. Hover a tool to see its key.

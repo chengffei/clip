@@ -22,7 +22,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/chengffei/clip/releases/latest/download/Clip-0.9.0.dmg"><b>下载</b></a> ·
+  <a href="https://github.com/chengffei/clip/releases/latest/download/Clip-0.10.0.dmg"><b>下载</b></a> ·
   <a href="https://chengffei.github.io/clip/zh/">官网与在线演示</a> ·
   <a href="#从源码构建">从源码构建</a>
 </p>
@@ -31,7 +31,7 @@
   <img src="docs/images/hero.png" width="760" alt="Clip 截图界面：一个选区和一条工具栏">
 </p>
 
-## 让 AI 看你的屏幕（下一版）
+## 让 AI 看你的屏幕
 
 Clip 内置 MCP 服务。Claude Code 等 AI 客户端可以直接看到你看到的东西，不用再截图、保存、拖进对话框。
 
@@ -53,13 +53,13 @@ claude mcp add clip -- /Applications/Clip.app/Contents/MacOS/Clip mcp
 ## 特性
 
 - **从 ⌘⌘ 开始。** 第一下 ⌘ 抬起时就开始截屏，第二下落下，定格的画面已经准备好。再按两下 ⌘，截图就进了剪贴板。
-- **框得准。** 指针移到窗口上，沿边缘描出来，精确到像素，哪块屏幕都一样。拖边时有放大镜，方向键逐点微调，按 L 套用上次的选区（下一版）。
+- **框得准。** 指针移到窗口上，沿边缘描出来，精确到像素，哪块屏幕都一样。拖边时有放大镜，方向键逐点微调，按 L 套用上次的选区。
 - **讲得清。** 箭头、方框、步骤序号、文字和马赛克。复制之前每一笔都能再改，每个工具都有单键快捷键。
 - **截得长。** 长网页、长聊天记录按自己的节奏往下滚，Clip 边滚边拼，吸顶的标题栏只出现一次。
 - **认得出。** Apple Vision 先读，读不出来再由内置模型试一次。两个引擎都在本机运行。
-- **钉得住。** 把截图或剪贴板里的图钉在所有窗口上方。调成半透明再开鼠标穿透，就能盖在页面上对照设计稿（下一版）。
-- **录得明白。** 把选区录成 MP4，或录成在聊天里直接播放的 GIF，停止后文件已复制。「显示按键与点击」会把快捷键和点击画进视频（下一版）。
-- **AI 看得见。** Claude Code 等 MCP 客户端可以通过 Clip 截屏、列出窗口、识别文字。只读，在本机，默认关闭（下一版）。
+- **钉得住。** 把截图或剪贴板里的图钉在所有窗口上方。调成半透明再开鼠标穿透，就能盖在页面上对照设计稿。
+- **录得明白。** 把选区录成 MP4，或录成在聊天里直接播放的 GIF，停止后文件已复制。「显示按键与点击」会把快捷键和点击画进视频。
+- **AI 看得见。** Claude Code 等 MCP 客户端可以通过 Clip 截屏、列出窗口、识别文字。只读，在本机，默认关闭。
 - **为 Mac 而做。** 原生 AppKit，约 15 MB，Apple 芯片和 Intel 通用。常用工具放在工具栏，其余的收进「更多」。
 
 每个功能都能先在浏览器里试：[官网](https://chengffei.github.io/clip/zh/#features)为每个功能准备了可以动手的演示。
@@ -74,7 +74,7 @@ claude mcp add clip -- /Applications/Clip.app/Contents/MacOS/Clip mcp
 
 ## 安装
 
-1. 下载 [Clip-0.9.0.dmg](https://github.com/chengffei/clip/releases/latest/download/Clip-0.9.0.dmg)，把 Clip 拖进「应用程序」。
+1. 下载 [Clip-0.10.0.dmg](https://github.com/chengffei/clip/releases/latest/download/Clip-0.10.0.dmg)，把 Clip 拖进「应用程序」。
 2. Clip 已签名但未经 Apple 公证，首次打开会被 macOS 拦下。先打开一次并关掉提示，再到「系统设置 › 隐私与安全性」点「仍要打开」。也可以在「终端」里运行一次：
 
    ```sh
@@ -97,10 +97,10 @@ claude mcp add clip -- /Applications/Clip.app/Contents/MacOS/Clip mcp
 |---|---|
 | 区域截图 | 连按两下 ⌘ |
 | 复制到剪贴板 | 再连按两下 ⌘ |
-| 套用上次选区（下一版） | L |
+| 套用上次选区 | L |
 | 切换截图比例 | R |
 | 微调选区 | 方向键，⇧ 一次 10 点 |
-| 钉图不透明度（下一版） | 1–9，0 回到 100% |
+| 钉图不透明度 | 1–9，0 回到 100% |
 | 录屏、OCR、复制图中文字、贴图、钉住剪贴板图片、全屏、取色 | 在「设置 › 快捷键」中设置 |
 
 编辑器里的工具都有单键快捷键，比如 R 是矩形，A 是箭头，T 是文字。鼠标停在工具上就能看到。
