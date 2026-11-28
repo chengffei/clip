@@ -3,20 +3,27 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/icon.png" width="128" alt="Clip">
+  <img src="docs/images/icon.png" width="112" alt="Clip">
 </p>
 
 <h1 align="center">Clip</h1>
 
 <p align="center">
-  Tap ⌘ twice. Get the shot.<br>
-  Screenshots, screen recording and text recognition for Mac, all on device.<br><br>
-  A free, open-source screenshot, screen recording and OCR tool for Mac. An alternative to CleanShot X and Shottr.
+  <b>Tap ⌘ twice. Get the shot.</b><br>
+  A free, open-source screenshot, screen recording and text recognition tool for Mac.<br>
+  Everything happens on your Mac. No account, no uploads.
+</p>
+
+<p align="center">
+  <a href="https://github.com/chengffei/clip/releases/latest"><img src="https://img.shields.io/github/v/release/chengffei/clip?label=release&color=007aff" alt="Latest release"></a>
+  <img src="https://img.shields.io/badge/macOS-14%2B-1d1d1f" alt="macOS 14 or later">
+  <img src="https://img.shields.io/badge/Apple%20silicon%20%2B%20Intel-universal-1d1d1f" alt="Universal">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-1d1d1f" alt="GPL-3.0"></a>
 </p>
 
 <p align="center">
   <a href="https://github.com/chengffei/clip/releases/latest/download/Clip-0.9.0.dmg"><b>Download</b></a> ·
-  <a href="https://chengffei.github.io/clip/">Website</a> ·
+  <a href="https://chengffei.github.io/clip/">Website and live demos</a> ·
   <a href="#build-from-source">Build from source</a>
 </p>
 
@@ -24,57 +31,79 @@
   <img src="docs/images/hero.png" width="760" alt="Clip capture overlay with a selection and a single toolbar">
 </p>
 
-## Your screen stays yours.
+## Features
 
-A screenshot can catch anything: a private message, a bank balance, an email you haven’t sent. So Clip keeps every one of them on your Mac. There’s no account to sign in to and nothing to upload. Clip connects to the internet only when you click Check for Updates.
+- **Starts with ⌘⌘.** Clip begins capturing as your first tap of ⌘ lifts, so the frozen screen is ready when the second lands. Tap ⌘ twice again and the shot is on your clipboard.
+- **Frames exactly what you mean.** Hover a window to outline it to the pixel, on any display. Drag an edge and a loupe shows the pixel under it. Arrow keys nudge one point, and L brings back your last selection *(next version)*.
+- **Makes the point.** Arrows, boxes, numbered steps, text and mosaic. Every mark stays editable until you copy, and every tool has a single-key shortcut.
+- **Captures the whole page.** Scroll a long page or conversation at your own pace and Clip stitches as you go. Sticky headers appear once.
+- **Reads text, even when Vision can’t.** Apple Vision reads first; if it comes up empty, Clip’s built-in model takes another pass. Both run on your Mac.
+- **Keeps a reference in view.** Pin a capture, or the image on your clipboard, above every window. Make it see-through and let clicks pass to trace over a design *(next version)*.
+- **Shows how it’s done.** Record a region as an MP4, or a GIF that plays right in a chat. The file is copied when you stop. Show Keys and Clicks draws shortcuts and clicks into the video *(next version)*.
+- **Lets your AI look.** Claude Code and other MCP clients can take screenshots, list windows and read text through Clip. Read-only, on device, off until you turn it on *(next version)*.
+- **Made for the Mac.** Native AppKit, about 15 MB, universal for Apple silicon and Intel. Keep your tools on the toolbar and tuck the rest into More.
 
-## Quick from the first tap.
+Try each one in the browser first: the [website](https://chengffei.github.io/clip/#features) has an interactive demo for every feature.
 
-Clip starts capturing as your first tap of ⌘ lifts, so the frozen screen is ready by the time the second one lands. When you’re done, double-tap ⌘ again and the shot is on your clipboard.
+## Privacy
 
-## Reads text, even when Vision can’t.
+A screenshot can catch anything: a private message, a bank balance, an email you haven’t sent. So Clip keeps every one of them on your Mac.
 
-Pull the words out of a video frame, a locked PDF or an image someone sent you. Apple Vision reads it first. If it comes up empty, Clip’s built-in model takes another pass, right on your Mac.
-
-## More than a screenshot.
-
-Clip is free, and so is everything in it.
-
-- Mark up with arrows, boxes, numbered steps and mosaic, and change any mark until you copy.
-- Record the area you framed as an MP4, or as a GIF that plays right in a chat. The file is copied when you stop, ready to paste. Turn on Show Keys and Clicks to draw shortcuts and clicks into the video.
-- Scroll through a long page or conversation and Clip stitches it as you go, without repeating sticky headers.
-- Drag an edge and a loupe shows the exact pixel under it. Arrow keys nudge the frame one point at a time, and L brings back your last selection.
-- Pin a capture or the image on your clipboard above your windows. Make it see-through and let clicks pass to compare against a design. Pick any color on screen.
-- Hover a window and Clip outlines it to the pixel, on any display.
-- Keep the tools you use on the toolbar and tuck the rest into More.
-- Let Claude Code and other AI clients take screenshots and read text through MCP, all on your Mac. Off until you turn it on.
-- Native AppKit, about 15 MB, for Apple silicon and Intel.
-
-## How it compares
-
-Shottr is small but can’t record. CleanShot X does the most, for $35. PixPin is free and full of features, but closed source and 127 MB. Clip is free, open source and stays offline. See the [full table](https://chengffei.github.io/clip/#compare).
+- **No account, no uploads, no analytics.** Captures go to your clipboard or a folder you choose.
+- **Online only to check for updates.** When you click Check for Updates, Clip asks GitHub and jsDelivr for the latest version. Nothing else leaves your Mac.
+- **AI access is off by default.** MCP talks over a local socket only your user account can open, and only after you switch it on in Settings.
 
 ## Install
 
 1. Download [Clip-0.9.0.dmg](https://github.com/chengffei/clip/releases/latest/download/Clip-0.9.0.dmg) and drag Clip into Applications.
-2. Clip is signed but not notarized, so macOS blocks the first launch. Open it, close the warning, then click **Open Anyway** in *System Settings › Privacy & Security*. Or run this once in Terminal and open Clip as usual:
+2. Clip is signed but not notarized, so macOS blocks the first launch. Open it, close the warning, then click **Open Anyway** in *System Settings › Privacy & Security*. Or run this once in Terminal:
 
    ```sh
    xattr -dr com.apple.quarantine /Applications/Clip.app
    ```
 3. Allow two permissions when asked: **Accessibility** for the ⌘⌘ trigger and **Screen Recording** for capture.
 
-Requires macOS 14 or later.
+Requires macOS 14 or later. The interface is in English and Simplified Chinese.
 
-## Shortcuts
+## Get started
+
+1. **Tap ⌘ twice.** The screen freezes. Drag a region, or click a window.
+2. **Mark it up, if you like.** Pick a tool from the toolbar or press its key.
+3. **Finish.** Tap ⌘ twice again to copy, or use the toolbar to save, pin, record, scroll or copy the text.
+
+<details>
+<summary><b>Shortcuts</b></summary>
 
 | Action | Default |
 |---|---|
 | Region screenshot | ⌘ ⌘ (double-tap) |
-| Copy to clipboard while selecting | ⌘ ⌘ |
-| Record, OCR, copy image text, pin, full screen, color picker | Set in Settings › Shortcuts |
+| Copy to clipboard | ⌘ ⌘ again |
+| Last selection *(next version)* | L |
+| Cycle aspect ratio | R |
+| Nudge the selection | Arrow keys, ⇧ for 10 points |
+| Pin opacity *(next version)* | 1–9, 0 for 100% |
+| Record, OCR, copy image text, pin, pin clipboard image, full screen, color picker | Set in Settings › Shortcuts |
 
 Editor tools have single-key shortcuts, such as R for rectangle, A for arrow and T for text. Hover a tool to see its key.
+
+</details>
+
+<details>
+<summary><b>Use Clip from Claude Code (MCP)</b> <i>(next version)</i></summary>
+
+Turn on **Settings › General › Allow AI Clients (MCP)**, then add Clip to your client:
+
+```sh
+claude mcp add clip -- /Applications/Clip.app/Contents/MacOS/Clip mcp
+```
+
+Other clients take the JSON that **Copy MCP Config** puts on the clipboard. Clip offers three read-only tools: `list_targets`, `capture` (screen, window, region or last selection) and `recognize_text`.
+
+</details>
+
+## How it compares
+
+Shottr is small but can’t record. CleanShot X does the most, for $35. PixPin is free and full of features, but closed source and 127 MB. Clip is free, open source and stays offline. See the [full table](https://chengffei.github.io/clip/#compare).
 
 ## Build from source
 
@@ -83,18 +112,20 @@ Requires Xcode 26 or later. The Command Line Tools alone can't build the SwiftUI
 ```sh
 bash scripts/rebuild-and-open.sh   # build, sign, install to /Applications, launch
 bash scripts/make-release.sh       # universal release → dist/Clip-<version>.dmg and .zip
-swift test                         # 180+ tests; CLIP_SNAPSHOT_DIR=dir also writes toolbar/selection/settings PNGs
+swift test                         # 230+ tests; CLIP_SNAPSHOT_DIR=dir also writes toolbar/selection/settings PNGs
 ```
 
 Trigger diagnostics are written to `~/Library/Logs/Clip/clip.log`. `Clip --diagnose` prints the permission state (Screen Recording is only accurate when launched from Finder).
 
+## Contributing
+
+- **Found a bug?** [Open an issue](https://github.com/chengffei/clip/issues/new?labels=bug) with your macOS version, Clip version and the steps to reproduce it.
+- **Have an idea?** [Suggest it](https://github.com/chengffei/clip/issues/new?labels=enhancement) before writing code, so we can agree on the approach.
+- **Sending code?** Bug-fix pull requests are welcome any time. Code contributions require agreeing to the [Contributor License Agreement](CLA.md).
+
 ## Credits
 
 The built-in text recognition model is PP-OCRv6 small from [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR) (Apache-2.0), converted to Core ML. See `Resources/OCRModels/NOTICE`.
-
-## Contributing
-
-Contributions are welcome. Code contributions require agreeing to the [Contributor License Agreement](CLA.md).
 
 ## License
 

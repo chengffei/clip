@@ -10,7 +10,7 @@
 <link rel="alternate" hreflang="zh-Hans" href="https://chengffei.github.io/clip/zh/">
 <link rel="alternate" hreflang="x-default" href="https://chengffei.github.io/clip/">
 <link rel="alternate" type="text/plain" title="llms.txt" href="https://chengffei.github.io/clip/llms.txt">
-<meta name="theme-color" content="#f5f5f7">
+<meta name="theme-color" content="#ffffff">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Clip">
 <meta property="og:url" content="https://chengffei.github.io/clip/">
@@ -57,18 +57,70 @@
   "@type": "FAQPage",
   "inLanguage": "en",
   "mainEntity": [
-    { "@type": "Question", "name": "How do I take a screenshot with Clip?",
-      "acceptedAnswer": { "@type": "Answer", "text": "Double-tap the ⌘ key. Drag a region or click a window, annotate if you like, then press the check mark or double-tap ⌘ again to copy it to the clipboard." } },
-    { "@type": "Question", "name": "Does Clip upload my screenshots anywhere?",
-      "acceptedAnswer": { "@type": "Answer", "text": "No. Clip has no upload, no account and no telemetry. It goes online only when you choose Check for Updates. Screenshots go to your clipboard or a folder you choose, and text recognition runs on your Mac." } },
-    { "@type": "Question", "name": "Why does macOS say it can’t verify the developer?",
-      "acceptedAnswer": { "@type": "Answer", "text": "Clip is signed but not notarized by Apple. Open it once and dismiss the warning, then go to System Settings › Privacy & Security and click Open Anyway. You only need to do this once." } },
-    { "@type": "Question", "name": "Which permissions does Clip need?",
-      "acceptedAnswer": { "@type": "Answer", "text": "Accessibility, so it can see the ⌘ double-tap, and Screen Recording, so it can capture the screen. Clip asks for both through the system prompts." } },
-    { "@type": "Question", "name": "How is Clip different from Shottr, CleanShot X or PixPin?",
-      "acceptedAnswer": { "@type": "Answer", "text": "Clip is free, open source and goes online only when you check for updates. Shottr is smaller but can’t record the screen. CleanShot X does more, with cloud sharing, and costs $35. PixPin is free with more features, but closed source and 127 MB." } },
-    { "@type": "Question", "name": "Is Clip free?",
-      "acceptedAnswer": { "@type": "Answer", "text": "Yes. Clip is free and open source under the GPL-3.0." } }
+    {
+      "@type": "Question",
+      "name": "How do I take a screenshot with Clip?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Double-tap the ⌘ key. Drag a region or click a window, annotate if you like, then press the check mark or double-tap ⌘ again to copy it to the clipboard."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does Clip upload my screenshots anywhere?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. Clip has no upload, no account and no telemetry. It goes online only when you choose Check for Updates. Screenshots go to your clipboard or a folder you choose, and text recognition runs on your Mac."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Why does macOS say it can’t verify the developer?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Clip is signed but not notarized by Apple. Open it once and dismiss the warning, then go to System Settings › Privacy & Security and click Open Anyway. You only need to do this once."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Which permissions does Clip need?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Accessibility, so it can see the ⌘ double-tap, and Screen Recording, so it can capture the screen. Clip asks for both through the system prompts."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Will Show Keys and Clicks record what I type?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. It shows only shortcuts with ⌘, ⌃ or ⌥ and named keys such as Return, Esc and the arrows. Plain typing never appears. The option is off by default."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How do AI tools see my screen through Clip?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Turn on Allow AI Clients (MCP) in Settings › General and add the copied config to Claude Code or another client. Clip offers screenshots, a window list and text recognition, all on your Mac, and cannot click or type."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How is Clip different from Shottr, CleanShot X or PixPin?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Clip is free, open source and goes online only when you check for updates. Shottr is smaller but can’t record the screen. CleanShot X does more, with cloud sharing, and costs $35. PixPin is free with more features, but closed source and 127 MB."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is Clip free?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. Clip is free and open source under the GPL-3.0."
+      }
+    }
   ]
 }
 </script>
@@ -97,369 +149,353 @@
   ]
 }
 </script>
-<style>
-  :root {
-    --paper: #f5f5f7;
-    --card: #ffffff;
-    --ink: #1d1d1f;
-    --muted: #6e6e73;
-    --line: rgba(0, 0, 0, .08);
-    --blue: #007aff;
-    --blue-hover: #0062cc;
-    --radius: 18px;
-    color-scheme: light;
-  }
-  * { box-sizing: border-box; }
-  html { -webkit-text-size-adjust: 100%; }
-  body {
-    margin: 0;
-    background: var(--paper);
-    color: var(--ink);
-    font: 17px/1.6 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
-    -webkit-font-smoothing: antialiased;
-  }
-  a { color: var(--blue); text-decoration: none; }
-  a:hover { text-decoration: underline; }
-  img { max-width: 100%; height: auto; display: block; }
-
-  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
-
-  nav {
-    position: sticky; top: 0; z-index: 10;
-    background: rgba(245, 245, 247, .82);
-    -webkit-backdrop-filter: saturate(180%) blur(20px);
-    backdrop-filter: saturate(180%) blur(20px);
-    border-bottom: 1px solid var(--line);
-  }
-  nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 56px; }
-  .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; color: var(--ink); }
-  .brand:hover { text-decoration: none; }
-  .brand img { width: 28px; height: 28px; border-radius: 7px; }
-  .nav-links { display: flex; align-items: center; gap: 20px; font-size: 15px; }
-  .nav-links a { color: var(--ink); }
-  .lang-toggle {
-    display: inline-block; text-decoration: none;
-    font: inherit; font-size: 13px; color: var(--muted);
-    background: none; border: 1px solid var(--line); border-radius: 999px;
-    padding: 4px 12px; cursor: pointer;
-  }
-  .lang-toggle:hover { color: var(--ink); border-color: rgba(0,0,0,.18); }
-
-  .hero { text-align: center; padding: 88px 24px 56px; }
-  .hero .icon { width: 128px; height: 128px; margin: 0 auto 28px; }
-  .narrow { max-width: 760px; }
-  .definition { font-size: 19px; line-height: 1.7; margin: 0; text-align: left; }
-  .eyebrow { margin: 0 0 14px; font-size: 15px; font-weight: 600; letter-spacing: .02em; color: var(--blue); }
-  h1 {
-    font-size: clamp(40px, 7vw, 68px); line-height: 1.08; letter-spacing: -.02em;
-    margin: 0 0 18px; font-weight: 700;
-  }
-  .lead { font-size: clamp(18px, 2.4vw, 22px); color: var(--muted); margin: 0 auto 36px; max-width: 640px; }
-  .actions { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
-  .btn {
-    display: inline-flex; align-items: center; gap: 8px;
-    padding: 13px 26px; border-radius: 999px; font-size: 17px; font-weight: 500;
-  }
-  .btn:hover { text-decoration: none; }
-  .btn-primary { background: var(--blue); color: #fff; }
-  .btn-primary:hover { background: var(--blue-hover); }
-  .btn-secondary { color: var(--ink); border: 1px solid rgba(0,0,0,.15); }
-  .btn-secondary:hover { background: rgba(0,0,0,.03); }
-  .meta { margin-top: 16px; font-size: 14px; color: var(--muted); }
-
-  .shot {
-    margin: 0 auto; max-width: 1000px;
-    border-radius: 14px; overflow: hidden;
-    box-shadow: 0 30px 80px rgba(20, 30, 60, .14), 0 0 0 1px rgba(0,0,0,.06);
-    background: #e8e8ec;
-  }
-  .shot.bare { box-shadow: none; background: transparent; }
-
-  section.wrap { padding-top: 112px; }
-  h2 {
-    font-size: clamp(30px, 4.4vw, 44px); line-height: 1.15; letter-spacing: -.015em;
-    margin: 0 0 14px; text-align: center; font-weight: 700;
-  }
-  .section-lead { text-align: center; color: var(--muted); margin: 0 auto 48px; max-width: 620px; font-size: 19px; }
-
-  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
-  .card {
-    background: var(--card); border-radius: var(--radius); padding: 28px;
-    box-shadow: 0 1px 2px rgba(20, 30, 60, .05);
-  }
-  .card .glyph { width: 36px; height: 36px; color: var(--blue); margin-bottom: 14px; }
-  .card h3 { margin: 0 0 6px; font-size: 19px; }
-  .card p { margin: 0; color: var(--muted); font-size: 15.5px; }
-
-  .split { display: grid; grid-template-columns: 1fr 1.4fr; gap: 48px; align-items: center; }
-  .split h2, .split .section-lead { text-align: left; margin-left: 0; }
-
-  .steps { counter-reset: step; display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
-  .step { background: var(--card); border-radius: var(--radius); padding: 28px; position: relative; }
-  .step::before {
-    counter-increment: step; content: counter(step);
-    display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%;
-    background: var(--blue); color: #fff; font-weight: 600; font-size: 15px; margin-bottom: 14px;
-  }
-  .step h3 { margin: 0 0 6px; font-size: 18px; }
-  .step p { margin: 0; color: var(--muted); font-size: 15.5px; }
-  .note { text-align: center; color: var(--muted); font-size: 14px; margin-top: 22px; }
-  pre {
-    max-width: 640px; margin: 0 auto 28px; padding: 18px 22px; overflow-x: auto;
-    background: var(--card); border-radius: 14px; border: 1px solid var(--line);
-    font: 14px/1.6 "SF Mono", Menlo, monospace; color: var(--ink);
-  }
-
-  table { width: 100%; max-width: 640px; margin: 0 auto; border-collapse: collapse; background: var(--card); border-radius: var(--radius); overflow: hidden; }
-  td { padding: 16px 24px; border-bottom: 1px solid var(--line); font-size: 16px; }
-  tr:last-child td { border-bottom: none; }
-  td:last-child { text-align: right; color: var(--muted); }
-  .table-scroll { overflow-x: auto; }
-  table.compare { max-width: 1000px; }
-  table.compare th { padding: 16px 18px; text-align: left; font-size: 15px; border-bottom: 1px solid var(--line); }
-  table.compare td { padding: 16px 18px; text-align: left; color: var(--ink); font-size: 15px; }
-  table.compare td:first-child { color: var(--muted); }
-  table.compare th:nth-child(2), table.compare td:nth-child(2) { background: rgba(0, 122, 255, .06); font-weight: 600; }
-  kbd {
-    font: 500 14px -apple-system, BlinkMacSystemFont, sans-serif; color: var(--ink);
-    background: var(--paper); border: 1px solid var(--line); border-bottom-width: 2px;
-    border-radius: 6px; padding: 2px 8px; margin-left: 4px;
-  }
-
-  .faq { max-width: 760px; margin: 0 auto; }
-  .faq details { background: var(--card); border-radius: 14px; padding: 18px 24px; margin-bottom: 12px; }
-  .faq summary { cursor: pointer; font-weight: 600; font-size: 17px; list-style: none; }
-  .faq summary::-webkit-details-marker { display: none; }
-  .faq summary::after { content: "+"; float: right; color: var(--muted); font-weight: 400; }
-  .faq details[open] summary::after { content: "–"; }
-  .faq p { margin: 10px 0 0; color: var(--muted); font-size: 16px; }
-
-  footer.wrap { padding-top: 96px; padding-bottom: 56px; text-align: center; color: var(--muted); font-size: 14px; }
-  footer p { margin: 6px 0; }
-
-  @media (max-width: 820px) {
-    .grid, .steps { grid-template-columns: 1fr; }
-    .split { grid-template-columns: 1fr; gap: 28px; }
-    .split h2, .split .section-lead { text-align: center; margin-left: auto; }
-    .hero { padding: 56px 24px 40px; }
-    section.wrap { padding-top: 80px; }
-    .nav-links .hide-sm { display: none; }
-    td { padding: 14px 16px; }
-  }
-</style>
+<link rel="stylesheet" href="assets/site.css">
 </head>
 <body>
 
-<nav>
+<template id="mock-window">
+  <div class="mock" aria-hidden="true">
+    <div class="mock-title"><i></i><i></i><i></i>Release checklist.md</div>
+    <div class="mock-body">
+      <div class="mock-side"><div>Inbox</div><div class="sel">Release</div><div>Design review</div><div>Weekly</div></div>
+      <div class="mock-main">
+        <h4>Three things left before Friday</h4>
+        <p>A screenshot says it faster than a paragraph.</p>
+        <ul><li>Match the home button spacing to the design</li><li>Login error message</li><li>Icon for the Export button</li></ul>
+        <div class="mock-chart"><span style="height:40%"></span><span style="height:65%"></span><span style="height:50%"></span><span style="height:85%"></span><span style="height:70%"></span><span style="height:95%"></span></div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<nav class="top">
   <div class="wrap">
     <a class="brand" href="#"><img src="images/favicon.png" width="28" height="28" alt="">Clip</a>
     <div class="nav-links">
       <a class="hide-sm" href="#features">Features</a>
+      <a class="hide-sm" href="#privacy">Privacy</a>
       <a class="hide-sm" href="#compare">Compare</a>
-      <a class="hide-sm" href="#install">Install</a>
-      <a href="https://github.com/chengffei/clip">GitHub</a>
+      <a class="hide-sm" href="#faq">FAQ</a>
+      <a class="hide-sm" href="https://github.com/chengffei/clip">GitHub</a>
       <a class="lang-toggle" href="zh/" hreflang="zh-Hans" lang="zh-Hans">中文</a>
+      <a class="nav-cta" href="https://github.com/chengffei/clip/releases/latest/download/Clip-0.9.0.dmg">Download</a>
     </div>
   </div>
 </nav>
 
 <main>
 
-<header class="hero wrap">
-  <img class="icon" src="images/icon-256.png" width="128" height="128" alt="Clip app icon">
-  <p class="eyebrow">Screenshots for Mac</p>
+<header class="hero">
+  <img class="icon" src="images/icon-256.png" width="112" height="112" alt="Clip app icon">
+  <p class="eyebrow">Free, open-source screenshots and screen recording for Mac</p>
   <h1>Tap ⌘ twice.<br>Get the shot.</h1>
-  <p class="lead">
-    Your thumb already rests on ⌘. Clip gives it one more job: frame, mark up, record or pull out the text, all on your Mac.
-  </p>
+  <p class="lead">Capture, mark up, scroll, record and pull out the text, all from one gesture. Everything happens on your Mac. No account, no uploads.</p>
   <div class="actions">
     <a class="btn btn-primary" href="https://github.com/chengffei/clip/releases/latest/download/Clip-0.9.0.dmg">Download Clip</a>
-    <a class="btn btn-secondary" href="https://github.com/chengffei/clip">View on GitHub</a>
+    <a class="btn btn-secondary" href="#features">See what it does</a>
   </div>
-  <p class="meta">
-    Free and open source · macOS 14 or later · Version 0.9.0
-  </p>
+  <p class="meta">Free and open source · macOS 14 or later · Apple silicon and Intel · Version 0.9.0</p>
+  <div class="wrap" style="margin-top:56px">
+    <div class="shot">
+      <img src="images/hero.png" width="2400" height="1260" alt="Clip capture overlay: a blue selection frame with round handles, a size label, and one toolbar underneath" loading="eager">
+    </div>
+  </div>
+  <div class="proof">
+    <div><b>About 15 MB</b>Native AppKit</div>
+    <div><b>Zero uploads</b>Online only to check for updates</div>
+    <div><b>Two engines</b>for text recognition</div>
+    <div><b>GPL-3.0</b>Every line is public</div>
+  </div>
 </header>
 
-<div class="wrap">
-  <div class="shot">
-    <img src="images/hero.png" width="2400" height="1260" alt="Clip capture overlay: a blue selection frame with round handles, a size label, and one toolbar underneath" loading="eager">
+<section id="features" class="band alt">
+  <div class="wrap">
+    <p class="eyebrow center">Try it here</p>
+    <h2 class="center">Try every feature before you install.</h2>
+    <p class="section-lead center">These demos run on a fixed sample screen. They never read or touch yours.</p>
+    <div class="tour-nav">
+      <a href="#f-region">Capture</a><a href="#f-annotate">Mark up</a><a href="#f-ocr">Text</a><a href="#f-long">Scrolling</a><a href="#f-pin">Pin</a><a href="#f-record">Record</a><a href="#f-ai">AI</a>
+    </div>
+
+    <article id="f-region" class="feature">
+      <div class="copy">
+        <p class="eyebrow">Capture</p>
+        <h3>Frame it, and that’s the shot.</h3>
+        <p>Tap ⌘ twice and the screen freezes. Drag a region, or hover a window and click once. Edges land on the exact pixel.</p>
+        <p>Capturing the same area again? Press L to bring back your last selection.</p>
+        <ul class="keys">
+          <li><kbd>⌘</kbd><kbd>⌘</kbd> start, and again to copy</li>
+          <li><kbd>L</kbd> last selection<span class="tag-next">Next version</span></li>
+          <li><kbd>←</kbd><kbd>→</kbd> nudge one point; a loupe appears as you drag an edge</li>
+        </ul>
+      </div>
+      <div class="demo" data-demo="region">
+        <div class="demo-bar"><span class="label">Capture</span>
+          <div class="demo-controls"><button class="demo-btn" data-act="sample">Sample region</button><button class="demo-btn" data-act="last">Last selection L</button><button class="demo-btn" data-act="reset">Reset</button></div>
+        </div>
+        <div class="demo-stage" data-mock>
+          <div class="region-sel"><span class="region-size"></span><div class="region-tools"><span>▢</span><span>↗</span><span>①</span><span>T</span><span class="ok">✓</span></div></div>
+          <span class="stage-hint">Drag on the screen to select</span>
+        </div>
+        <div class="demo-note">Sample demo · size shown in 2× pixels</div>
+      </div>
+    </article>
+
+    <article id="f-annotate" class="feature flip">
+      <div class="copy">
+        <p class="eyebrow">Mark up</p>
+        <h3>Point at it, and skip a round of back-and-forth.</h3>
+        <p>Arrows point, boxes frame, numbers set the order, mosaic hides what shouldn’t show. Every mark stays editable until you copy.</p>
+        <ul class="keys">
+          <li><kbd>R</kbd> box, <kbd>A</kbd> arrow, <kbd>T</kbd> text; every tool has a key</li>
+          <li>Keep your tools on the bar and tuck the rest into More</li>
+        </ul>
+      </div>
+      <div class="demo" data-demo="annotate">
+        <div class="demo-bar"><span class="label">Mark up</span>
+          <div class="demo-controls"><button class="demo-btn on" data-tool="rect">Box</button><button class="demo-btn" data-tool="arrow">Arrow</button><button class="demo-btn" data-tool="number">Number</button><button class="demo-btn" data-tool="mosaic">Mosaic</button><button class="demo-btn" data-act="undo">Undo</button></div>
+        </div>
+        <div class="demo-stage" data-mock><div class="anno-layer"><svg aria-label="Markup canvas"></svg></div></div>
+        <div class="demo-note">Pick a tool and drag on the screen</div>
+      </div>
+    </article>
+
+    <article id="f-ocr" class="feature">
+      <div class="copy">
+        <p class="eyebrow">Text recognition</p>
+        <h3>Reads text, even when Vision can’t.</h3>
+        <p>Pull the words out of a video frame, a locked PDF or an image someone sent you. Apple Vision reads it first; if it comes up empty, Clip’s built-in model takes another pass.</p>
+        <p>Both engines run on your Mac. The image never leaves it.</p>
+      </div>
+      <div class="demo" data-demo="ocr">
+        <div class="demo-bar"><span class="label">Text recognition</span>
+          <div class="demo-controls"><button class="demo-btn primary" data-act="run">Recognize</button><button class="demo-btn" data-act="copy" data-label="Copy text" data-done="Copied">Copy text</button></div>
+        </div>
+        <div class="demo-stage tall-sm">
+          <div class="ocr">
+            <div class="ocr-src">
+              <div class="ocr-frame"><div class="scene"></div>
+                <div class="ocr-line">Friday 2 PM product review</div>
+                <div class="ocr-line">Topics: home redesign, login errors</div>
+                <div class="ocr-line">Post your screenshots before the meeting</div>
+              </div>
+              <div class="ocr-scan"></div>
+            </div>
+            <div class="ocr-out"><span class="engine">Apple Vision · on device</span><div class="placeholder">Press Recognize to watch it read</div></div>
+          </div>
+        </div>
+        <div class="demo-note">Sample demo · the left side is an image you can’t select text in</div>
+      </div>
+    </article>
+
+    <article id="f-long" class="feature flip">
+      <div class="copy">
+        <p class="eyebrow">Scrolling capture</p>
+        <h3>A whole page, one scroll.</h3>
+        <p>Scroll a long page or conversation at your own pace and Clip stitches as you go. Sticky headers appear once, not on every screen.</p>
+      </div>
+      <div class="demo" data-demo="long">
+        <div class="demo-bar"><span class="label">Scrolling capture</span>
+          <div class="demo-controls"><button class="demo-btn primary" data-act="run">Start scrolling</button></div>
+        </div>
+        <div class="demo-stage">
+          <div class="long">
+            <div class="long-view">
+              <div class="long-head">Product team</div>
+              <div class="long-feed">
+                <div class="msg">Is the login error copy final?</div><div class="msg me">Yes, sending a screenshot</div><div class="msg">Home buttons are 4 px off</div><div class="msg me">Fixing it this afternoon</div><div class="msg">Which icon for Export?</div><div class="msg me">The second one in the design</div><div class="msg">Can we ship Friday?</div><div class="msg me">Yes, three items left</div><div class="msg">I’ll post the notice</div><div class="msg me">Thanks</div>
+              </div>
+            </div>
+            <div class="long-out"><div class="cap">Stitched image</div>
+              <div class="long-strip"><div class="long-head">Product team</div><div class="msg">Is the login error copy final?</div><div class="msg me">Yes, sending a screenshot</div><div class="msg">Home buttons are 4 px off</div><div class="msg me">Fixing it this afternoon</div><div class="msg">Which icon for Export?</div><div class="msg me">The second one in the design</div><div class="msg">Can we ship Friday?</div><div class="msg me">Yes, three items left</div><div class="msg">I’ll post the notice</div><div class="msg me">Thanks</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="demo-note">Sample demo · the header shows up once in the result</div>
+      </div>
+    </article>
+
+    <article id="f-pin" class="feature">
+      <div class="copy">
+        <p class="eyebrow">Pin</p>
+        <h3>Keep the reference in view.</h3>
+        <p>Pin a capture above every window and work alongside it. Images on your clipboard pin just as easily.</p>
+        <p>Make it see-through and let clicks pass, and it sits over the page like tracing paper while you keep working underneath.</p>
+        <ul class="keys">
+          <li><kbd>1</kbd>–<kbd>9</kbd> opacity 10–90%, <kbd>0</kbd> back to 100%<span class="tag-next">Next version</span></li>
+          <li>Scroll or pinch to zoom, <kbd>Esc</kbd> to close</li>
+        </ul>
+      </div>
+      <div class="demo" data-demo="pin">
+        <div class="demo-bar"><span class="label">Pin</span>
+          <div class="demo-controls pin-panel">Opacity <input type="range" min="20" max="100" step="10" value="100" aria-label="Opacity"> <span data-value>100%</span>
+            <button class="demo-btn" data-act="through" data-label="Click through" data-restore="Restore mouse">Click through</button></div>
+        </div>
+        <div class="demo-stage" data-mock>
+          <div class="pin"><div class="pin-img"><b>Design · home button</b>Spacing 16, radius 10<div class="swatches"><i style="background:#007aff"></i><i style="background:#5ac8fa"></i><i style="background:#1d1d1f"></i><i style="background:#f5f5f7"></i></div></div></div>
+          <span class="stage-hint">Click through is on: the pin ignores clicks</span>
+        </div>
+        <div class="demo-note">Drag the pin · opacity and click-through arrive in the next version</div>
+      </div>
+    </article>
+
+    <article id="f-record" class="feature flip">
+      <div class="copy">
+        <p class="eyebrow">Screen recording</p>
+        <h3>Show it once instead of explaining it ten times.</h3>
+        <p>Record the area you framed as an MP4, or as a GIF that plays right in a chat. When you stop, the file is already copied.</p>
+        <p>Turn on Show Keys and Clicks and every shortcut and click is drawn into the video. Plain typing never shows, so passwords stay out.</p>
+      </div>
+      <div class="demo" data-demo="record">
+        <div class="demo-bar"><span class="label">Screen recording</span>
+          <div class="demo-controls"><button class="demo-btn on" data-act="input">Show keys and clicks</button><button class="demo-btn primary" data-act="run">Record</button></div>
+        </div>
+        <div class="demo-stage" data-mock>
+          <div class="rec-frame"></div>
+          <div class="rec-hud"><i></i><span data-time>00:00</span></div>
+          <div class="keycap"></div>
+          <div class="rec-toast">Saved as clip.mp4 and copied</div>
+        </div>
+        <div class="demo-note">Sample demo · Show Keys and Clicks arrives in the next version</div>
+      </div>
+    </article>
+
+    <article id="f-ai" class="feature">
+      <div class="copy">
+        <p class="eyebrow">AI that can see<span class="tag-next">Next version</span></p>
+        <h3>Let Claude look at your screen.</h3>
+        <p>Turn on MCP in Settings and AI tools such as Claude Code can take screenshots, list windows and read text through Clip, without you capturing and pasting first.</p>
+        <p>It all runs on your Mac and is read-only: no clicking, no typing. Off until you turn it on.</p>
+      </div>
+      <div class="demo" data-demo="ai">
+        <div class="demo-bar"><span class="label">Claude Code</span>
+          <div class="demo-controls"><button class="demo-btn" data-act="run">Replay</button></div>
+        </div>
+        <div class="demo-stage">
+          <div class="term">
+            <div class="row you" data-delay="300">› What’s the error on my screen?</div>
+            <div class="row tool">● clip.list_targets</div>
+            <div class="row dim">  2 windows: Xcode, Chrome</div>
+            <div class="row tool">● clip.capture  target: window · Xcode</div>
+            <div class="row"><span class="thumb"></span></div>
+            <div class="row" data-delay="900">PinLauncher.swift line 42 force-unwraps an optional. Switch image to a guard let and it builds.</div>
+          </div>
+        </div>
+        <div class="demo-note">Sample conversation · Clip provides the screenshots and text; the answer comes from your AI client</div>
+      </div>
+    </article>
   </div>
-</div>
-
-<section id="about" class="wrap narrow">
-  <h2>What is Clip?</h2>
-  <p class="definition">
-    Clip is a free, open-source screenshot tool for Mac. Double-tap ⌘ to frame a region or a window, mark it up, then copy, save or pin it, record it to MP4 or GIF, or copy the text in it. Clip uploads nothing and collects no data, and goes online only when you check for updates. Text recognition runs on your Mac with Apple Vision, and a built-in model takes over when Vision fails. Native AppKit, universal, macOS 14 or later.
-  </p>
 </section>
 
-<section id="features" class="wrap">
-  <h2>Your screen stays yours.</h2>
-  <p class="section-lead">
-    A screenshot can catch anything: a private message, a bank balance, an email you haven’t sent. So Clip keeps every one of them on your Mac. There’s no account to sign in to and nothing to upload. Clip connects to the internet only when you click Check for Updates.
-  </p>
-  <div class="grid">
-    <div class="card">
-      <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 4v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V7z"/><path d="M9 12l2 2 4-4"/></svg>
-      <h3>Quick from the first tap.</h3>
-      <p>Clip starts capturing as your first tap of ⌘ lifts. By the time the second one lands, the frozen screen is ready.</p>
-    </div>
-    <div class="card">
-      <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2"/><path d="M16 4h2a2 2 0 0 1 2 2v2"/><path d="M20 16v2a2 2 0 0 1-2 2h-2"/><path d="M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M8 9h8M8 12h8M8 15h5"/></svg>
-      <h3>Reads text, even when Vision can’t.</h3>
-      <p>Pull the words out of a video frame, a locked PDF or an image someone sent you. Apple Vision reads it first. If it comes up empty, Clip’s built-in model takes another pass, right on your Mac.</p>
-    </div>
-    <div class="card">
-      <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V6a2 2 0 0 1 2-2h3"/><path d="M15 4h3a2 2 0 0 1 2 2v3"/><path d="M20 15v3a2 2 0 0 1-2 2h-3"/><path d="M9 20H6a2 2 0 0 1-2-2v-3"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg>
-      <h3>Finish the way you started.</h3>
-      <p>Double-tap ⌘ again and the shot is on your clipboard, ready to paste anywhere.</p>
+<section id="privacy" class="band">
+  <div class="wrap">
+    <p class="eyebrow center">Privacy</p>
+    <h2 class="center">Your screen stays yours.</h2>
+    <p class="section-lead center">A screenshot can catch anything: a private message, a bank balance, an email you haven’t sent. So Clip keeps every one on your Mac.</p>
+    <div class="grid3">
+      <div class="card"><h3>No account, no uploads</h3><p>No sign-in, no cloud, no analytics. Captures go to your clipboard or a folder you choose.</p></div>
+      <div class="card"><h3>Online only to check for updates</h3><p>When you click Check for Updates, Clip asks GitHub and jsDelivr for the latest version. The rest of the time it is offline.</p></div>
+      <div class="card"><h3>AI access is off by default</h3><p>MCP talks only on your Mac, and only your user account can connect. Until you switch it on, nothing can call it.</p></div>
     </div>
   </div>
 </section>
 
-<section class="wrap">
-  <h2>More than a screenshot.</h2>
-  <p class="section-lead">
-    Clip is free, and so is everything in it.
-  </p>
-  <div class="grid">
-    <div class="card">
-      <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M13 7l3 3"/></svg>
-      <h3>Mark it up</h3>
-      <p>Arrows, boxes, numbered steps and mosaic for anything private. Change any mark until you copy.</p>
+<section id="compare" class="band alt">
+  <div class="wrap">
+    <p class="eyebrow center">Compare</p>
+    <h2 class="center">Clip vs Shottr, CleanShot X and PixPin</h2>
+    <p class="section-lead center">Shottr is small but can’t record. CleanShot X does the most, for $35. PixPin is free and full of features, but closed source. Clip is free, open source and stays offline.</p>
+    <div class="table-scroll">
+      <table class="compare">
+        <thead><tr><th></th><th>Clip</th><th>Shottr</th><th>CleanShot X</th><th>PixPin</th></tr></thead>
+        <tbody>
+          <tr><td>Price</td><td>Free · GPL-3.0</td><td>Pay what you want; asks you to buy</td><td>$35 once, or $10 a month with Cloud Pro</td><td>Free; optional membership</td></tr>
+          <tr><td>Open source</td><td>Yes</td><td>No</td><td>No</td><td>No</td></tr>
+          <tr><td>Goes online</td><td>Only when you check for updates</td><td>Update check; telemetry you can turn off</td><td>Optional cloud uploads</td><td>Not stated</td></tr>
+          <tr><td>Screen recording</td><td>MP4 · GIF</td><td>No</td><td>Yes</td><td>Video · GIF</td></tr>
+          <tr><td>Scrolling capture</td><td>Yes</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+          <tr><td>Text recognition</td><td>Vision, plus a built-in model</td><td>Yes</td><td>Yes</td><td>On-device</td></tr>
+          <tr><td>Download</td><td>15 MB</td><td>2.3 MB</td><td>48 MB</td><td>127 MB</td></tr>
+        </tbody>
+      </table>
     </div>
-    <div class="card">
-      <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3z"/></svg>
-      <h3>Record the region</h3>
-      <p>Show how something works instead of explaining it. Record the area you framed as an MP4, or as a GIF that plays right in a chat. When you stop, the file is already copied, ready to paste.</p>
+    <p class="note">Checked on 30 October 2026 against <a href="https://shottr.cc/">shottr.cc</a>, <a href="https://cleanshot.com/pricing">CleanShot pricing</a> and <a href="https://pixpin.com/">pixpin.com</a>. Download sizes are the current DMGs linked from Homebrew.</p>
+  </div>
+</section>
+
+<section id="install" class="band">
+  <div class="wrap">
+    <p class="eyebrow center">Get started</p>
+    <h2 class="center">Up and running in three steps.</h2>
+    <p class="section-lead center">Clip is signed but not notarized by Apple, so you allow it once on first launch.</p>
+    <div class="steps">
+      <div class="step"><h3>Download and drag it in</h3><p>Download <a href="https://github.com/chengffei/clip/releases/latest/download/Clip-0.9.0.dmg">Clip-0.9.0.dmg</a>, open it and drag Clip into Applications.</p></div>
+      <div class="step"><h3>Allow it once</h3><p>Double-click Clip. When macOS says it can’t verify the developer, click Done, then in System Settings › Privacy &amp; Security click Open Anyway. Or run this once in Terminal:</p><pre>xattr -dr com.apple.quarantine /Applications/Clip.app</pre></div>
+      <div class="step"><h3>Grant two permissions</h3><p>Accessibility for the ⌘ double-tap, Screen Recording for capture and recording. Clip asks through the system prompts.</p></div>
     </div>
-    <div class="card">
-      <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h6"/></svg>
-      <h3>Go long</h3>
-      <p>Capture a whole web page or a long conversation by scrolling. Clip stitches as you go, and sticky headers show up only once.</p>
-    </div>
-    <div class="card">
-      <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6l-1 6 3 3H7l3-3z"/><path d="M12 13v7"/></svg>
-      <h3>Pin and pick</h3>
-      <p>Keep a reference floating above your work while you type. Need a color? Point at it.</p>
-    </div>
-    <div class="card">
-      <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18"/></svg>
-      <h3>Snap to windows</h3>
-      <p>Hover a window and Clip outlines it to the pixel, on any display. One click and it’s framed. Drag an edge and a loupe shows the exact pixel; arrow keys nudge it.</p>
-    </div>
-    <div class="card">
-      <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg>
-      <h3>Made for the Mac</h3>
-      <p>Written in native AppKit. About 15 MB, and it runs on Apple silicon and Intel.</p>
+    <p class="note">Requires macOS 14 or later. To build from source, see <a href="https://github.com/chengffei/clip#build-from-source">the guide on GitHub</a>.</p>
+  </div>
+</section>
+
+<section id="shortcuts" class="band alt">
+  <div class="wrap">
+    <p class="eyebrow center">Shortcuts</p>
+    <h2 class="center">Start with ⌘⌘. Finish with ⌘⌘.</h2>
+    <p class="section-lead center">Everything else can take a shortcut of your own in Settings › Shortcuts.</p>
+    <table class="keys-table">
+      <tr><td>Region screenshot</td><td><kbd>⌘</kbd><kbd>⌘</kbd> double-tap</td></tr>
+      <tr><td>Copy to clipboard</td><td><kbd>⌘</kbd><kbd>⌘</kbd> again</td></tr>
+      <tr><td>Last selection<span class="tag-next">Next version</span></td><td><kbd>L</kbd></td></tr>
+      <tr><td>Cycle aspect ratio</td><td><kbd>R</kbd></td></tr>
+      <tr><td>Nudge the selection</td><td>Arrow keys, <kbd>⇧</kbd> for 10 points</td></tr>
+      <tr><td>Cancel</td><td><kbd>Esc</kbd></td></tr>
+      <tr><td>Record, OCR, pin, full screen, color picker</td><td>Settings › Shortcuts</td></tr>
+    </table>
+  </div>
+</section>
+
+<section id="faq" class="band">
+  <div class="wrap">
+    <p class="eyebrow center">FAQ</p>
+    <h2 class="center">Before you install.</h2>
+    <div class="faq" style="margin-top:40px">
+      <details><summary>How do I take a screenshot with Clip?</summary><p>Double-tap the ⌘ key. Drag a region or click a window, annotate if you like, then press the check mark or double-tap ⌘ again to copy it to the clipboard.</p></details>
+      <details><summary>Does Clip upload my screenshots anywhere?</summary><p>No. Clip has no upload, no account and no telemetry. It goes online only when you choose Check for Updates. Screenshots go to your clipboard or a folder you choose, and text recognition runs on your Mac.</p></details>
+      <details><summary>Why does macOS say it can’t verify the developer?</summary><p>Clip is signed but not notarized by Apple. Open it once and dismiss the warning, then go to System Settings › Privacy &amp; Security and click Open Anyway. You only need to do this once.</p></details>
+      <details><summary>Which permissions does Clip need?</summary><p>Accessibility, so it can see the ⌘ double-tap, and Screen Recording, so it can capture the screen. Clip asks for both through the system prompts.</p></details>
+      <details><summary>Will Show Keys and Clicks record what I type?</summary><p>No. It shows only shortcuts with ⌘, ⌃ or ⌥ and named keys such as Return, Esc and the arrows. Plain typing never appears. The option is off by default.</p></details>
+      <details><summary>How do AI tools see my screen through Clip?</summary><p>Turn on Allow AI Clients (MCP) in Settings › General and add the copied config to Claude Code or another client. Clip offers screenshots, a window list and text recognition, all on your Mac, and cannot click or type.</p></details>
+      <details><summary>How is Clip different from Shottr, CleanShot X or PixPin?</summary><p>Clip is free, open source and goes online only when you check for updates. Shottr is smaller but can’t record the screen. CleanShot X does more, with cloud sharing, and costs $35. PixPin is free with more features, but closed source and 127 MB.</p></details>
+      <details><summary>Is Clip free?</summary><p>Yes. Clip is free and open source under the GPL-3.0.</p></details>
     </div>
   </div>
 </section>
 
-<section class="wrap">
-  <div class="split">
-    <div>
-      <h2>A toolbar that fits how you work.</h2>
-      <p class="section-lead">
-        Keep the tools you use on the bar. Tuck the rest into More, or hide them.
-      </p>
+<section class="band alt closing">
+  <div class="wrap">
+    <h2>Start with your next screenshot.</h2>
+    <p class="section-lead center" style="margin-bottom:32px">Free, open source and offline. Tap ⌘ twice and you’re in.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="https://github.com/chengffei/clip/releases/latest/download/Clip-0.9.0.dmg">Download Clip 0.9.0</a>
+      <a class="btn btn-secondary" href="https://github.com/chengffei/clip">View on GitHub</a>
     </div>
-    <div class="shot">
-      <img src="images/settings.png" width="1640" height="1200" alt="Clip settings window with a System Settings style sidebar" loading="lazy">
-    </div>
-  </div>
-</section>
-
-<section id="compare" class="wrap">
-  <h2>Clip vs Shottr, CleanShot X and PixPin</h2>
-  <p class="section-lead">
-    Shottr is small but can’t record. CleanShot X does the most, for $35. PixPin is free and full of features, but closed source. Clip is free, open source and stays offline.
-  </p>
-  <div class="table-scroll">
-  <table class="compare">
-    <thead><tr><th></th><th>Clip</th><th>Shottr</th><th>CleanShot X</th><th>PixPin</th></tr></thead>
-    <tbody>
-      <tr><td>Price</td><td>Free · GPL-3.0</td><td>Pay what you want; asks you to buy</td><td>$35 once, or $10 a month with Cloud Pro</td><td>Free; optional membership</td></tr>
-      <tr><td>Open source</td><td>Yes</td><td>No</td><td>No</td><td>No</td></tr>
-      <tr><td>Goes online</td><td>Only when you check for updates</td><td>Update check; telemetry you can turn off</td><td>Optional cloud uploads</td><td>Not stated</td></tr>
-      <tr><td>Screen recording</td><td>MP4 · GIF</td><td>No</td><td>Yes</td><td>Video · GIF</td></tr>
-      <tr><td>Scrolling capture</td><td>Yes</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
-      <tr><td>Text recognition</td><td>Vision, plus a built-in model</td><td>Yes</td><td>Yes</td><td>On-device</td></tr>
-      <tr><td>Download</td><td>15 MB</td><td>2.3 MB</td><td>48 MB</td><td>127 MB</td></tr>
-    </tbody>
-  </table>
-  </div>
-  <p class="note">Checked on 30 October 2026 against <a href="https://shottr.cc/">shottr.cc</a>, <a href="https://cleanshot.com/pricing">CleanShot pricing</a> and <a href="https://pixpin.com/">pixpin.com</a>. Download sizes are the current DMGs linked from Homebrew.</p>
-</section>
-
-<section id="install" class="wrap">
-  <h2>Install</h2>
-  <p class="section-lead">
-    Clip isn’t notarized by Apple. Allow it once on first launch.
-  </p>
-  <div class="steps">
-    <div class="step">
-      <h3>Get the app</h3>
-      <p>Download <a href="https://github.com/chengffei/clip/releases/latest/download/Clip-0.9.0.dmg">Clip-0.9.0.dmg</a>, open it and drag Clip into Applications.</p>
-    </div>
-    <div class="step">
-      <h3>Open it once</h3>
-      <p>Double-click Clip. When macOS says it can’t verify the developer, click Done, then in System Settings › Privacy &amp; Security click Open Anyway.</p>
-    </div>
-    <div class="step">
-      <h3>Grant two permissions</h3>
-      <p>Accessibility for the ⌘ double-tap, Screen Recording for capture. Clip asks through the system prompts.</p>
-    </div>
-  </div>
-  <p class="note">Requires macOS 14 or later.</p>
-</section>
-
-<section id="build" class="wrap">
-  <h2>Build from source</h2>
-  <p class="section-lead">
-    Xcode 26 or later. One script builds, signs, installs to /Applications and launches.
-  </p>
-<pre>git clone https://github.com/chengffei/clip.git
-cd clip
-bash scripts/rebuild-and-open.sh</pre>
-  <p class="note">The Command Line Tools alone cannot build the SwiftUI macros used by the permission panel.</p>
-</section>
-
-<section class="wrap">
-  <h2>Shortcuts</h2>
-  <p class="section-lead">
-    Start with ⌘⌘. Finish with ⌘⌘.
-  </p>
-  <table>
-    <tr><td>Region screenshot</td><td><kbd>⌘</kbd><kbd>⌘</kbd> double-tap</td></tr>
-    <tr><td>Confirm to clipboard</td><td><kbd>⌘</kbd><kbd>⌘</kbd> again</td></tr>
-    <tr><td>Cancel</td><td><kbd>Esc</kbd></td></tr>
-    <tr><td>Record, OCR, pin, full screen</td><td>Settings › Shortcuts</td></tr>
-  </table>
-</section>
-
-<section id="faq" class="wrap">
-  <h2>FAQ</h2>
-  <p class="section-lead">Common questions about installing and using Clip.</p>
-  <div class="faq">
-    <details><summary>How do I take a screenshot with Clip?</summary><p>Double-tap the ⌘ key. Drag a region or click a window, annotate if you like, then press the check mark or double-tap ⌘ again to copy it to the clipboard.</p></details>
-    <details><summary>Does Clip upload my screenshots anywhere?</summary><p>No. Clip has no upload, no account and no telemetry. It goes online only when you choose Check for Updates. Screenshots go to your clipboard or a folder you choose, and text recognition runs on your Mac.</p></details>
-    <details><summary>Why does macOS say it can’t verify the developer?</summary><p>Clip is signed but not notarized by Apple. Open it once and dismiss the warning, then go to System Settings › Privacy &amp; Security and click Open Anyway. You only need to do this once.</p></details>
-    <details><summary>Which permissions does Clip need?</summary><p>Accessibility, so it can see the ⌘ double-tap, and Screen Recording, so it can capture the screen. Clip asks for both through the system prompts.</p></details>
-    <details><summary>How is Clip different from Shottr, CleanShot X or PixPin?</summary><p>Clip is free, open source and goes online only when you check for updates. Shottr is smaller but can’t record the screen. CleanShot X does more, with cloud sharing, and costs $35. PixPin is free with more features, but closed source and 127 MB.</p></details>
-    <details><summary>Is Clip free?</summary><p>Yes. Clip is free and open source under the GPL-3.0.</p></details>
   </div>
 </section>
 
 </main>
 
-<footer class="wrap">
-  <p class="more-apps">More free, open-source Mac apps by Felix: <a href="../leaf/">Leaf</a> (a Kindle-style ebook reader) and <a href="../uptick/">Uptick</a> (an app updater)</p>
-  <p>Clip is open source under the GPL-3.0</p>
-  <p><a href="https://github.com/chengffei/clip">github.com/chengffei/clip</a></p>
-  <p>Made by <a href="https://github.com/chengffei">Felix</a> · Version 0.9.0 · Last updated <time datetime="2026-11-26">26 November 2026</time></p>
+<footer class="site">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand"><a class="brand" href="#"><img src="images/favicon.png" width="28" height="28" alt="">Clip</a><p>Tap ⌘ twice and get the shot. Free, open-source screenshots, recording and text recognition for Mac.</p></div>
+      <div><h4>Product</h4><a href="#features">Features</a><a href="#privacy">Privacy</a><a href="#compare">Compare</a><a href="#install">Install</a></div>
+      <div><h4>Resources</h4><a href="https://github.com/chengffei/clip/releases">Release notes</a><a href="https://github.com/chengffei/clip/issues/new?labels=bug">Report a bug</a><a href="https://github.com/chengffei/clip/issues/new?labels=enhancement">Suggest a feature</a><a href="llms.txt">llms.txt</a></div>
+      <div><h4>More apps by Felix</h4><a href="../leaf/">Leaf ebook reader</a><a href="../uptick/">Uptick app updater</a></div>
+    </div>
+    <div class="foot-legal"><span>Open source under the GPL-3.0 · Made by <a href="https://github.com/chengffei">Felix</a></span><span>Version 0.9.0 · Last updated <time datetime="2026-11-26">26 November 2026</time></span></div>
+  </div>
 </footer>
 
+<script src="assets/site.js" defer></script>
 </body>
 </html>

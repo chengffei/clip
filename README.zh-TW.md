@@ -3,60 +3,60 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/icon.png" width="128" alt="Clip">
+  <img src="docs/images/icon.png" width="112" alt="Clip">
 </p>
 
 <h1 align="center">Clip</h1>
 
 <p align="center">
-  按兩下 ⌘，截圖就到手。<br>
-  截圖、螢幕錄影、文字辨識，都在你的 Mac 上完成。
+  <b>按兩下 ⌘，截圖就到手。</b><br>
+  免費開源的 Mac 截圖、錄影與文字辨識工具。<br>
+  全程在你的 Mac 上完成，不登入，不上傳。
+</p>
+
+<p align="center">
+  <a href="https://github.com/chengffei/clip/releases/latest"><img src="https://img.shields.io/github/v/release/chengffei/clip?label=release&color=007aff" alt="最新版本"></a>
+  <img src="https://img.shields.io/badge/macOS-14%2B-1d1d1f" alt="macOS 14 或以上版本">
+  <img src="https://img.shields.io/badge/Apple%20silicon%20%2B%20Intel-universal-1d1d1f" alt="通用二進位檔">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-1d1d1f" alt="GPL-3.0"></a>
 </p>
 
 <p align="center">
   <a href="https://github.com/chengffei/clip/releases/latest/download/Clip-0.9.0.dmg"><b>下載</b></a> ·
-  <a href="https://chengffei.github.io/clip/">網站</a> ·
+  <a href="https://chengffei.github.io/clip/zh/">官網與線上示範</a> ·
   <a href="#從原始碼建置">從原始碼建置</a>
 </p>
 
 <p align="center">
-  <img src="docs/images/hero.png" width="760" alt="Clip 截圖畫面：一個選取範圍和一條工具列">
+  <img src="docs/images/hero.png" width="760" alt="Clip 截圖介面：一個選取範圍和一條工具列">
 </p>
 
-## 你的螢幕，只屬於你。
+## 特色
 
-截圖裡什麼都可能有：私訊、銀行餘額、還沒寄出的郵件。所以 Clip 把每一張都留在你的 Mac 上。不用登入帳號，也沒有東西會上傳。只有你按「檢查更新」時，Clip 才會連網。
+- **從 ⌘⌘ 開始。** 第一下 ⌘ 放開時就開始截圖，第二下按下，定格的畫面已經準備好。再按兩下 ⌘，截圖就進了剪貼簿。
+- **框得準。** 指標移到視窗上，沿邊緣描出來，精確到像素，哪部顯示器都一樣。拖曳邊緣時有放大鏡，方向鍵逐點微調，按 L 套用上次的選取範圍（下一版）。
+- **講得清。** 箭頭、方框、步驟編號、文字和馬賽克。拷貝之前每一筆都能再改，每個工具都有單鍵快速鍵。
+- **截得長。** 長網頁、長聊天紀錄按自己的節奏往下捲，Clip 邊捲邊拼接，置頂的標題列只出現一次。
+- **認得出。** Apple Vision 先讀，讀不出來再由內建模型試一次。兩個引擎都在本機執行。
+- **釘得住。** 把截圖或剪貼簿裡的圖釘在所有視窗上方。調成半透明再開啟滑鼠穿透，就能蓋在頁面上對照設計稿（下一版）。
+- **錄得明白。** 把選取範圍錄成 MP4，或錄成能在聊天裡直接播放的 GIF，停止後檔案已拷貝。「顯示按鍵與點按」會把快速鍵和點按畫進影片（下一版）。
+- **AI 看得見。** Claude Code 等 MCP 用戶端可以透過 Clip 截圖、列出視窗、辨識文字。唯讀，在本機，預設關閉（下一版）。
+- **為 Mac 而做。** 原生 AppKit，約 15 MB，Apple 晶片和 Intel 通用。常用工具放在工具列，其餘的收進「更多」。
 
-## 第一下放開，就開始了。
+每個功能都能先在瀏覽器裡試：[官網](https://chengffei.github.io/clip/zh/#features)為每個功能準備了可以動手的示範。
 
-第一下 ⌘ 放開時，Clip 就開始擷取畫面；等第二下按下，定格的畫面已經準備好了。截完再按兩下 ⌘，截圖就進了剪貼簿。
+## 隱私
 
-## Vision 辨識不出的，它也行。
+截圖裡什麼都可能有：私訊、銀行餘額、還沒寄出的郵件。所以 Clip 把每一張都留在你的 Mac 上。
 
-影片裡的一格畫面、選不到文字的 PDF、別人傳來的圖片，都能把文字取出來。Apple Vision 先讀；讀不出來，Clip 內建的模型再試一次，全程在本機。
-
-## 不只是截圖。
-
-Clip 免費，裡面每個功能也都免費。
-
-- 用箭頭、方框、步驟編號和馬賽克標註，複製之前每一筆都能再改。
-- 把框好的範圍錄成 MP4，或錄成能在聊天裡直接播放的 GIF。停止後檔案已拷貝，直接貼上即可。打開「顯示按鍵與點按」，快捷鍵和點按會畫進影片。
-- 長網頁、長聊天紀錄，捲動一遍就截下來；Clip 邊捲邊拼接，置頂的標題列只出現一次。
-- 拖曳選取範圍邊緣時有放大鏡，看清邊線落在哪個像素；方向鍵還能逐點微調，按 L 套用上次的選取範圍。
-- 把截圖或剪貼簿裡的圖釘在所有視窗上方。調成半透明再開啟滑鼠穿透，就能蓋在頁面上對照設計稿。螢幕上任何顏色指一下就能取。
-- 指標移到視窗上，Clip 沿邊緣描出來，精確到像素，哪部顯示器都一樣。
-- 常用工具放在工具列上，其餘的收進「更多」。
-- 透過 MCP 讓 Claude Code 等 AI 用戶端截圖、辨識文字，全程在本機。預設關閉。
-- 原生 AppKit，約 15 MB，Apple 晶片和 Intel 都能用。
-
-## 比較
-
-Shottr 小巧，但不能錄影。CleanShot X 功能最完整，售價 35 美元。PixPin 免費、功能多，但不開源，安裝檔 127 MB。Clip 免費、開源，平時也不連網。完整比較見[網站](https://chengffei.github.io/clip/#compare)。
+- **不登入，不上傳，不統計。** 截圖只去剪貼簿，或你選的資料夾。
+- **只在檢查更新時連網。** 你按「檢查更新」，Clip 才會連到 GitHub 和 jsDelivr 查看最新版本，其餘內容都不會離開你的 Mac。
+- **AI 介面預設關閉。** MCP 走只有你的帳號能開啟的本機通道，而且要你在設定裡開啟才生效。
 
 ## 安裝
 
 1. 下載 [Clip-0.9.0.dmg](https://github.com/chengffei/clip/releases/latest/download/Clip-0.9.0.dmg)，把 Clip 拖進「應用程式」。
-2. Clip 已簽署但未經 Apple 公證，首次開啟會被 macOS 擋下。先開啟一次並關閉提示，再到「系統設定 › 隱私權與安全性」按「強制打開」。也可以在「終端機」裡執行一次下面的指令，之後正常開啟即可：
+2. Clip 已簽署但未經 Apple 公證，首次開啟會被 macOS 擋下。先開啟一次並關閉提示，再到「系統設定 › 隱私權與安全性」按「強制打開」。也可以在「終端機」裡執行一次：
 
    ```sh
    xattr -dr com.apple.quarantine /Applications/Clip.app
@@ -65,35 +65,67 @@ Shottr 小巧，但不能錄影。CleanShot X 功能最完整，售價 35 美元
 
 需要 macOS 14 或以上版本。介面目前只有簡體中文和英文，繁體中文系統會顯示簡體中文。
 
-## 快速鍵
+## 開始使用
+
+1. **按兩下 ⌘。** 螢幕定格。拖出一個範圍，或點一下視窗。
+2. **需要就標註。** 在工具列選工具，或直接按它的單鍵。
+3. **完成。** 再按兩下 ⌘ 拷貝；也可以在工具列裡儲存、釘選、錄影、長截圖或拷貝圖中文字。
+
+<details>
+<summary><b>快速鍵</b></summary>
 
 | 動作 | 預設 |
 |---|---|
 | 範圍截圖 | 連按兩下 ⌘ |
-| 選取時拷貝到剪貼簿 | 連按兩下 ⌘ |
-| 錄影、OCR、拷貝圖中文字、釘選、全螢幕、取色 | 在「設定 › 快捷鍵」中設定 |
+| 拷貝到剪貼簿 | 再連按兩下 ⌘ |
+| 套用上次選取範圍（下一版） | L |
+| 切換截圖比例 | R |
+| 微調選取範圍 | 方向鍵，⇧ 一次 10 點 |
+| 釘選不透明度（下一版） | 1–9，0 回到 100% |
+| 錄影、OCR、拷貝圖中文字、釘選、釘選剪貼簿圖片、全螢幕、取色 | 在「設定 › 快捷鍵」中設定 |
 
 編輯器裡的工具都有單鍵快速鍵，例如 R 是矩形，A 是箭頭，T 是文字。滑鼠停在工具上就能看到。
+
+</details>
+
+<details>
+<summary><b>在 Claude Code 裡呼叫 Clip（MCP）</b>（下一版）</summary>
+
+開啟「設定 › 通用 › 允許 AI 用戶端呼叫（MCP）」，再把 Clip 加進用戶端：
+
+```sh
+claude mcp add clip -- /Applications/Clip.app/Contents/MacOS/Clip mcp
+```
+
+其他用戶端使用「複製 MCP 設定」放進剪貼簿的 JSON。Clip 提供三個唯讀工具：`list_targets`、`capture`（螢幕、視窗、範圍或上次選取範圍）和 `recognize_text`。
+
+</details>
+
+## 比較
+
+Shottr 小巧，但不能錄影。CleanShot X 功能最全，售價 35 美元。PixPin 免費、功能多，但閉源，安裝包 127 MB。Clip 免費、開源，平時也不連網。完整比較見[官網](https://chengffei.github.io/clip/zh/#compare)。
 
 ## 從原始碼建置
 
 需要 Xcode 26 或以上版本。只裝 Command Line Tools 無法編譯權限面板用到的 SwiftUI 巨集。
 
 ```sh
-bash scripts/rebuild-and-open.sh   # 編譯、簽署、安裝到 /Applications 並啟動
-bash scripts/make-release.sh       # 通用發行包 → dist/Clip-<版本>.dmg 和 .zip
-swift test                         # 180 多個測試；設定 CLIP_SNAPSHOT_DIR=目錄 還會輸出工具列、選取範圍、設定頁截圖
+bash scripts/rebuild-and-open.sh   # 編譯、簽署、裝到 /Applications 並啟動
+bash scripts/make-release.sh       # 通用發行版 → dist/Clip-<版本>.dmg 和 .zip
+swift test                         # 230 多個測試；設定 CLIP_SNAPSHOT_DIR=資料夾 還會輸出工具列、選取範圍、設定頁截圖
 ```
 
 觸發診斷記錄寫在 `~/Library/Logs/Clip/clip.log`。`Clip --diagnose` 會印出權限狀態（從 Finder 啟動時，螢幕錄製的狀態才準確）。
 
+## 參與貢獻
+
+- **遇到問題？** [提交 Issue](https://github.com/chengffei/clip/issues/new?labels=bug)，寫上 macOS 版本、Clip 版本和重現步驟。
+- **有新想法？** 寫程式之前先[提建議](https://github.com/chengffei/clip/issues/new?labels=enhancement)，方案對齊了再動手。
+- **提交程式碼？** 修 bug 的 PR 隨時歡迎。提交程式碼前需要同意[貢獻者授權協議](CLA.md)。
+
 ## 致謝
 
 內建的文字辨識模型是 [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR) 的 PP-OCRv6 small（Apache-2.0），已轉換為 Core ML，詳見 `Resources/OCRModels/NOTICE`。
-
-## 參與貢獻
-
-歡迎貢獻。提交程式碼前需要同意[貢獻者授權協議](CLA.md)。
 
 ## 授權
 
