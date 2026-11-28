@@ -209,6 +209,8 @@ class SettingsView: NSView {
     private var mcpTitleLabel: NSTextField!
     private var mcpSubtitleLabel: NSTextField!
     private var mcpCopyButton: NSButton!
+    private var mcpReadUITitleLabel: NSTextField!
+    private var mcpReadUISubtitleLabel: NSTextField!
     private var recordingShowsInputSubtitleLabel: NSTextField!
     private var screenshotSavePathTitleLabel: NSTextField!
     private var screenshotSavePathValueLabel: NSTextField!
@@ -554,6 +556,18 @@ class SettingsView: NSView {
         mcpCopyButton.font = NSFont.systemFont(ofSize: 12)
         togglesInner.addArrangedSubview(mcpCopyButton)
         togglesInner.setCustomSpacing(10, after: mcp.row)
+        togglesInner.setCustomSpacing(6, after: mcpCopyButton)
+
+        let readUI = makeToggleRow(
+            title: L10n.mcpReadUITitle,
+            subtitle: L10n.mcpReadUIHint,
+            isOn: Defaults.mcpReadUIEnabled,
+            action: #selector(mcpReadUIToggled(_:))
+        )
+        mcpReadUITitleLabel = readUI.title
+        mcpReadUISubtitleLabel = readUI.subtitle
+        togglesInner.addArrangedSubview(readUI.row)
+        readUI.row.widthAnchor.constraint(equalTo: togglesInner.widthAnchor).isActive = true
 
         basic.addArrangedSubview(togglesCard)
         togglesCard.widthAnchor.constraint(equalTo: basic.widthAnchor).isActive = true
@@ -1987,6 +2001,10 @@ class SettingsView: NSView {
         MCPBridgeServer.shared.applyPreference()
     }
 
+    @objc private func mcpReadUIToggled(_ sender: NSSwitch) {
+        Defaults.mcpReadUIEnabled = sender.state == .on
+    }
+
     @objc private func mcpCopyConfigClicked() {
         let pasteboard = NSPasteboard.general
         pasteboard.clearContents()
@@ -3108,6 +3126,8 @@ class SettingsView: NSView {
         mcpTitleLabel?.stringValue = L10n.mcpEnabledTitle
         mcpSubtitleLabel?.stringValue = L10n.mcpEnabledHint
         mcpCopyButton?.title = L10n.mcpCopyConfig
+        mcpReadUITitleLabel?.stringValue = L10n.mcpReadUITitle
+        mcpReadUISubtitleLabel?.stringValue = L10n.mcpReadUIHint
         recordingShowsInputSubtitleLabel?.stringValue = L10n.recordingShowsInputHint
         screenshotSavePathTitleLabel?.stringValue = L10n.screenshotSavePathLabel
         recordingSavePathChooseButton?.title = L10n.savePathChooseButton

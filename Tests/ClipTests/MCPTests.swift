@@ -5,8 +5,16 @@ import XCTest
 final class MCPTests: XCTestCase {
     private var socketPath = ""
 
+    private var captureDir = ""
+    private var savedDefaults: [String: Any?] = [:]
+
     override func setUp() {
         super.setUp()
+        captureDir = "/tmp/clip-mcp-caps-\(UInt32.random(in: 0...UInt32.max))"
+        setenv("CLIP_MCP_CAPTURE_DIR", captureDir, 1)
+        for key in ["mcpEnabled", "mcpReadUIEnabled"] {
+            savedDefaults[key] = UserDefaults.standard.object(forKey: key)
+        }
         // A short path: sun_path holds 104 bytes.
         socketPath = "/tmp/clip-mcp-test-\(UInt32.random(in: 0...UInt32.max)).sock"
         setenv("CLIP_MCP_SOCKET", socketPath, 1)
@@ -15,6 +23,9 @@ final class MCPTests: XCTestCase {
     override func tearDown() {
         MCPBridgeServer.shared.stop()
         unsetenv("CLIP_MCP_SOCKET")
+        unsetenv("CLIP_MCP_CAPTURE_DIR")
+        try? FileManager.default.removeItem(atPath: captureDir)
+        for (key, value) in savedDefaults { UserDefaults.standard.set(value ?? nil, forKey: key) }
         unlink(socketPath)
         super.tearDown()
     }
@@ -30,7 +41,10 @@ final class MCPTests: XCTestCase {
 
         let listReply = try XCTUnwrap(MCPStdioServer.handle(["jsonrpc": "2.0", "id": 2, "method": "tools/list"]))
         let tools = try XCTUnwrap((listReply["result"] as? [String: Any])?["tools"] as? [[String: Any]])
-        XCTAssertEqual(tools.compactMap { $0["name"] as? String }, ["list_targets", "capture", "recognize_text"])
+        XCTAssertEqual(tools.compactMap { $0["name"] as? String }, [
+            "list_targets", "capture", "recognize_text", "get_latest_capture",
+            "capture_interactive", "capture_frames", "read_window_ui", "show_to_user",
+        ])
         XCTAssertTrue(JSONSerialization.isValidJSONObject(listReply))
     }
 
@@ -123,5 +137,111 @@ final class MCPTests: XCTestCase {
         let text = ((result["content"] as? [[String: Any]])?.first?["text"] as? String) ?? ""
         XCTAssertEqual(result["isError"] as? Bool, false, text)
         XCTAssertTrue(text.contains("42"), text)
+    }
+
+    // MARK: - Second batch of tools
+
+    private func call(_ name: String, _ args: [String: Any] = [:], timeout: TimeInterval = 60) -> [String: Any] {
+        let done = expectation(description: name)
+        var result: [String: Any] = [:]
+        DispatchQueue.global().async {
+            result = MCPStdioServer.callTool(name: name, arguments: args)
+            done.fulfill()
+        }
+        wait(for: [done], timeout: timeout)
+        return result
+    }
+
+    private func texts(_ result: [String: Any]) -> [String] {
+        ((result["content"] as? [[String: Any]]) ?? []).compactMap { $0["text"] as? String }
+    }
+
+    private func writeTextImage(_ text: String) throws -> URL {
+        let url = URL(fileURLWithPath: "/tmp/clip-mcp-img-\(UUID().uuidString).png")
+        let size = NSSize(width: 600, height: 160)
+        let rep = try XCTUnwrap(NSBitmapImageRep(
+            bitmapDataPlanes: nil, pixelsWide: Int(size.width), pixelsHigh: Int(size.height),
+            bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
+            colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0))
+        NSGraphicsContext.saveGraphicsState()
+        NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: rep)
+        NSColor.white.setFill()
+        NSRect(origin: .zero, size: size).fill()
+        (text as NSString).draw(at: NSPoint(x: 30, y: 50), withAttributes: [
+            .font: NSFont.systemFont(ofSize: 52, weight: .semibold), .foregroundColor: NSColor.black,
+        ])
+        NSGraphicsContext.restoreGraphicsState()
+        try XCTUnwrap(rep.representation(using: .png, properties: [:])).write(to: url)
+        return url
+    }
+
+    func testRecognizeTextWithBoxesReturnsPixelBoxes() throws {
+        let url = try writeTextImage("Hello 2026")
+        defer { try? FileManager.default.removeItem(at: url) }
+        MCPBridgeServer.shared.start()
+        let result = call("recognize_text", ["image_path": url.path, "with_boxes": true])
+        XCTAssertEqual(result["isError"] as? Bool, false, texts(result).joined())
+        let json = try XCTUnwrap(texts(result).first?.data(using: .utf8))
+        let payload = try XCTUnwrap(JSONSerialization.jsonObject(with: json) as? [String: Any])
+        let lines = try XCTUnwrap(payload["lines"] as? [[String: Any]])
+        let first = try XCTUnwrap(lines.first)
+        let box = try XCTUnwrap(first["pixel_box"] as? [String: Any])
+        let y = try XCTUnwrap((box["y"] as? NSNumber)?.doubleValue)
+        let height = try XCTUnwrap((box["height"] as? NSNumber)?.doubleValue)
+        // Text was drawn about 50–110 px up from the bottom of a 160 px image,
+        // so its top-left box sits in the upper middle.
+        XCTAssertGreaterThan(y, 10)
+        XCTAssertLessThan(y + height, 150)
+        XCTAssertNil(first["screen_box"], "files have no screen position")
+    }
+
+    func testLatestCaptureRoundTripsWhileMCPIsOn() throws {
+        UserDefaults.standard.set(true, forKey: "mcpEnabled")
+        let image = NSImage(size: NSSize(width: 40, height: 30))
+        image.lockFocus(); NSColor.systemBlue.setFill(); NSRect(x: 0, y: 0, width: 40, height: 30).fill(); image.unlockFocus()
+        LatestCapture.record(image, source: "copy")
+        MCPBridgeServer.shared.start()
+        let result = call("get_latest_capture")
+        XCTAssertEqual(result["isError"] as? Bool, false, texts(result).joined())
+        let content = try XCTUnwrap(result["content"] as? [[String: Any]])
+        XCTAssertEqual(content.first?["type"] as? String, "image")
+        XCTAssertTrue(texts(result).joined().contains("\"source\":\"copy\""))
+
+        UserDefaults.standard.set(false, forKey: "mcpEnabled")
+        let before = LatestCapture.currentGeneration
+        LatestCapture.record(image, source: "copy")
+        XCTAssertEqual(LatestCapture.currentGeneration, before, "nothing is kept while MCP is off")
+    }
+
+    func testReadWindowUIIsRefusedUntilEnabled() {
+        UserDefaults.standard.set(false, forKey: "mcpReadUIEnabled")
+        MCPBridgeServer.shared.start()
+        let result = call("read_window_ui", ["window_id": 1])
+        XCTAssertEqual(result["isError"] as? Bool, true)
+        XCTAssertTrue(texts(result).joined().contains("Let AI Read Window Structure"))
+    }
+
+    func testShowToUserDrawsMarksWithoutPinning() throws {
+        let url = try writeTextImage("Mark me")
+        defer { try? FileManager.default.removeItem(at: url) }
+        MCPBridgeServer.shared.start()
+        let result = call("show_to_user", [
+            "image_path": url.path, "pin": false,
+            "annotations": [["type": "rect", "x": 100, "y": 40, "width": 200, "height": 80, "color": "#FF0000"]],
+        ])
+        XCTAssertEqual(result["isError"] as? Bool, false, texts(result).joined())
+        let json = try XCTUnwrap(texts(result).first?.data(using: .utf8))
+        let payload = try XCTUnwrap(JSONSerialization.jsonObject(with: json) as? [String: Any])
+        let path = try XCTUnwrap(payload["path"] as? String)
+        let rep = try XCTUnwrap(NSBitmapImageRep(data: try Data(contentsOf: URL(fileURLWithPath: path))))
+        // Left edge of the rectangle, halfway down: red stroke on white.
+        let color = try XCTUnwrap(rep.colorAt(x: 100, y: 80)?.usingColorSpace(.sRGB))
+        XCTAssertGreaterThan(color.redComponent, 0.8)
+        XCTAssertLessThan(color.greenComponent, 0.3)
+    }
+
+    func testAnnotationColorParsing() {
+        XCTAssertEqual(AnnotationRenderer.color("#00FF00").greenComponent, 1, accuracy: 0.01)
+        XCTAssertEqual(AnnotationRenderer.color("nope"), .systemRed)
     }
 }

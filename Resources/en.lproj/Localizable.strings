@@ -381,3 +381,7 @@
 "mcpEnabledHint" = "Claude Code and others can take screenshots, list windows and recognize text. On this Mac only, no network";
 "mcpCopyConfig" = "Copy MCP Config";
 "mcpConfigCopied" = "MCP config copied";
+"mcpReadUITitle" = "Let AI Read Window Structure";
+"mcpReadUIHint" = "AI can read the buttons, fields and text in a window, more precisely than from a screenshot. Password fields are never read";
+"mcpFrameForAI" = "Your AI asked you to frame something: select it, then double-tap ⌘ to send, Esc to cancel";
+"mcpSentToAI" = "Sent to your AI";

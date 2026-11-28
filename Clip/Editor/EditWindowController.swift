@@ -2177,6 +2177,7 @@ class EditWindowController {
     /// picked a path in the save panel), write there; otherwise create a unique
     /// file under the configured screenshot directory.
     private func finishSave(image finalImage: NSImage, destinationOverride: URL?) {
+        LatestCapture.record(finalImage, source: "save")
         let targetScreen = screen
         let focusReturn = onRequestFocusReturn
         let quality = Defaults.screenshotSaveQuality
@@ -2407,6 +2408,7 @@ class EditWindowController {
         canvasView?.commitActiveTextEditing()
         guard let finalImage = currentCompositeImage() else { return }
 
+        LatestCapture.record(finalImage, source: "pin")
         PinLauncher.pin(image: finalImage, at: selectionRect.origin)
 
         tearDown()

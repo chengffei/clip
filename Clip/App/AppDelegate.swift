@@ -10,6 +10,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     private var recordingHUDPanel: RecordingHUDPanel?
     private var recordingBorderPanel: RecordingBorderPanel?
     private var recordingInputOverlay: RecordingInputOverlay?
+    /// An AI client asked the user to frame something (MCP capture_interactive).
+    private var mcpInteractive: (completion: (NSImage?) -> Void, generation: Int)?
     private var recordingScreenRect: NSRect = .zero
     private var recordingScreen: NSScreen?
     private var recordingCancelLocalMonitor: Any?
@@ -466,12 +468,54 @@ class AppDelegate: NSObject, NSApplicationDelegate {
                 self?.handleEditCompletion(finalImage)
             }
         )
+        if mcpInteractive != nil {
+            overlayController?.cursorChipOverride = L10n.mcpFrameForAI
+        }
         overlayController?.activate()
         applyHotkeyState()
     }
 
+    /// Opens the normal capture overlay for an AI client. The user frames a
+    /// region (and may mark it up); finishing hands the image back instead of
+    /// copying it. Returns false when Clip is already capturing or recording.
+    func startMCPInteractiveCapture(completion: @escaping (NSImage?) -> Void) -> Bool {
+        guard overlayController == nil, recordingEngine == nil, mcpInteractive == nil else { return false }
+        mcpInteractive = (completion, LatestCapture.currentGeneration)
+        startCapture(postCaptureAction: .edit, triggerContext: CaptureTriggerContext(source: .programmatic))
+        guard overlayController != nil else {
+            mcpInteractive = nil
+            return false
+        }
+        ToastWindow.show(message: L10n.mcpFrameForAI, duration: 2.5)
+        return true
+    }
+
+    private func finishMCPInteractive(_ finalImage: NSImage?) {
+        guard let pending = mcpInteractive else { return }
+        mcpInteractive = nil
+        if let finalImage {
+            LatestCapture.record(finalImage, source: "ai")
+            pending.completion(finalImage)
+            ToastWindow.show(message: L10n.mcpSentToAI)
+        } else if LatestCapture.currentGeneration != pending.generation,
+                  let latest = LatestCapture.load(),
+                  let image = NSImage(contentsOf: latest.url) {
+            // Finished with Save or Pin: hand over that image too.
+            pending.completion(image)
+        } else {
+            pending.completion(nil)
+        }
+    }
+
     private func handleEditCompletion(_ finalImage: NSImage?) {
+        if mcpInteractive != nil {
+            finishMCPInteractive(finalImage)
+            overlayController = nil
+            applyHotkeyState()
+            return
+        }
         if let finalImage = finalImage {
+            LatestCapture.record(finalImage, source: "copy")
             let quality = Defaults.screenshotClipboardQuality
             if quality.usesLossyCompression {
                 ToastWindow.show(message: L10n.screenshotQualityCompressingClipboard, duration: 600)
@@ -494,6 +538,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func handleEditSuspension(_ draft: OverlayWindowController.SuspendedEditDraft) {
+        finishMCPInteractive(nil)
         suspendedEditDraft = draft
         overlayController = nil
         applyHotkeyState()

@@ -14,7 +14,12 @@ final class MCPBridgeServer {
     var isRunning: Bool { listenFD >= 0 }
 
     func applyPreference() {
-        if Defaults.mcpEnabled { start() } else { stop() }
+        if Defaults.mcpEnabled {
+            start()
+        } else {
+            stop()
+            LatestCapture.clear()
+        }
     }
 
     func start() {
@@ -113,18 +118,61 @@ final class MCPBridgeServer {
             return onMain { Self.listTargets() }
         case "capture":
             let capture = try captureImage(args: args)
-            return try Self.describe(capture)
+            return try Self.describe(capture, maxSide: Self.maxSide(args, default: 1568))
         case "recognize_text":
-            let image: NSImage
+            let capture: Capture
             if let path = args["image_path"] as? String, !path.isEmpty {
                 guard let loaded = NSImage(contentsOfFile: (path as NSString).expandingTildeInPath) else {
                     throw ToolError("cannot read image at \(path)")
                 }
-                image = loaded
+                capture = Capture(image: loaded, frame: .null)
             } else {
-                image = try captureImage(args: args).image
+                capture = try captureImage(args: args)
             }
-            return ["text": try Self.recognize(image)]
+            let result = try Self.recognize(capture.image)
+            var reply: [String: Any] = ["text": result.text]
+            if args["with_boxes"] as? Bool == true {
+                reply["lines"] = Self.boxes(for: result, capture: capture)
+            }
+            return reply
+        case "get_latest_capture":
+            guard let latest = LatestCapture.load(), let image = NSImage(contentsOf: latest.url) else {
+                throw ToolError("no capture yet; take one with Clip (double-tap ⌘) while MCP is on")
+            }
+            var reply = try Self.describe(Capture(image: image, frame: .null), maxSide: Self.maxSide(args, default: 1568), save: false)
+            reply["path"] = latest.url.path
+            reply.merge(latest.info) { current, _ in current }
+            return reply
+        case "capture_interactive":
+            let image = try Self.interactiveCapture()
+            return try Self.describe(Capture(image: image, frame: .null), maxSide: Self.maxSide(args, default: 1568))
+        case "capture_frames":
+            let count = min(8, max(2, (args["count"] as? NSNumber)?.intValue ?? 4))
+            let interval = min(2000, max(200, (args["interval_ms"] as? NSNumber)?.intValue ?? 500))
+            let maxSide = Self.maxSide(args, default: 1024)
+            var frames: [[String: Any]] = []
+            let start = Date()
+            for index in 0..<count {
+                if index > 0 { Thread.sleep(forTimeInterval: Double(interval) / 1000) }
+                var frame = try Self.describe(try captureImage(args: args), maxSide: maxSide)
+                frame["t_ms"] = Int(Date().timeIntervalSince(start) * 1000)
+                frames.append(frame)
+            }
+            return ["frames": frames, "interval_ms": interval]
+        case "read_window_ui":
+            guard Defaults.mcpReadUIEnabled else {
+                throw ToolError("reading window structure is off; turn on Settings › General › Let AI Read Window Structure")
+            }
+            guard AXIsProcessTrusted() else { throw ToolError("Clip has no Accessibility permission") }
+            let windowID = (args["window_id"] as? NSNumber).map { CGWindowID($0.uint32Value) } ?? Self.frontmostWindowID()
+            guard let windowID else { throw ToolError("no window to read") }
+            do {
+                return try WindowUIReader.read(windowID: windowID, maxNodes: min(1500, max(50, (args["max_nodes"] as? NSNumber)?.intValue ?? 600)))
+            } catch let error as WindowUIReader.ReadError {
+                throw ToolError(error.message)
+            }
+        case "show_to_user":
+            return try Self.showToUser(args: args)
         #if DEBUG
         case "echo_file_for_test":
             // Test-only: returns a file as base64 to exercise large replies.
@@ -213,35 +261,119 @@ final class MCPBridgeServer {
 
     // MARK: - Helpers
 
-    private static func describe(_ capture: Capture) throws -> [String: Any] {
+    private static func describe(_ capture: Capture, maxSide: Int, save: Bool = true) throws -> [String: Any] {
         guard let cg = capture.image.cgImage(forProposedRect: nil, context: nil, hints: nil) else {
             throw ToolError("capture failed")
         }
-        let fm = FileManager.default
-        try? fm.createDirectory(at: MCPBridge.captureDirectoryURL, withIntermediateDirectories: true)
+        var reply: [String: Any] = ["pixel_width": cg.width, "pixel_height": cg.height]
+        if save {
+            reply["path"] = try saveCapture(cg).path
+        }
+        if !capture.frame.isNull {
+            reply["frame"] = ["x": capture.frame.minX, "y": capture.frame.minY,
+                              "width": capture.frame.width, "height": capture.frame.height]
+        }
+        let preview = downscaled(cg, maxSide: maxSide) ?? cg
+        guard let previewData = pngData(preview) else { throw ToolError("encode failed") }
+        reply["png_base64"] = previewData.base64EncodedString()
+        return reply
+    }
+
+    private static func saveCapture(_ cg: CGImage, prefix: String = "clip") throws -> URL {
+        try? FileManager.default.createDirectory(at: MCPBridge.captureDirectoryURL, withIntermediateDirectories: true)
         let formatter = DateFormatter()
         formatter.dateFormat = "yyyyMMdd-HHmmss-SSS"
         let url = MCPBridge.captureDirectoryURL
-            .appendingPathComponent("clip-\(formatter.string(from: Date())).png")
-        guard let full = pngData(cg) else { throw ToolError("encode failed") }
-        try full.write(to: url)
-        let preview = downscaled(cg, maxSide: 1568) ?? cg
-        guard let previewData = pngData(preview) else { throw ToolError("encode failed") }
-        return [
-            "path": url.path,
-            "pixel_width": cg.width,
-            "pixel_height": cg.height,
-            "frame": ["x": capture.frame.minX, "y": capture.frame.minY,
-                      "width": capture.frame.width, "height": capture.frame.height],
-            "png_base64": previewData.base64EncodedString(),
-        ]
+            .appendingPathComponent("\(prefix)-\(formatter.string(from: Date())).png")
+        guard let data = pngData(cg) else { throw ToolError("encode failed") }
+        try data.write(to: url)
+        return url
     }
 
-    private static func recognize(_ image: NSImage) throws -> String {
-        let result = try waitAsync { @MainActor in
+    private static func maxSide(_ args: [String: Any], default value: Int) -> Int {
+        guard let requested = (args["max_side"] as? NSNumber)?.intValue else { return value }
+        return min(2560, max(256, requested))
+    }
+
+    private static func recognize(_ image: NSImage) throws -> OCRResult {
+        try waitAsync { @MainActor in
             try await OCRService.recognizeResult(image: image)
         }
-        return result.text
+    }
+
+    /// Each line with its box in image pixels (top-left origin) and, for a
+    /// screen capture, in global screen points too.
+    private static func boxes(for result: OCRResult, capture: Capture) -> [[String: Any]] {
+        guard let cg = capture.image.cgImage(forProposedRect: nil, context: nil, hints: nil) else { return [] }
+        let w = CGFloat(cg.width), h = CGFloat(cg.height)
+        return result.lines.map { line in
+            let b = line.boundingBox
+            let px = CGRect(x: b.minX * w, y: (1 - b.maxY) * h, width: b.width * w, height: b.height * h).integral
+            var entry: [String: Any] = [
+                "text": line.text,
+                "pixel_box": ["x": px.minX, "y": px.minY, "width": px.width, "height": px.height],
+            ]
+            if !capture.frame.isNull, capture.frame.width > 0 {
+                let f = capture.frame
+                let pt = CGRect(x: f.minX + b.minX * f.width, y: f.minY + (1 - b.maxY) * f.height,
+                                width: b.width * f.width, height: b.height * f.height)
+                entry["screen_box"] = ["x": pt.minX.rounded(), "y": pt.minY.rounded(),
+                                       "width": pt.width.rounded(), "height": pt.height.rounded()]
+            }
+            return entry
+        }
+    }
+
+    /// Shows Clip's capture overlay and waits for the user to frame a region.
+    private static func interactiveCapture() throws -> NSImage {
+        let semaphore = DispatchSemaphore(value: 0)
+        let box = ResultBox<NSImage?>()
+        let started: Bool = DispatchQueue.main.sync {
+            guard let app = NSApp.delegate as? AppDelegate else { return false }
+            return app.startMCPInteractiveCapture { image in
+                box.value = .success(image)
+                semaphore.signal()
+            }
+        }
+        guard started else { throw ToolError("Clip is busy with another capture or recording") }
+        guard semaphore.wait(timeout: .now() + 180) == .success else {
+            throw ToolError("the user did not finish within 3 minutes")
+        }
+        guard case .success(let image)? = box.value, let image else {
+            throw ToolError("the user cancelled")
+        }
+        return image
+    }
+
+    /// Draws the AI's marks on an image and pins it on screen for the user.
+    private static func showToUser(args: [String: Any]) throws -> [String: Any] {
+        let base: NSImage
+        if let path = args["image_path"] as? String, !path.isEmpty {
+            guard let loaded = NSImage(contentsOfFile: (path as NSString).expandingTildeInPath) else {
+                throw ToolError("cannot read image at \(path)")
+            }
+            base = loaded
+        } else if let latest = LatestCapture.load(), let loaded = NSImage(contentsOf: latest.url) {
+            if let w = latest.info["point_width"] as? Double, let h = latest.info["point_height"] as? Double, w > 0, h > 0 {
+                loaded.size = NSSize(width: w, height: h)
+            }
+            base = loaded
+        } else {
+            throw ToolError("give image_path, or take a capture with Clip first")
+        }
+        let marks = args["annotations"] as? [[String: Any]] ?? []
+        guard let rendered = AnnotationRenderer.render(base: base, marks: marks) else {
+            throw ToolError("could not draw the annotations")
+        }
+        let url = try saveCapture(rendered, prefix: "clip-ai")
+        let image = NSImage(cgImage: rendered, size: base.size)
+        let pin = args["pin"] as? Bool ?? true
+        let copy = args["copy"] as? Bool ?? false
+        DispatchQueue.main.sync {
+            if pin { PinLauncher.pin(image: image) }
+            if copy { ClipboardManager.copyToClipboard(image: image) }
+        }
+        return ["path": url.path, "pinned": pin, "copied": copy, "annotations": marks.count]
     }
 
     private static func listTargets() -> [String: Any] {

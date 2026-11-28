@@ -20,7 +20,10 @@ enum MCPBridge {
     /// Where captures for AI clients are written. Cleared of files older
     /// than a day whenever the bridge starts.
     static var captureDirectoryURL: URL {
-        FileManager.default.homeDirectoryForCurrentUser
+        if let override = ProcessInfo.processInfo.environment["CLIP_MCP_CAPTURE_DIR"], !override.isEmpty {
+            return URL(fileURLWithPath: override, isDirectory: true)
+        }
+        return FileManager.default.homeDirectoryForCurrentUser
             .appendingPathComponent("Library/Caches/Clip/mcp", isDirectory: true)
     }
 

@@ -933,7 +933,11 @@ class OverlayWindowController {
         return CGFloat(ratio)
     }
 
+    /// Replaces the cursor hint, e.g. when an AI client asked for a region.
+    var cursorChipOverride: String?
+
     private var currentCursorChipText: String {
+        if let cursorChipOverride { return cursorChipOverride }
         let base: String
         if usesAspectRatioSelection {
             base = Self.aspectRatioCursorChipText(
@@ -1817,6 +1821,7 @@ extension OverlayWindowController: SelectionViewDelegate {
 
         switch postCaptureAction {
         case .quickPin:
+            LatestCapture.record(baseImage, source: "pin")
             PinLauncher.pin(image: baseImage, at: request.screenRect.origin)
         case .textRecognition:
             OCRActions.handleRecognition(image: baseImage, screen: request.screen, anchorRect: request.screenRect)

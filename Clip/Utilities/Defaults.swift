@@ -65,6 +65,10 @@ enum L10n {
     static var mcpEnabledTitle: String { s("mcpEnabledTitle") }
     static var mcpEnabledHint: String { s("mcpEnabledHint") }
     static var mcpCopyConfig: String { s("mcpCopyConfig") }
+    static var mcpReadUITitle: String { s("mcpReadUITitle") }
+    static var mcpReadUIHint: String { s("mcpReadUIHint") }
+    static var mcpFrameForAI: String { s("mcpFrameForAI") }
+    static var mcpSentToAI: String { s("mcpSentToAI") }
     static var mcpConfigCopied: String { s("mcpConfigCopied") }
     static var recordingShowsInputHint: String { s("recordingShowsInputHint") }
     static var pinAcrossSpacesHint: String { s("pinAcrossSpacesHint") }
@@ -1542,6 +1546,13 @@ struct Defaults {
     static var mcpEnabled: Bool {
         get { defaults.bool(forKey: "mcpEnabled") }
         set { defaults.set(newValue, forKey: "mcpEnabled") }
+    }
+
+    /// Lets MCP clients read a window's accessibility tree. Off by default,
+    /// separate from mcpEnabled because it reads other apps' interfaces.
+    static var mcpReadUIEnabled: Bool {
+        get { defaults.bool(forKey: "mcpReadUIEnabled") }
+        set { defaults.set(newValue, forKey: "mcpReadUIEnabled") }
     }
 
     /// Draw clicks and keyboard shortcuts into screen recordings.
