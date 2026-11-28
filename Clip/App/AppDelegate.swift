@@ -9,6 +9,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     private var recordingEngine: RecordingEngine?
     private var recordingHUDPanel: RecordingHUDPanel?
     private var recordingBorderPanel: RecordingBorderPanel?
+    private var recordingInputOverlay: RecordingInputOverlay?
     private var recordingScreenRect: NSRect = .zero
     private var recordingScreen: NSScreen?
     private var recordingCancelLocalMonitor: Any?
@@ -564,6 +565,12 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         hudPanel.orderFrontRegardless()
         recordingHUDPanel = hudPanel
 
+        if Defaults.recordingShowsInput {
+            let overlay = RecordingInputOverlay(screenRect: rect)
+            overlay.show()
+            recordingInputOverlay = overlay
+        }
+
         let engine = RecordingEngine()
         engine.onProgress = { [weak self] seconds in
             self?.updateRecordingHUD(seconds: seconds)
@@ -628,6 +635,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         recordingHUDPanel = nil
         recordingBorderPanel?.close()
         recordingBorderPanel = nil
+        recordingInputOverlay?.close()
+        recordingInputOverlay = nil
         recordingEngine = nil
         recordingScreenRect = .zero
         recordingScreen = nil

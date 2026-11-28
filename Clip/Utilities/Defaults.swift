@@ -61,6 +61,8 @@ enum L10n {
     static var launchApp: String { s("launchApp") }
     static var launchAtLogin: String { s("launchAtLogin") }
     static var pinAcrossSpaces: String { s("pinAcrossSpaces") }
+    static var recordingShowsInput: String { s("recordingShowsInput") }
+    static var recordingShowsInputHint: String { s("recordingShowsInputHint") }
     static var pinAcrossSpacesHint: String { s("pinAcrossSpacesHint") }
     static var windowShadowToggleLabel: String { s("windowShadowToggleLabel") }
     static var windowShadowToggleHint: String { s("windowShadowToggleHint") }
@@ -1530,6 +1532,12 @@ struct Defaults {
         set {
             defaults.set(newValue, forKey: "showMenuBar")
         }
+    }
+
+    /// Draw clicks and keyboard shortcuts into screen recordings.
+    static var recordingShowsInput: Bool {
+        get { defaults.bool(forKey: "recordingShowsInput") }
+        set { defaults.set(newValue, forKey: "recordingShowsInput") }
     }
 
     static var pinAcrossSpaces: Bool {

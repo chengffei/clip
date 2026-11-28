@@ -375,3 +375,5 @@
 "pinMenuOpacity" = "不透明度";
 "pinMenuClickThrough" = "鼠标穿透";
 "pinClickThroughOn" = "已开启鼠标穿透，到菜单栏 Clip 图标里恢复";
+"recordingShowsInput" = "显示按键与点击";
+"recordingShowsInputHint" = "录屏里画出鼠标点击和快捷键。普通打字不显示";

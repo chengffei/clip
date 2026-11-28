@@ -205,6 +205,8 @@ class SettingsView: NSView {
     private var recordingSavePathRevealButton: NSButton!
     private var recordingSaveFormatTitleLabel: NSTextField!
     private var recordingSaveFormatPopup: NSPopUpButton!
+    private var recordingShowsInputTitleLabel: NSTextField!
+    private var recordingShowsInputSubtitleLabel: NSTextField!
     private var screenshotSavePathTitleLabel: NSTextField!
     private var screenshotSavePathValueLabel: NSTextField!
     private var screenshotSavePathChooseButton: NSButton!
@@ -1105,6 +1107,17 @@ class SettingsView: NSView {
         inner.addArrangedSubview(formatRow)
         formatRow.widthAnchor.constraint(equalTo: inner.widthAnchor).isActive = true
 
+        let showsInput = makeToggleRow(
+            title: L10n.recordingShowsInput,
+            subtitle: L10n.recordingShowsInputHint,
+            isOn: Defaults.recordingShowsInput,
+            action: #selector(recordingShowsInputToggled(_:))
+        )
+        recordingShowsInputTitleLabel = showsInput.title
+        recordingShowsInputSubtitleLabel = showsInput.subtitle
+        inner.addArrangedSubview(showsInput.row)
+        showsInput.row.widthAnchor.constraint(equalTo: inner.widthAnchor).isActive = true
+
         refreshRecordingSaveFormatPopup()
         stack.addArrangedSubview(card)
         card.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
@@ -1946,6 +1959,10 @@ class SettingsView: NSView {
         if !ok {
             sender.state = LaunchAtLogin.isEnabled ? .on : .off
         }
+    }
+
+    @objc private func recordingShowsInputToggled(_ sender: NSSwitch) {
+        Defaults.recordingShowsInput = sender.state == .on
     }
 
     @objc private func pinAcrossSpacesToggled(_ sender: NSSwitch) {
@@ -3054,6 +3071,8 @@ class SettingsView: NSView {
         autoRevealSavedFilesSwitch?.state = Defaults.autoRevealSavedFiles ? .on : .off
         recordingSavePathTitleLabel?.stringValue = L10n.recordingSavePathLabel
         recordingSaveFormatTitleLabel?.stringValue = L10n.recordingSaveFormatSettingLabel
+        recordingShowsInputTitleLabel?.stringValue = L10n.recordingShowsInput
+        recordingShowsInputSubtitleLabel?.stringValue = L10n.recordingShowsInputHint
         screenshotSavePathTitleLabel?.stringValue = L10n.screenshotSavePathLabel
         recordingSavePathChooseButton?.title = L10n.savePathChooseButton
         recordingSavePathRevealButton?.title = L10n.savePathReveal
@@ -3073,6 +3092,7 @@ class SettingsView: NSView {
         fullScreenScreenshotShortcutTitleLabel?.stringValue = L10n.fullScreenScreenshotShortcutHeader
         fullScreenScreenshotShortcutRestoreButton?.toolTip = L10n.shortcutRestore
         colorPickerShortcutTitleLabel?.stringValue = L10n.colorPickerShortcutHeader
+        pinClipboardShortcutTitleLabel?.stringValue = L10n.pinClipboardShortcutHeader
         colorPickerShortcutRestoreButton?.toolTip = L10n.shortcutRestore
         quickPinShortcutTitleLabel?.stringValue = L10n.quickPinShortcutHeader
         quickPinShortcutRestoreButton?.toolTip = L10n.quickPinShortcutClear

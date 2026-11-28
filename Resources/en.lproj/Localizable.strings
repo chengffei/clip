@@ -375,3 +375,5 @@
 "pinMenuOpacity" = "Opacity";
 "pinMenuClickThrough" = "Click Through";
 "pinClickThroughOn" = "Click through is on. Restore it from the Clip menu bar icon.";
+"recordingShowsInput" = "Show Keys and Clicks";
+"recordingShowsInputHint" = "Draws mouse clicks and shortcuts into the recording. Plain typing is never shown";
