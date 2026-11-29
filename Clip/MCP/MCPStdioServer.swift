@@ -207,7 +207,7 @@ enum MCPStdioServer {
         [
             "name": "capture_interactive",
             "title": "Ask the user to frame something",
-            "description": "Opens Clip's capture overlay so the user selects the region you need (and may mark it up), then returns that image. mode scrolling asks for a long screenshot: the user frames a scrollable area and scrolls it, for pages, chats or documents longer than the screen; the result comes back as tiles, top to bottom. Waits up to 3 minutes (5 for scrolling); returns an error if the user cancels. Prefer this over guessing coordinates.",
+            "description": "Opens Clip's capture overlay so the user selects the region you need (and may mark it up), then returns that image. mode scrolling asks for a long screenshot: Clip asks the user to open the page and double-tap ⌘, then they frame a scrollable area and scroll it, for pages, chats or documents longer than the screen; the result comes back as tiles, top to bottom. Waits up to 3 minutes (5 for scrolling); returns an error if the user cancels. Prefer this over guessing coordinates.",
             "inputSchema": ["type": "object", "properties": imageOptions.merging([
                 "mode": ["type": "string", "enum": ["region", "scrolling"], "description": "region (default): one framed area. scrolling: a long screenshot the user scrolls through."],
             ], uniquingKeysWith: { a, _ in a })],

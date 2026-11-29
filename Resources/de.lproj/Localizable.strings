@@ -389,4 +389,5 @@
 "mcpReadUIHint" = "Die KI kann Tasten, Felder und Text eines Fensters lesen, genauer als aus einem Screenshot. Passwortfelder werden nie gelesen";
 "mcpFrameForAI" = "Deine KI bittet dich, etwas einzurahmen: Wähle es aus, dann ⌘ zweimal tippen zum Senden, Esc zum Abbrechen";
 "mcpScrollForAI" = "Deine KI möchte einen langen Screenshot: Bereich aufziehen, scrollen, auf „Fertig“ klicken, dann ⌘ zweimal tippen zum Senden. Esc bricht ab";
+"mcpScrollArmedForAI" = "Deine KI möchte einen langen Screenshot: Öffne die Seite, dann ⌘ zweimal tippen zum Starten";
 "mcpSentToAI" = "An deine KI gesendet";

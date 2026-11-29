@@ -1790,8 +1790,13 @@ class EditWindowController {
     /// for one). Does nothing where scrolling capture is not possible, such as
     /// a clicked window; the user then finishes with a normal screenshot.
     func beginScrollCaptureSoon() {
+        // A clicked window counts as a plain region here, the same as when
+        // the user drags its edges: the AI asked for a scrolling capture.
+        if isWindowCapture { isWindowCapture = false }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { [weak self] in
-            self?.startScrollCapture()
+            guard let self else { return }
+            FileLog.write("mcp scrolling: start allowed=\(self.isScrollCaptureAllowed)")
+            self.startScrollCapture()
         }
     }
 

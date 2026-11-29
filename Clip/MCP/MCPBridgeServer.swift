@@ -410,6 +410,7 @@ final class MCPBridgeServer {
         guard started else { throw ToolError("Clip is busy with another capture or recording") }
         let minutes = scrolling ? 5 : 3
         guard semaphore.wait(timeout: .now() + .seconds(minutes * 60)) == .success else {
+            DispatchQueue.main.async { (NSApp.delegate as? AppDelegate)?.abandonMCPInteractive() }
             throw ToolError("the user did not finish within \(minutes) minutes")
         }
         guard case .success(let image)? = box.value, let image else {
