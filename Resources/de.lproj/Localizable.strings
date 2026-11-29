@@ -390,4 +390,5 @@
 "mcpFrameForAI" = "Deine KI bittet dich, etwas einzurahmen: Wähle es aus, dann ⌘ zweimal tippen zum Senden, Esc zum Abbrechen";
 "mcpScrollForAI" = "Deine KI möchte einen langen Screenshot: Bereich aufziehen, scrollen, auf „Fertig“ klicken, dann ⌘ zweimal tippen zum Senden. Esc bricht ab";
 "mcpScrollArmedForAI" = "Deine KI möchte einen langen Screenshot: Öffne die Seite, dann ⌘ zweimal tippen zum Starten";
+"mcpFrameArmedForAI" = "Deine KI möchte einen Screenshot: Öffne, was sie braucht, dann ⌘ zweimal tippen zum Starten";
 "mcpSentToAI" = "An deine KI gesendet";

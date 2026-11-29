@@ -36,4 +36,4 @@ Checked 30 October 2026.
 - [中文介绍页](https://chengffei.github.io/clip/zh/): Chinese version of the website
 - Other languages of the website: [繁體中文](https://chengffei.github.io/clip/zh-hant/), [日本語](https://chengffei.github.io/clip/ja/), [한국어](https://chengffei.github.io/clip/ko/), [Français](https://chengffei.github.io/clip/fr/), [Deutsch](https://chengffei.github.io/clip/de/), [Español](https://chengffei.github.io/clip/es/)
 - [Source code](https://github.com/chengffei/clip): GitHub repository and README
-- [Download Clip-0.11.0.dmg](https://github.com/chengffei/clip/releases/latest/download/Clip-0.11.0.dmg): latest release (also a .zip and a .sha256 on the Releases page)
+- [Download Clip-0.12.0.dmg](https://github.com/chengffei/clip/releases/latest/download/Clip-0.12.0.dmg): latest release (also a .zip and a .sha256 on the Releases page)

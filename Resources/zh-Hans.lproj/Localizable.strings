@@ -390,4 +390,5 @@
 "mcpFrameForAI" = "AI 请你框选：框好后按两下 ⌘ 发给它，Esc 取消";
 "mcpScrollForAI" = "AI 请你截长图：拖出要滚动的区域，滚完点「完成」，再按两下 ⌘ 发给它，Esc 取消";
 "mcpScrollArmedForAI" = "AI 请你截长图：先切到要截的页面，再按两下 ⌘ 开始";
+"mcpFrameArmedForAI" = "AI 请你截图：先切到要截的内容，再按两下 ⌘ 开始";
 "mcpSentToAI" = "已发给 AI";

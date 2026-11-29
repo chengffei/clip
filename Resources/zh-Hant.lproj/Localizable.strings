@@ -390,4 +390,5 @@
 "mcpFrameForAI" = "AI 請你框選：框好後連按兩下 ⌘ 傳給它，按 Esc 取消";
 "mcpScrollForAI" = "AI 請你截長圖：拖出要捲動的區域，捲完按「完成」，再連按兩下 ⌘ 傳給它，按 Esc 取消";
 "mcpScrollArmedForAI" = "AI 請你截長圖：先切到要截的頁面，再連按兩下 ⌘ 開始";
+"mcpFrameArmedForAI" = "AI 請你截圖：先切到要截的內容，再連按兩下 ⌘ 開始";
 "mcpSentToAI" = "已傳給 AI";

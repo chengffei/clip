@@ -451,7 +451,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             return
         }
         let focusRestorer = SourceAppFocusRestorer.captureFrontmostApplication()
-        if mcpInteractive?.scrolling == true { ToastWindow.dismiss() }
+        if mcpInteractive != nil { ToastWindow.dismiss() }
         overlayController = OverlayWindowController(
             // An AI request always goes through the editor, whatever the trigger.
             postCaptureAction: mcpInteractive != nil ? .edit : postCaptureAction,
@@ -481,23 +481,15 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     /// Opens the normal capture overlay for an AI client. The user frames a
     /// region (and may mark it up); finishing hands the image back instead of
     /// copying it. Returns false when Clip is already capturing or recording.
-    /// With `scrolling`, Clip waits: the user first goes to the page to
-    /// capture, then double-taps ⌘; the long screenshot starts as soon as the
-    /// region is framed. A frozen overlay would not let them switch pages.
+    /// Clip waits: the user first goes to what the AI needs, then double-taps
+    /// ⌘ (a frozen overlay would not let them switch pages). With `scrolling`,
+    /// the long screenshot starts as soon as the region is framed.
     func startMCPInteractiveCapture(scrolling: Bool = false, completion: @escaping (NSImage?) -> Void) -> Bool {
         guard overlayController == nil, recordingEngine == nil, mcpInteractive == nil else { return false }
         mcpInteractive = (completion, LatestCapture.currentGeneration, scrolling)
-        if scrolling {
-            let top = NSScreen.main.map { NSPoint(x: $0.visibleFrame.midX, y: $0.visibleFrame.maxY) }
-            ToastWindow.show(message: L10n.mcpScrollArmedForAI, topAnchor: top, duration: 300)
-            return true
-        }
-        startCapture(postCaptureAction: .edit, triggerContext: CaptureTriggerContext(source: .programmatic))
-        guard overlayController != nil else {
-            mcpInteractive = nil
-            return false
-        }
-        ToastWindow.show(message: scrolling ? L10n.mcpScrollForAI : L10n.mcpFrameForAI, duration: 2.5)
+        let top = NSScreen.main.map { NSPoint(x: $0.visibleFrame.midX, y: $0.visibleFrame.maxY) }
+        ToastWindow.show(message: scrolling ? L10n.mcpScrollArmedForAI : L10n.mcpFrameArmedForAI,
+                         topAnchor: top, duration: 300)
         return true
     }
 

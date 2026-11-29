@@ -390,4 +390,5 @@
 "mcpFrameForAI" = "Votre IA vous demande de cadrer quelque chose : sélectionnez-le, puis appuyez deux fois sur ⌘ pour l’envoyer, Échap pour annuler";
 "mcpScrollForAI" = "Votre IA demande une capture longue : délimitez la zone, faites défiler, cliquez sur Terminé, puis appuyez deux fois sur ⌘ pour l’envoyer. Échap pour annuler";
 "mcpScrollArmedForAI" = "Votre IA demande une capture longue : ouvrez la page, puis appuyez deux fois sur ⌘ pour commencer";
+"mcpFrameArmedForAI" = "Votre IA demande une capture : ouvrez ce dont elle a besoin, puis appuyez deux fois sur ⌘ pour commencer";
 "mcpSentToAI" = "Envoyé à votre IA";

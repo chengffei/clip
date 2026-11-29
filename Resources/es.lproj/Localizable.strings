@@ -390,4 +390,5 @@
 "mcpFrameForAI" = "Tu IA te pide que encuadres algo: selecciónalo y pulsa ⌘ dos veces para enviarlo, o Esc para cancelar";
 "mcpScrollForAI" = "Tu IA pide una captura larga: arrastra sobre el área, desplázate, pulsa OK y luego ⌘ dos veces para enviarla. Esc cancela";
 "mcpScrollArmedForAI" = "Tu IA pide una captura larga: ve a la página y pulsa ⌘ dos veces para empezar";
+"mcpFrameArmedForAI" = "Tu IA pide una captura: ve a lo que necesita y pulsa ⌘ dos veces para empezar";
 "mcpSentToAI" = "Enviado a tu IA";
