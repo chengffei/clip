@@ -22,7 +22,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/chengffei/clip/releases/latest/download/Clip-0.10.0.dmg"><b>Download</b></a> ·
+  <a href="https://github.com/chengffei/clip/releases/latest/download/Clip-0.11.0.dmg"><b>Download</b></a> ·
   <a href="https://chengffei.github.io/clip/">Website and live demos</a> ·
   <a href="#build-from-source">Build from source</a>
 </p>
@@ -74,7 +74,7 @@ A screenshot can catch anything: a private message, a bank balance, an email you
 
 ## Install
 
-1. Download [Clip-0.10.0.dmg](https://github.com/chengffei/clip/releases/latest/download/Clip-0.10.0.dmg) and drag Clip into Applications.
+1. Download [Clip-0.11.0.dmg](https://github.com/chengffei/clip/releases/latest/download/Clip-0.11.0.dmg) and drag Clip into Applications.
 2. Clip is signed but not notarized, so macOS blocks the first launch. Open it, close the warning, then click **Open Anyway** in *System Settings › Privacy & Security*. Or run this once in Terminal:
 
    ```sh
@@ -82,7 +82,7 @@ A screenshot can catch anything: a private message, a bank balance, an email you
    ```
 3. Allow two permissions when asked: **Accessibility** for the ⌘⌘ trigger and **Screen Recording** for capture.
 
-Requires macOS 14 or later. The interface is in English and Simplified Chinese.
+Requires macOS 14 or later. The interface is in English, Simplified and Traditional Chinese, Japanese, Korean, German, French and Spanish.
 
 ## Get started
 

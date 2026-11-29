@@ -22,7 +22,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/chengffei/clip/releases/latest/download/Clip-0.10.0.dmg"><b>下载</b></a> ·
+  <a href="https://github.com/chengffei/clip/releases/latest/download/Clip-0.11.0.dmg"><b>下载</b></a> ·
   <a href="https://chengffei.github.io/clip/zh/">官网与在线演示</a> ·
   <a href="#从源码构建">从源码构建</a>
 </p>
@@ -74,7 +74,7 @@ claude mcp add clip -- /Applications/Clip.app/Contents/MacOS/Clip mcp
 
 ## 安装
 
-1. 下载 [Clip-0.10.0.dmg](https://github.com/chengffei/clip/releases/latest/download/Clip-0.10.0.dmg)，把 Clip 拖进「应用程序」。
+1. 下载 [Clip-0.11.0.dmg](https://github.com/chengffei/clip/releases/latest/download/Clip-0.11.0.dmg)，把 Clip 拖进「应用程序」。
 2. Clip 已签名但未经 Apple 公证，首次打开会被 macOS 拦下。先打开一次并关掉提示，再到「系统设置 › 隐私与安全性」点「仍要打开」。也可以在「终端」里运行一次：
 
    ```sh
@@ -82,7 +82,7 @@ claude mcp add clip -- /Applications/Clip.app/Contents/MacOS/Clip mcp
    ```
 3. Clip 会申请两项权限，都要允许：「辅助功能」用于连按 ⌘ 触发，「屏幕录制」用于截图和录屏。
 
-需要 macOS 14 或更高版本。界面支持简体中文和英文。
+需要 macOS 14 或更高版本。界面支持简体中文、繁体中文、英文、日文、韩文、德文、法文和西班牙文。
 
 ## 开始使用
 
