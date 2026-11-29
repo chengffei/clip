@@ -82,6 +82,8 @@ claude mcp add clip -- /Applications/Clip.app/Contents/MacOS/Clip mcp
    ```
 3. Clip 會要求兩項權限，都要允許：「輔助使用」用於連按 ⌘ 觸發，「螢幕錄製」用於截圖和錄影。
 
+也可以用 Homebrew 安裝：`brew tap chengffei/tap && brew trust chengffei/tap && brew install --cask clip`，裝好後照第 2 步放行。
+
 需要 macOS 14 或以上版本。介面支援繁體中文、簡體中文、英文、日文、韓文、德文、法文和西班牙文。
 
 ## 開始使用

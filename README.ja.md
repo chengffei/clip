@@ -82,6 +82,8 @@ claude mcp add clip -- /Applications/Clip.app/Contents/MacOS/Clip mcp
    ```
 3. 求められる2つのアクセス権を許可します。⌘の2回押しには「アクセシビリティ」、キャプチャには「画面収録」が必要です。
 
+Homebrew でも入れられます：`brew tap chengffei/tap && brew trust chengffei/tap && brew install --cask clip`。インストール後は手順2と同じく許可してください。
+
 macOS 14以降が必要です。インターフェイスは日本語、英語、簡体字・繁体字中国語、韓国語、ドイツ語、フランス語、スペイン語に対応しています。
 
 ## 使いかた

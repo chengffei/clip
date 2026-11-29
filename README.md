@@ -82,6 +82,8 @@ A screenshot can catch anything: a private message, a bank balance, an email you
    ```
 3. Allow two permissions when asked: **Accessibility** for the ⌘⌘ trigger and **Screen Recording** for capture.
 
+Homebrew also works: `brew tap chengffei/tap && brew trust chengffei/tap && brew install --cask clip`, then do step 2.
+
 Requires macOS 14 or later. The interface is in English, Simplified and Traditional Chinese, Japanese, Korean, German, French and Spanish.
 
 ## Get started
