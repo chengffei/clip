@@ -10,7 +10,7 @@
 #
 set -e
 
-PROJECT_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+PROJECT_ROOT="$(CDPATH= cd "$(dirname "$0")/.." && pwd)"
 cd "$PROJECT_ROOT"
 
 # Modified tracked files (excluding deletions) + untracked files, deduped.

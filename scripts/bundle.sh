@@ -65,7 +65,7 @@ cp -R "$PERMISSION_FLOW_BUNDLE" "$RESOURCES/"
 
 # Code signing: the personal Apple Development certificate keeps TCC grants
 # (Screen Recording / Accessibility) stable across rebuilds. Falls back to ad-hoc.
-SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+SCRIPT_DIR="$(CDPATH= cd "$(dirname "$0")" && pwd)"
 SIGN_IDENTITY="${SIGN_IDENTITY:-Apple Development: chengffei@outlook.com (3477T28C36)}"
 if security find-identity -v -p codesigning 2>/dev/null | grep -qF "$SIGN_IDENTITY"; then
     echo "Signing with: $SIGN_IDENTITY"

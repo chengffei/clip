@@ -3,7 +3,7 @@
 # Usage: scripts/generate-icon.sh [path/to/source.svg]
 set -euo pipefail
 
-ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+ROOT="$(CDPATH= cd "$(dirname "$0")/.." && pwd)"
 SRC="${1:-$ROOT/design/appIcon.svg}"
 
 if [[ ! -f "$SRC" ]]; then

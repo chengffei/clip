@@ -2,7 +2,7 @@
 set -euo pipefail
 
 INFO_PLIST="${1:?Usage: inject-build-metadata.sh <Info.plist>}"
-SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+SCRIPT_DIR="$(CDPATH= cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 BUILD_COMMIT="${CLIP_BUILD_COMMIT:-}"
 
