@@ -388,4 +388,5 @@
 "mcpReadUITitle" = "允許 AI 讀取視窗介面結構";
 "mcpReadUIHint" = "AI 能讀出視窗裡的按鈕、輸入欄位和文字，比辨識截圖更準確。密碼欄位的內容不會讀出";
 "mcpFrameForAI" = "AI 請你框選：框好後連按兩下 ⌘ 傳給它，按 Esc 取消";
+"mcpScrollForAI" = "AI 請你截長圖：拖出要捲動的區域，捲完按「完成」，再連按兩下 ⌘ 傳給它，按 Esc 取消";
 "mcpSentToAI" = "已傳給 AI";

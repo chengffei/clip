@@ -388,4 +388,5 @@
 "mcpReadUITitle" = "AI가 윈도우 구조 읽기 허용";
 "mcpReadUIHint" = "AI가 윈도우의 버튼, 입력 필드, 텍스트를 스크린샷보다 정확하게 읽습니다. 암호 필드는 절대 읽지 않습니다";
 "mcpFrameForAI" = "AI가 영역 선택을 요청했습니다. 선택한 뒤 ⌘를 두 번 눌러 보내고, Esc로 취소하세요";
+"mcpScrollForAI" = "AI가 긴 스크린샷을 요청했습니다. 영역을 드래그해 스크롤하고 「완료」를 누른 뒤 ⌘를 두 번 눌러 보내세요. Esc로 취소";
 "mcpSentToAI" = "AI에 보냄";

@@ -247,9 +247,9 @@ final class MCPTests: XCTestCase {
 
     // MARK: - Third batch: history, resources, image options
 
-    private func solid(_ color: NSColor) -> NSImage {
-        let image = NSImage(size: NSSize(width: 60, height: 40))
-        image.lockFocus(); color.setFill(); NSRect(x: 0, y: 0, width: 60, height: 40).fill(); image.unlockFocus()
+    private func solid(_ color: NSColor, size: NSSize = NSSize(width: 60, height: 40)) -> NSImage {
+        let image = NSImage(size: size)
+        image.lockFocus(); color.setFill(); NSRect(origin: .zero, size: size).fill(); image.unlockFocus()
         return image
     }
 
@@ -288,6 +288,36 @@ final class MCPTests: XCTestCase {
         XCTAssertEqual((png["content"] as? [[String: Any]])?.first?["mimeType"] as? String, "image/png")
         let bare = call("get_latest_capture", ["include_image": false])
         XCTAssertFalse(((bare["content"] as? [[String: Any]]) ?? []).contains { $0["type"] as? String == "image" })
+    }
+
+    func testTallImagesAreSplitIntoOverlappingTiles() {
+        XCTAssertEqual(MCPBridgeServer.tileRanges(width: 1000, height: 2000), [0..<2000])
+        let tiles = MCPBridgeServer.tileRanges(width: 1000, height: 9000)
+        XCTAssertGreaterThan(tiles.count, 1)
+        XCTAssertEqual(tiles.first?.lowerBound, 0)
+        XCTAssertEqual(tiles.last?.upperBound, 9000)
+        for (a, b) in zip(tiles, tiles.dropFirst()) { XCTAssertLessThan(b.lowerBound, a.upperBound) }
+        XCTAssertLessThanOrEqual(MCPBridgeServer.tileRanges(width: 400, height: 200_000).count, 12)
+    }
+
+    func testLongCaptureComesBackAsSeveralImages() throws {
+        UserDefaults.standard.set(true, forKey: "mcpEnabled")
+        LatestCapture.record(solid(.systemTeal, size: NSSize(width: 300, height: 3000)), source: "copy")
+        MCPBridgeServer.shared.start()
+        let reply = call("get_latest_capture")
+        let content = (reply["content"] as? [[String: Any]]) ?? []
+        XCTAssertGreaterThan(content.filter { $0["type"] as? String == "image" }.count, 1)
+        let text = content.last?["text"] as? String ?? ""
+        XCTAssertTrue(text.contains("tiles"))
+        XCTAssertFalse(text.contains("\\/"), "paths should not escape slashes")
+    }
+
+    func testTopmostSharesCountOnlyTheFrontWindow() {
+        let front = MCPBridgeServer.WindowInfo(id: 1, app: "A", title: "", bounds: CGRect(x: 0, y: 0, width: 100, height: 100))
+        let back = MCPBridgeServer.WindowInfo(id: 2, app: "B", title: "", bounds: CGRect(x: 0, y: 0, width: 200, height: 100))
+        let shares = MCPBridgeServer.topmostShares(of: [front, back], in: CGRect(x: 0, y: 0, width: 200, height: 100))
+        XCTAssertEqual(shares[0], 0.5, accuracy: 0.01)
+        XCTAssertEqual(shares[1], 0.5, accuracy: 0.01)
     }
 }
 

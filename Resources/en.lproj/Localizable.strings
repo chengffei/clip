@@ -388,4 +388,5 @@
 "mcpReadUITitle" = "Let AI Read Window Structure";
 "mcpReadUIHint" = "AI can read the buttons, fields and text in a window, more precisely than from a screenshot. Password fields are never read";
 "mcpFrameForAI" = "Your AI asked you to frame something: select it, then double-tap ⌘ to send, Esc to cancel";
+"mcpScrollForAI" = "Your AI asked for a long screenshot: drag over the area, scroll it, click Done, then double-tap ⌘ to send. Esc cancels";
 "mcpSentToAI" = "Sent to your AI";

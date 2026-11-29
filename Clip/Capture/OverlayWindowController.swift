@@ -935,6 +935,8 @@ class OverlayWindowController {
 
     /// Replaces the cursor hint, e.g. when an AI client asked for a region.
     var cursorChipOverride: String?
+    /// Set for an AI's long-screenshot request: start scrolling capture once the region is framed.
+    var startsScrollCapture = false
 
     private var currentCursorChipText: String {
         if let cursorChipOverride { return cursorChipOverride }
@@ -1882,6 +1884,9 @@ extension OverlayWindowController: SelectionViewDelegate {
             self?.onComplete(finalImage)
         }
         editController?.show()
+        if startsScrollCapture {
+            editController?.beginScrollCaptureSoon()
+        }
     }
 
     func selectionDidChange(rect: NSRect, inView view: NSView) {

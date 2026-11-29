@@ -46,7 +46,7 @@ ClipはMCPサーバーを内蔵しています。Claude CodeなどのAIクライ
 claude mcp add clip -- /Applications/Clip.app/Contents/MacOS/Clip mcp
 ```
 
-ほかのクライアントには「Copy MCP Config」のJSONを使います。ツール：`get_latest_capture` と `list_recent_captures`（直近10枚。`clip://captures/` リソースとしても提供）、`capture_interactive`、`capture` と `capture_frames`（画面、ウインドウ、範囲、前回の範囲）、`list_targets`、`recognize_text`（行ごとの位置つきも可）、`read_window_ui`（専用スイッチが必要）、`show_to_user`。画像は初期設定でJPEG。`format`、`max_side`、`include_image` で精細さとコンテキスト量を調整できます。
+ほかのクライアントには「Copy MCP Config」のJSONを使います。ツール：`get_latest_capture` と `list_recent_captures`（直近10枚。`clip://captures/` リソースとしても提供）、`capture_interactive`（`mode: "scrolling"` で長いスクリーンショットを依頼）、`capture` と `capture_frames`（画面、ウインドウ、範囲、前回の範囲）、`list_targets`、`recognize_text`（行ごとの位置つきも可）、`read_window_ui`（専用スイッチが必要）、`show_to_user`。画像は初期設定でJPEG。`format`、`max_side`、`include_image` で精細さとコンテキスト量を調整できます。
 
 書き込み画像をピン留めする以外はすべて読み取り専用で、クリックも入力もしません。キャプチャと認識はMac上で完結し、スイッチは初期設定でオフ、接続できるのはあなたのユーザーだけ。パスワード欄は決して読みません。
 

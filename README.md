@@ -46,7 +46,7 @@ Connect in two steps: turn on **Settings › General › Allow AI Clients (MCP)*
 claude mcp add clip -- /Applications/Clip.app/Contents/MacOS/Clip mcp
 ```
 
-Other clients take the JSON from **Copy MCP Config**. Tools: `get_latest_capture` and `list_recent_captures` (your last 10 shots, also as `clip://captures/` resources), `capture_interactive`, `capture` and `capture_frames` (screen, window, region or last selection), `list_targets`, `recognize_text` (optionally with line boxes), `read_window_ui` (needs its own switch) and `show_to_user`. Images come back as JPEG by default; pass `format`, `max_side` or `include_image` to trade detail for context.
+Other clients take the JSON from **Copy MCP Config**. Tools: `get_latest_capture` and `list_recent_captures` (your last 10 shots, also as `clip://captures/` resources), `capture_interactive` (also `mode: "scrolling"` for a long screenshot you scroll through), `capture` and `capture_frames` (screen, window, region or last selection), `list_targets`, `recognize_text` (optionally with line boxes), `read_window_ui` (needs its own switch) and `show_to_user`. Images come back as JPEG by default; pass `format`, `max_side` or `include_image` to trade detail for context.
 
 Everything is read-only apart from pinning a marked-up image for you: no clicking, no typing. Capture and recognition run on your Mac, the switch is off by default, only your user account can connect, and password fields are never read.
 

@@ -161,7 +161,8 @@ final class MCPBridgeServer {
             }
             return ["blob": try Data(contentsOf: entry.url).base64EncodedString(), "mime": "image/png"]
         case "capture_interactive":
-            let image = try Self.interactiveCapture()
+            let scrolling = (args["mode"] as? String) == "scrolling"
+            let image = try Self.interactiveCapture(scrolling: scrolling)
             return try Self.describe(Capture(image: image, frame: .null), maxSide: Self.maxSide(args, default: 1568), args: args)
         case "capture_frames":
             let count = min(8, max(2, (args["count"] as? NSNumber)?.intValue ?? 4))
@@ -170,7 +171,10 @@ final class MCPBridgeServer {
             var frames: [[String: Any]] = []
             let start = Date()
             for index in 0..<count {
-                if index > 0 { Thread.sleep(forTimeInterval: Double(interval) / 1000) }
+                // Each frame is due at start + index × interval, so capture time does not add up.
+                let due = start.addingTimeInterval(Double(index * interval) / 1000)
+                let wait = due.timeIntervalSinceNow
+                if wait > 0 { Thread.sleep(forTimeInterval: wait) }
                 var frame = try Self.describe(try captureImage(args: args), maxSide: maxSide, args: args)
                 frame["t_ms"] = Int(Date().timeIntervalSince(start) * 1000)
                 frames.append(frame)
@@ -184,7 +188,10 @@ final class MCPBridgeServer {
             let windowID = (args["window_id"] as? NSNumber).map { CGWindowID($0.uint32Value) } ?? Self.frontmostWindowID()
             guard let windowID else { throw ToolError("no window to read") }
             do {
-                return try WindowUIReader.read(windowID: windowID, maxNodes: min(1500, max(50, (args["max_nodes"] as? NSNumber)?.intValue ?? 600)))
+                return try WindowUIReader.read(
+                    windowID: windowID,
+                    maxNodes: min(1500, max(50, (args["max_nodes"] as? NSNumber)?.intValue ?? 600)),
+                    textLimit: min(20000, max(50, (args["text_limit"] as? NSNumber)?.intValue ?? 200)))
             } catch let error as WindowUIReader.ReadError {
                 throw ToolError(error.message)
             }
@@ -204,6 +211,9 @@ final class MCPBridgeServer {
     private struct Capture {
         let image: NSImage
         let frame: CGRect
+        /// Screen and region captures show whatever is on top; the reply then
+        /// says which windows are actually in the picture.
+        var showsTopmost = false
     }
 
     private func captureImage(args: [String: Any]) throws -> Capture {
@@ -221,7 +231,7 @@ final class MCPBridgeServer {
                 guard let id = Self.displayID(of: screen) else { throw ToolError("no display") }
                 return (screen, CGDisplayBounds(id))
             }
-            return Capture(image: try capture(rect: rect, screen: screen), frame: rect)
+            return Capture(image: try capture(rect: rect, screen: screen), frame: rect, showsTopmost: true)
         case "region", "last_selection":
             let rect: CGRect
             if target == "last_selection" {
@@ -248,7 +258,7 @@ final class MCPBridgeServer {
             guard !clipped.isNull, clipped.width >= 1, clipped.height >= 1 else {
                 throw ToolError("region is not on any screen")
             }
-            return Capture(image: try capture(rect: clipped, screen: screen), frame: clipped)
+            return Capture(image: try capture(rect: clipped, screen: screen), frame: clipped, showsTopmost: true)
         case "window":
             let windowID: CGWindowID
             if let id = args["window_id"] as? NSNumber {
@@ -290,18 +300,58 @@ final class MCPBridgeServer {
             reply["frame"] = ["x": capture.frame.minX, "y": capture.frame.minY,
                               "width": capture.frame.width, "height": capture.frame.height]
         }
+        if capture.showsTopmost, !capture.frame.isNull {
+            reply["windows_in_frame"] = windowsShown(in: capture.frame)
+        }
         // include_image false: path and size only, for when the client reads the file itself.
         guard args["include_image"] as? Bool ?? true else { return reply }
-        let preview = downscaled(cg, maxSide: maxSide) ?? cg
         // JPEG by default: a fraction of the PNG size for the same screenshot.
         let usePNG = (args["format"] as? String)?.lowercased() == "png"
+        // A long screenshot shrunk to one image would be unreadable: send it in pieces.
+        let tiles = tileRanges(width: cg.width, height: cg.height)
+        if tiles.count > 1 {
+            reply["tiles"] = try tiles.map { range -> [String: Any] in
+                guard let piece = cg.cropping(to: CGRect(x: 0, y: range.lowerBound, width: cg.width, height: range.count)) else {
+                    throw ToolError("capture failed")
+                }
+                let preview = downscaled(piece, maxSide: maxSide) ?? piece
+                guard let data = usePNG ? pngData(preview) : jpegData(preview) else { throw ToolError("encode failed") }
+                return ["pixel_y": range.lowerBound, "pixel_height": range.count,
+                        "image_base64": data.base64EncodedString(), "image_mime": usePNG ? "image/png" : "image/jpeg"]
+            }
+            reply["note"] = "Tall image, returned top to bottom in \(tiles.count) tiles; the saved PNG is whole."
+            return reply
+        }
+        let preview = downscaled(cg, maxSide: maxSide) ?? cg
         guard let data = usePNG ? pngData(preview) : jpegData(preview) else { throw ToolError("encode failed") }
         reply["image_base64"] = data.base64EncodedString()
         reply["image_mime"] = usePNG ? "image/png" : "image/jpeg"
         return reply
     }
 
+    /// Splits images taller than 2.5× their width into pieces about 1.5× as
+    /// tall as wide (at most 12), with a small overlap so no line is cut in half.
+    static func tileRanges(width: Int, height: Int) -> [Range<Int>] {
+        guard width > 0, height > width * 5 / 2 else { return [0..<height] }
+        let overlap = min(80, width / 10)
+        var tile = width * 3 / 2
+        let maxTiles = 12
+        if (height - overlap) / max(1, tile - overlap) + 1 > maxTiles {
+            tile = (height - overlap) / maxTiles + overlap + 1
+        }
+        var ranges: [Range<Int>] = []
+        var top = 0
+        while top < height {
+            let bottom = min(height, top + tile)
+            ranges.append(top..<bottom)
+            if bottom == height { break }
+            top = bottom - overlap
+        }
+        return ranges
+    }
+
     private static func saveCapture(_ cg: CGImage, prefix: String = "clip") throws -> URL {
+        defer { pruneOldCaptures() }
         try? FileManager.default.createDirectory(at: MCPBridge.captureDirectoryURL, withIntermediateDirectories: true)
         let formatter = DateFormatter()
         formatter.dateFormat = "yyyyMMdd-HHmmss-SSS"
@@ -347,19 +397,20 @@ final class MCPBridgeServer {
     }
 
     /// Shows Clip's capture overlay and waits for the user to frame a region.
-    private static func interactiveCapture() throws -> NSImage {
+    private static func interactiveCapture(scrolling: Bool) throws -> NSImage {
         let semaphore = DispatchSemaphore(value: 0)
         let box = ResultBox<NSImage?>()
         let started: Bool = DispatchQueue.main.sync {
             guard let app = NSApp.delegate as? AppDelegate else { return false }
-            return app.startMCPInteractiveCapture { image in
+            return app.startMCPInteractiveCapture(scrolling: scrolling) { image in
                 box.value = .success(image)
                 semaphore.signal()
             }
         }
         guard started else { throw ToolError("Clip is busy with another capture or recording") }
-        guard semaphore.wait(timeout: .now() + 180) == .success else {
-            throw ToolError("the user did not finish within 3 minutes")
+        let minutes = scrolling ? 5 : 3
+        guard semaphore.wait(timeout: .now() + .seconds(minutes * 60)) == .success else {
+            throw ToolError("the user did not finish within \(minutes) minutes")
         }
         guard case .success(let image)? = box.value, let image else {
             throw ToolError("the user cancelled")
@@ -418,7 +469,15 @@ final class MCPBridgeServer {
         return result
     }
 
-    private static func visibleWindows() -> [[String: Any]] {
+    struct WindowInfo {
+        let id: Int
+        let app: String
+        let title: String
+        let bounds: CGRect
+    }
+
+    /// Normal app windows on screen, front to back.
+    static func onScreenWindows() -> [WindowInfo] {
         let ownPID = ProcessInfo.processInfo.processIdentifier
         guard let list = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID)
                 as? [[String: Any]] else { return [] }
@@ -429,17 +488,57 @@ final class MCPBridgeServer {
                   let boundsDict = info[kCGWindowBounds as String] as? NSDictionary,
                   let bounds = CGRect(dictionaryRepresentation: boundsDict),
                   bounds.width >= 40, bounds.height >= 40 else { return nil }
+            return WindowInfo(id: id, app: info[kCGWindowOwnerName as String] as? String ?? "",
+                              title: info[kCGWindowName as String] as? String ?? "", bounds: bounds)
+        }
+    }
+
+    /// Share of `rect` where each window is the topmost one, from a 40 × 40
+    /// sample grid. Index-aligned with `windows` (front to back).
+    static func topmostShares(of windows: [WindowInfo], in rect: CGRect) -> [Double] {
+        var hits = [Int](repeating: 0, count: windows.count)
+        let steps = 40
+        for row in 0..<steps {
+            for column in 0..<steps {
+                let point = CGPoint(x: rect.minX + (Double(column) + 0.5) * rect.width / Double(steps),
+                                    y: rect.minY + (Double(row) + 0.5) * rect.height / Double(steps))
+                if let index = windows.firstIndex(where: { $0.bounds.contains(point) }) { hits[index] += 1 }
+            }
+        }
+        return hits.map { Double($0) / Double(steps * steps) }
+    }
+
+    private static func visibleWindows() -> [[String: Any]] {
+        let windows = onScreenWindows()
+        return windows.enumerated().map { index, window in
+            // How much of the window is not covered by windows in front of it.
+            let share = topmostShares(of: Array(windows[...index]), in: window.bounds)[index]
+            let b = window.bounds
             return [
-                "id": id,
-                "app": info[kCGWindowOwnerName as String] as? String ?? "",
-                "title": info[kCGWindowName as String] as? String ?? "",
-                "frame": ["x": bounds.minX, "y": bounds.minY, "width": bounds.width, "height": bounds.height],
+                "id": window.id,
+                "app": window.app,
+                "title": window.title,
+                "frame": ["x": b.minX, "y": b.minY, "width": b.width, "height": b.height],
+                "visible_percent": Int((share * 100).rounded()),
             ]
         }
     }
 
+    /// Windows that actually appear in a screen or region capture, largest first.
+    private static func windowsShown(in rect: CGRect) -> [[String: Any]] {
+        let windows = onScreenWindows()
+        let shares = topmostShares(of: windows, in: rect)
+        return zip(windows, shares)
+            .filter { $0.1 >= 0.02 }
+            .sorted { $0.1 > $1.1 }
+            .map { window, share in
+                ["id": window.id, "app": window.app, "title": window.title,
+                 "percent_of_frame": Int((share * 100).rounded())]
+            }
+    }
+
     private static func frontmostWindowID() -> CGWindowID? {
-        visibleWindows().first.flatMap { ($0["id"] as? Int).map(CGWindowID.init) }
+        onScreenWindows().first.map { CGWindowID($0.id) }
     }
 
     private static func windowFrame(_ id: CGWindowID) -> CGRect? {
@@ -499,10 +598,14 @@ final class MCPBridgeServer {
         let fm = FileManager.default
         let dir = MCPBridge.captureDirectoryURL
         guard let files = try? fm.contentsOfDirectory(at: dir, includingPropertiesForKeys: [.contentModificationDateKey]) else { return }
+        // Keep a day's worth, and never more than the newest 40.
         let cutoff = Date().addingTimeInterval(-24 * 3600)
-        for file in files where file.pathExtension == "png" && file.lastPathComponent != "latest.png" {
-            let date = (try? file.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate
-            if let date, date < cutoff { try? fm.removeItem(at: file) }
+        let dated = files
+            .filter { $0.pathExtension == "png" && $0.lastPathComponent != "latest.png" }
+            .map { ($0, (try? $0.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate ?? .distantPast) }
+            .sorted { $0.1 > $1.1 }
+        for (index, entry) in dated.enumerated() where index >= 40 || entry.1 < cutoff {
+            try? fm.removeItem(at: entry.0)
         }
     }
 

@@ -35,7 +35,7 @@ enum LatestCapture {
                 "source": source,
                 "captured_at": ISO8601DateFormatter().string(from: Date()),
                 "pixel_width": cg.width, "pixel_height": cg.height,
-                "point_width": pointSize.width, "point_height": pointSize.height,
+                "point_width": (pointSize.width * 10).rounded() / 10, "point_height": (pointSize.height * 10).rounded() / 10,
             ]
             if let json = try? JSONSerialization.data(withJSONObject: info) {
                 try? json.write(to: infoURL, options: .atomic)

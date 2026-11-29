@@ -388,4 +388,5 @@
 "mcpReadUITitle" = "Laisser l’IA lire la structure des fenêtres";
 "mcpReadUIHint" = "L’IA peut lire les boutons, champs et textes d’une fenêtre, plus précisément qu’avec une capture. Les champs de mot de passe ne sont jamais lus";
 "mcpFrameForAI" = "Votre IA vous demande de cadrer quelque chose : sélectionnez-le, puis appuyez deux fois sur ⌘ pour l’envoyer, Échap pour annuler";
+"mcpScrollForAI" = "Votre IA demande une capture longue : délimitez la zone, faites défiler, cliquez sur Terminé, puis appuyez deux fois sur ⌘ pour l’envoyer. Échap pour annuler";
 "mcpSentToAI" = "Envoyé à votre IA";

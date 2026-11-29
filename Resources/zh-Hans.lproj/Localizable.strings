@@ -388,4 +388,5 @@
 "mcpReadUITitle" = "允许 AI 读取窗口界面结构";
 "mcpReadUIHint" = "AI 能读出窗口里的按钮、输入框和文字，比识别截图更准。密码框的内容不会读出";
 "mcpFrameForAI" = "AI 请你框选：框好后按两下 ⌘ 发给它，Esc 取消";
+"mcpScrollForAI" = "AI 请你截长图：拖出要滚动的区域，滚完点「完成」，再按两下 ⌘ 发给它，Esc 取消";
 "mcpSentToAI" = "已发给 AI";

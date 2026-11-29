@@ -46,7 +46,7 @@ Clip 内置 MCP 服务。Claude Code 等 AI 客户端可以直接看到你看到
 claude mcp add clip -- /Applications/Clip.app/Contents/MacOS/Clip mcp
 ```
 
-其他客户端用「复制 MCP 配置」得到的 JSON。工具：`get_latest_capture` 与 `list_recent_captures`（最近 10 张，也以 `clip://captures/` 资源提供）、`capture_interactive`、`capture` 与 `capture_frames`（屏幕、窗口、区域或上次选区）、`list_targets`、`recognize_text`（可带每行位置）、`read_window_ui`（需单独开关）、`show_to_user`。图片默认以 JPEG 返回，可用 `format`、`max_side`、`include_image` 在清晰度和额度之间取舍。
+其他客户端用「复制 MCP 配置」得到的 JSON。工具：`get_latest_capture` 与 `list_recent_captures`（最近 10 张，也以 `clip://captures/` 资源提供）、`capture_interactive`（`mode: "scrolling"` 时请你截长图）、`capture` 与 `capture_frames`（屏幕、窗口、区域或上次选区）、`list_targets`、`recognize_text`（可带每行位置）、`read_window_ui`（需单独开关）、`show_to_user`。图片默认以 JPEG 返回，可用 `format`、`max_side`、`include_image` 在清晰度和额度之间取舍。
 
 除了把标注图钉给你，所有工具都只读，不能点击或输入。截图和识别都在本机完成，开关默认关闭，只有你的账户能连接，密码框永远不读。
 

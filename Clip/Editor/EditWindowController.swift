@@ -1786,6 +1786,15 @@ class EditWindowController {
         }
     }
 
+    /// Starts a long screenshot right after the editor appears (an AI asked
+    /// for one). Does nothing where scrolling capture is not possible, such as
+    /// a clicked window; the user then finishes with a normal screenshot.
+    func beginScrollCaptureSoon() {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { [weak self] in
+            self?.startScrollCapture()
+        }
+    }
+
     /// Long screenshot: the user scrolls the page themselves while the
     /// selection is sampled; stitching happens silently in the background.
     private func startScrollCapture() {

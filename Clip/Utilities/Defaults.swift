@@ -86,6 +86,7 @@ enum L10n {
     static var mcpReadUITitle: String { s("mcpReadUITitle") }
     static var mcpReadUIHint: String { s("mcpReadUIHint") }
     static var mcpFrameForAI: String { s("mcpFrameForAI") }
+    static var mcpScrollForAI: String { s("mcpScrollForAI") }
     static var mcpSentToAI: String { s("mcpSentToAI") }
     static var mcpConfigCopied: String { s("mcpConfigCopied") }
     static var recordingShowsInputHint: String { s("recordingShowsInputHint") }

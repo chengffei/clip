@@ -79,12 +79,13 @@ enum MCPStdioServer {
             content.append(["type": "image", "data": base64, "mimeType": mime])
         }
         takeImage(&payload)
-        if var frames = payload["frames"] as? [[String: Any]] {
-            for index in frames.indices { takeImage(&frames[index]) }
-            payload["frames"] = frames
+        for key in ["frames", "tiles"] {
+            guard var items = payload[key] as? [[String: Any]] else { continue }
+            for index in items.indices { takeImage(&items[index]) }
+            payload[key] = items
         }
         if name == "read_window_ui", let tree = payload.removeValue(forKey: "tree") as? String {
-            if let json = try? JSONSerialization.data(withJSONObject: payload, options: [.sortedKeys]),
+            if let json = try? JSONSerialization.data(withJSONObject: payload, options: [.sortedKeys, .withoutEscapingSlashes]),
                let header = String(data: json, encoding: .utf8) {
                 content.append(["type": "text", "text": header])
             }
@@ -93,7 +94,7 @@ enum MCPStdioServer {
         }
         if name == "recognize_text", payload["lines"] == nil, let text = payload["text"] as? String {
             content.append(["type": "text", "text": text.isEmpty ? "(no text found)" : text])
-        } else if let json = try? JSONSerialization.data(withJSONObject: payload, options: [.sortedKeys]),
+        } else if let json = try? JSONSerialization.data(withJSONObject: payload, options: [.sortedKeys, .withoutEscapingSlashes]),
                   let text = String(data: json, encoding: .utf8) {
             content.append(["type": "text", "text": text])
         }
@@ -102,7 +103,7 @@ enum MCPStdioServer {
 
     static func timeout(for tool: String) -> TimeInterval {
         switch tool {
-        case "capture_interactive": return 200
+        case "capture_interactive": return 320
         case "capture_frames", "recognize_text": return 60
         default: return 30
         }
@@ -163,14 +164,14 @@ enum MCPStdioServer {
         [
             "name": "list_targets",
             "title": "List screens and windows",
-            "description": "Lists displays, visible windows (id, app, title, frame) and the user's last selection in Clip. Coordinates are global points with the origin at the top-left of the main display.",
+            "description": "Lists displays, windows on screen front to back (id, app, title, frame, visible_percent: how much is not covered by windows in front) and the user's last selection in Clip. Coordinates are global points with the origin at the top-left of the main display.",
             "inputSchema": ["type": "object", "properties": [String: Any]()],
             "annotations": readOnly,
         ],
         [
             "name": "capture",
             "title": "Capture screenshot",
-            "description": "Takes a screenshot on this Mac and returns it as an image, plus the saved PNG path (full resolution) and frame. The returned image is downscaled to at most 1568 px on the long side.",
+            "description": "Takes a screenshot on this Mac and returns it as an image, plus the saved PNG path (full resolution) and frame. Screen and region captures show whatever is on top and list it in windows_in_frame; window captures show that window even when it is covered. The returned image is downscaled to at most 1568 px on the long side; very tall images come back as several tiles.",
             "inputSchema": ["type": "object", "properties": captureProperties, "required": ["target"]],
             "annotations": readOnly,
         ],
@@ -206,8 +207,10 @@ enum MCPStdioServer {
         [
             "name": "capture_interactive",
             "title": "Ask the user to frame something",
-            "description": "Opens Clip's capture overlay so the user selects the region you need (and may mark it up), then returns that image. Waits up to 3 minutes; returns an error if the user cancels. Prefer this over guessing coordinates.",
-            "inputSchema": ["type": "object", "properties": imageOptions],
+            "description": "Opens Clip's capture overlay so the user selects the region you need (and may mark it up), then returns that image. mode scrolling asks for a long screenshot: the user frames a scrollable area and scrolls it, for pages, chats or documents longer than the screen; the result comes back as tiles, top to bottom. Waits up to 3 minutes (5 for scrolling); returns an error if the user cancels. Prefer this over guessing coordinates.",
+            "inputSchema": ["type": "object", "properties": imageOptions.merging([
+                "mode": ["type": "string", "enum": ["region", "scrolling"], "description": "region (default): one framed area. scrolling: a long screenshot the user scrolls through."],
+            ], uniquingKeysWith: { a, _ in a })],
             "annotations": readOnly,
         ],
         [
@@ -227,6 +230,7 @@ enum MCPStdioServer {
             "inputSchema": ["type": "object", "properties": [
                 "window_id": ["type": "integer", "description": "Window id from list_targets. Defaults to the frontmost window."],
                 "max_nodes": ["type": "integer", "description": "Maximum elements to return, 50–1500. Default 600."],
+                "text_limit": ["type": "integer", "description": "Characters kept per element before it is cut, 50–20000. Default 200; raise it to read a long text area in full."],
             ]],
             "annotations": readOnly,
         ],
@@ -269,7 +273,7 @@ enum MCPStdioServer {
     }
 
     private static func send(_ object: [String: Any]) {
-        guard var data = try? JSONSerialization.data(withJSONObject: object) else { return }
+        guard var data = try? JSONSerialization.data(withJSONObject: object, options: [.withoutEscapingSlashes]) else { return }
         data.append(0x0A)
         FileHandle.standardOutput.write(data)
     }

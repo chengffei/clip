@@ -11,7 +11,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     private var recordingBorderPanel: RecordingBorderPanel?
     private var recordingInputOverlay: RecordingInputOverlay?
     /// An AI client asked the user to frame something (MCP capture_interactive).
-    private var mcpInteractive: (completion: (NSImage?) -> Void, generation: Int)?
+    private var mcpInteractive: (completion: (NSImage?) -> Void, generation: Int, scrolling: Bool)?
     private var recordingScreenRect: NSRect = .zero
     private var recordingScreen: NSScreen?
     private var recordingCancelLocalMonitor: Any?
@@ -468,8 +468,9 @@ class AppDelegate: NSObject, NSApplicationDelegate {
                 self?.handleEditCompletion(finalImage)
             }
         )
-        if mcpInteractive != nil {
-            overlayController?.cursorChipOverride = L10n.mcpFrameForAI
+        if let pending = mcpInteractive {
+            overlayController?.cursorChipOverride = pending.scrolling ? L10n.mcpScrollForAI : L10n.mcpFrameForAI
+            overlayController?.startsScrollCapture = pending.scrolling
         }
         overlayController?.activate()
         applyHotkeyState()
@@ -478,15 +479,16 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     /// Opens the normal capture overlay for an AI client. The user frames a
     /// region (and may mark it up); finishing hands the image back instead of
     /// copying it. Returns false when Clip is already capturing or recording.
-    func startMCPInteractiveCapture(completion: @escaping (NSImage?) -> Void) -> Bool {
+    /// With `scrolling`, the long screenshot starts as soon as the region is framed.
+    func startMCPInteractiveCapture(scrolling: Bool = false, completion: @escaping (NSImage?) -> Void) -> Bool {
         guard overlayController == nil, recordingEngine == nil, mcpInteractive == nil else { return false }
-        mcpInteractive = (completion, LatestCapture.currentGeneration)
+        mcpInteractive = (completion, LatestCapture.currentGeneration, scrolling)
         startCapture(postCaptureAction: .edit, triggerContext: CaptureTriggerContext(source: .programmatic))
         guard overlayController != nil else {
             mcpInteractive = nil
             return false
         }
-        ToastWindow.show(message: L10n.mcpFrameForAI, duration: 2.5)
+        ToastWindow.show(message: scrolling ? L10n.mcpScrollForAI : L10n.mcpFrameForAI, duration: 2.5)
         return true
     }
 

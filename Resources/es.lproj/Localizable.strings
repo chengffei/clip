@@ -388,4 +388,5 @@
 "mcpReadUITitle" = "Dejar que la IA lea la estructura de ventanas";
 "mcpReadUIHint" = "La IA puede leer los botones, campos y textos de una ventana con más precisión que en una captura. Los campos de contraseña nunca se leen";
 "mcpFrameForAI" = "Tu IA te pide que encuadres algo: selecciónalo y pulsa ⌘ dos veces para enviarlo, o Esc para cancelar";
+"mcpScrollForAI" = "Tu IA pide una captura larga: arrastra sobre el área, desplázate, pulsa OK y luego ⌘ dos veces para enviarla. Esc cancela";
 "mcpSentToAI" = "Enviado a tu IA";

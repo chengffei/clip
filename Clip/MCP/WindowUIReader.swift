@@ -13,7 +13,7 @@ enum WindowUIReader {
         "AXDisclosureTriangle", "AXIncrementor", "AXSwitch", "AXSegmentedControl", "AXCell", "AXRow",
     ]
 
-    static func read(windowID: CGWindowID, maxNodes: Int) throws -> [String: Any] {
+    static func read(windowID: CGWindowID, maxNodes: Int, textLimit: Int = 200) throws -> [String: Any] {
         guard let info = (CGWindowListCopyWindowInfo([.optionIncludingWindow], windowID) as? [[String: Any]])?.first,
               let pid = info[kCGWindowOwnerPID as String] as? pid_t else {
             throw ReadError(message: "window \(windowID) not found")
@@ -42,14 +42,17 @@ enum WindowUIReader {
             visited += 1
             let role = copy(element, kAXRoleAttribute) as? String ?? ""
             let subrole = copy(element, kAXSubroleAttribute) as? String
-            let text = describe(element, role: role, subrole: subrole)
-            let include = !text.isEmpty || interactiveRoles.contains(role)
+            let text = describe(element, role: role, subrole: subrole, limit: textLimit)
+            let elementFrame = frame(of: element)
+            // Zero-size elements are invisible placeholders; skip them but keep their children.
+            let hasArea = elementFrame.map { $0.width >= 1 && $0.height >= 1 } ?? true
+            let include = hasArea && (!text.isEmpty || interactiveRoles.contains(role))
             var childIndent = indent
             if include {
                 guard lines.count < maxNodes else { truncated = true; return }
                 var line = String(repeating: "  ", count: indent) + role.replacingOccurrences(of: "AX", with: "")
                 if !text.isEmpty { line += " \"\(text)\"" }
-                if let f = frame(of: element) {
+                if let f = elementFrame {
                     line += " [\(Int(f.minX)),\(Int(f.minY)),\(Int(f.width)),\(Int(f.height))]"
                 }
                 if (copy(element, kAXEnabledAttribute) as? Bool) == false { line += " disabled" }
@@ -79,9 +82,11 @@ enum WindowUIReader {
     }
 
     /// Visible text of an element. Secure text fields report only that they are filled.
-    static func describe(_ element: AXUIElement, role: String, subrole: String?) -> String {
+    static func describe(_ element: AXUIElement, role: String, subrole: String?, limit: Int = 200) -> String {
         if subrole == "AXSecureTextField" { return "(password field)" }
         var parts: [String] = []
+        // Title-bar buttons carry no text, only a subrole.
+        if let name = windowButtonNames[subrole ?? ""] { parts.append(name) }
         for attribute in [kAXTitleAttribute, kAXValueAttribute, kAXDescriptionAttribute, kAXPlaceholderValueAttribute] {
             guard let value = copy(element, attribute) else { continue }
             let string: String?
@@ -94,8 +99,16 @@ enum WindowUIReader {
             }
         }
         let joined = parts.joined(separator: " | ").replacingOccurrences(of: "\n", with: " ")
-        return joined.count > 200 ? String(joined.prefix(200)) + "…" : joined
+        guard joined.count > limit else { return joined }
+        return String(joined.prefix(limit)) + "… (\(joined.count) chars; raise text_limit for more)"
     }
+
+    static let windowButtonNames: [String: String] = [
+        "AXCloseButton": "close window",
+        "AXMinimizeButton": "minimize",
+        "AXZoomButton": "zoom",
+        "AXFullScreenButton": "full screen",
+    ]
 
     private static func copy(_ element: AXUIElement, _ attribute: String) -> CFTypeRef? {
         var value: CFTypeRef?
