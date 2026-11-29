@@ -136,3 +136,7 @@ The built-in text recognition model is PP-OCRv6 small from [PaddleOCR](https://g
 ## License
 
 [GPL-3.0](LICENSE). Clip began as a fork of capcap (MIT); see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+---
+
+<sub>Made by Felix Atelier</sub>

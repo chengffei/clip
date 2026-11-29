@@ -136,3 +136,7 @@ swift test                         # 230 多个测试；设置 CLIP_SNAPSHOT_DIR
 ## 许可
 
 [GPL-3.0](LICENSE)。Clip 由 capcap（MIT）分叉而来，见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+
+---
+
+<sub>Made by Felix Atelier</sub>

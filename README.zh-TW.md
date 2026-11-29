@@ -136,3 +136,7 @@ swift test                         # 230 多個測試；設定 CLIP_SNAPSHOT_DIR
 ## 授權
 
 [GPL-3.0](LICENSE)。Clip 由 capcap（MIT）分支而來，見 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+
+---
+
+<sub>Made by Felix Atelier</sub>

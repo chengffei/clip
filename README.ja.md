@@ -136,3 +136,7 @@ swift test                         # 230以上のテスト。CLIP_SNAPSHOT_DIR=�
 ## ライセンス
 
 [GPL-3.0](LICENSE)。Clipはcapcap（MIT）のフォークから始まりました。[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)を参照してください。
+
+---
+
+<sub>Made by Felix Atelier</sub>

@@ -41,5 +41,7 @@
 	<string>NSApplication</string>
 	<key>NSScreenCaptureUsageDescription</key>
 	<string>Clip needs screen recording access to capture screenshots and recordings.</string>
+	<key>NSHumanReadableCopyright</key>
+	<string>© 2026 Felix Atelier</string>
 </dict>
 </plist>
