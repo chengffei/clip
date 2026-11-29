@@ -261,6 +261,10 @@
 "aboutStarOnGitHub" = "Star Clip on GitHub 🌟";
 "aboutFeatureRequest" = "Request a Feature";
 "aboutBugReport" = "Report a Bug";
+"starPromptTitle" = "Clip has finished %d screenshots for you";
+"starPromptMessage" = "If it has earned a place in your day, a star on GitHub helps other people find it.";
+"starPromptStar" = "Star on GitHub";
+"starPromptDismiss" = "No Thanks";
 "checkForUpdates" = "Check for Updates…";
 "updateChecking" = "Checking for updates…";
 "updateAvailableTitle" = "Clip %@ is available";

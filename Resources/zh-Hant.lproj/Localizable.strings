@@ -261,6 +261,10 @@
 "aboutStarOnGitHub" = "給 Clip 一顆 Star 🌟";
 "aboutFeatureRequest" = "功能建議";
 "aboutBugReport" = "回報問題";
+"starPromptTitle" = "Clip 已經幫你完成 %d 張截圖";
+"starPromptMessage" = "如果它好用，到 GitHub 點個 Star，能讓更多人發現它。";
+"starPromptStar" = "去點 Star";
+"starPromptDismiss" = "不了";
 "checkForUpdates" = "檢查更新⋯";
 "updateChecking" = "正在檢查更新⋯";
 "updateAvailableTitle" = "Clip %@ 已發布";

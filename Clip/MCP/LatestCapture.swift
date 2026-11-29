@@ -21,6 +21,7 @@ enum LatestCapture {
     }
 
     static func record(_ image: NSImage, source: String) {
+        StarPromptPanel.noteFinishedCapture()
         guard Defaults.mcpEnabled,
               let cg = image.cgImage(forProposedRect: nil, context: nil, hints: nil) else { return }
         lock.lock(); generation += 1; lock.unlock()

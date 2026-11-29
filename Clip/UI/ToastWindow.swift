@@ -109,10 +109,11 @@ class ToastWindow: NSPanel {
     }
 
     private static func captureExcludedWindowNumbersOnMain() -> [CGWindowID] {
-        guard let window = current, window.isVisible else { return [] }
+        let star = StarPromptPanel.visibleWindowNumber.map { [$0] } ?? []
+        guard let window = current, window.isVisible else { return star }
         let windowNumber = window.windowNumber
-        guard windowNumber > 0 else { return [] }
-        return [CGWindowID(windowNumber)]
+        guard windowNumber > 0 else { return star }
+        return [CGWindowID(windowNumber)] + star
     }
 
     private static func dismissForCaptureIfNeededOnMain() -> Bool {

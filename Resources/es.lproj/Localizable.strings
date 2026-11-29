@@ -261,6 +261,10 @@
 "aboutStarOnGitHub" = "Dale una estrella a Clip en GitHub 🌟";
 "aboutFeatureRequest" = "Sugerir una función";
 "aboutBugReport" = "Informar de un error";
+"starPromptTitle" = "Clip ya ha hecho %d capturas por ti";
+"starPromptMessage" = "Si te resulta útil, una estrella en GitHub ayuda a que otras personas lo encuentren.";
+"starPromptStar" = "Dar una estrella";
+"starPromptDismiss" = "No, gracias";
 "checkForUpdates" = "Buscar actualizaciones…";
 "updateChecking" = "Buscando actualizaciones…";
 "updateAvailableTitle" = "Clip %@ está disponible";

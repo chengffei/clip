@@ -421,6 +421,12 @@ enum L10n {
     static var aboutFeatureRequest: String { s("aboutFeatureRequest") }
     static var aboutBugReport: String { s("aboutBugReport") }
 
+    // One-time star prompt
+    static func starPromptTitle(_ count: Int) -> String { String(format: s("starPromptTitle"), count) }
+    static var starPromptMessage: String { s("starPromptMessage") }
+    static var starPromptStar: String { s("starPromptStar") }
+    static var starPromptDismiss: String { s("starPromptDismiss") }
+
     // Update check
     static var checkForUpdates: String { s("checkForUpdates") }
     static var updateChecking: String { s("updateChecking") }
@@ -1558,6 +1564,19 @@ struct Defaults {
         set {
             defaults.set(newValue, forKey: "showMenuBar")
         }
+    }
+
+    /// Screenshots the user finished (copied, saved, pinned or sent to AI).
+    /// Only drives the one-time star prompt.
+    static var finishedCaptureCount: Int {
+        get { defaults.integer(forKey: "finishedCaptureCount") }
+        set { defaults.set(newValue, forKey: "finishedCaptureCount") }
+    }
+
+    /// The star prompt has been shown once and never comes back.
+    static var starPromptShown: Bool {
+        get { defaults.bool(forKey: "starPromptShown") }
+        set { defaults.set(newValue, forKey: "starPromptShown") }
     }
 
     /// Lets AI clients call Clip over MCP (`Clip mcp`). Off by default.

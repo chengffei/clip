@@ -261,6 +261,10 @@
 "aboutStarOnGitHub" = "GitHub で Clip にスターを付ける 🌟";
 "aboutFeatureRequest" = "機能をリクエスト";
 "aboutBugReport" = "バグを報告";
+"starPromptTitle" = "Clip で %d 枚のスクリーンショットを撮りました";
+"starPromptMessage" = "気に入っていただけたら、GitHub でスターを付けてください。ほかの人が見つけやすくなります。";
+"starPromptStar" = "スターを付ける";
+"starPromptDismiss" = "今はしない";
 "checkForUpdates" = "アップデートを確認…";
 "updateChecking" = "アップデートを確認中…";
 "updateAvailableTitle" = "Clip %@ が利用可能です";
