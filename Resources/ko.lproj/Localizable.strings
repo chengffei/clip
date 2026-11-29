@@ -1,0 +1,387 @@
+
+/* Settings */
+"settingsTitle" = "Clip 설정";
+"showMenuBarIcon" = "메뉴 막대 아이콘 보기";
+"accessibilityPermission" = "손쉬운 사용";
+"accessibilityDescription" = "어디서든 ⌘ Command 키 두 번 누르기를 감지해 스크린샷을 찍는 데 필요합니다";
+"screenRecordingPermission" = "화면 기록";
+"screenRecordingDescription" = "스크린샷을 위해 화면 내용을 캡처하는 데 필요합니다";
+"launchApp" = "앱 실행";
+"launchAtLogin" = "로그인 시 열기";
+"pinAcrossSpaces" = "모든 데스크탑에 고정 이미지 보기";
+"pinAcrossSpacesHint" = "새로 고정한 이미지가 모든 데스크탑과 전체 화면 Space에 나타납니다";
+"windowShadowToggleLabel" = "윈도우 캡처 그림자";
+"windowShadowToggleHint" = "윈도우 캡처의 모서리를 둥글게 하고 macOS 스타일 그림자를 추가합니다";
+"shadowSizeLabel" = "그림자 크기";
+"windowShadowSizeHint" = "값이 클수록 그림자가 부드럽고 넓게 퍼져 윈도우가 더 높이 떠 보입니다";
+
+/* Screenshot shortcut */
+"shortcutHeader" = "스크린샷";
+"shortcutDefaultDisplay" = "⌘ 두 번 누르기";
+"shortcutSet" = "설정";
+"shortcutCancel" = "취소";
+"shortcutWaiting" = "키를 누르세요";
+"shortcutWaitingOrDoubleCommand" = "키를 누르거나 ⌘를 두 번 누르세요";
+"shortcutNeedsModifierTitle" = "보조 키가 필요합니다";
+"shortcutNeedsModifier" = "⌘/⌥/⇧/⌃와 다른 키를 함께 쓰거나(예: ⌘⇧8) F1–F12를 단독으로 쓰세요";
+"shortcutRestore" = "기본값으로 복원";
+"quickPinShortcutHeader" = "빠른 고정";
+"quickPinShortcutDefaultDisplay" = "설정 안 됨";
+"quickPinShortcutClear" = "빠른 고정 단축키 지우기";
+"pinToolbarClose" = "고정 이미지 닫기";
+"pinToolbarCopy" = "고정 이미지 복사";
+"pinToolbarDrag" = "고정 이미지 드래그";
+"pinToolbarEdit" = "고정 이미지 편집";
+"pinMenuCopy" = "복사";
+"pinMenuEdit" = "편집";
+"pinMenuRecognizeText" = "텍스트 인식";
+"pinMenuActualSize" = "실제 크기";
+"pinMenuClose" = "닫기";
+"ocrPanelPin" = "윈도우 열어 두기";
+"ocrPanelUnpin" = "윈도우 닫힘 허용";
+
+/* Other global shortcuts */
+"textRecognitionShortcutHeader" = "텍스트 인식";
+"textRecognitionShortcutDefaultDisplay" = "설정 안 됨";
+"copyImageTextShortcutHeader" = "이미지 텍스트 복사";
+"copyImageTextShortcutDefaultDisplay" = "설정 안 됨";
+"recordShortcutHeader" = "녹화";
+"recordShortcutDefaultDisplay" = "설정 안 됨";
+"fullScreenScreenshotShortcutHeader" = "전체 화면 스크린샷";
+"fullScreenScreenshotShortcutDefaultDisplay" = "설정 안 됨";
+"colorPickerShortcutHeader" = "색상 추출";
+"colorPickerShortcutDefaultDisplay" = "설정 안 됨";
+
+/* Copy-to-clipboard shortcut (editor confirm) */
+"clipboardShortcutHeader" = "클립보드에 복사";
+"clipboardShortcutDefaultDisplay" = "⌘ 두 번 누르기";
+
+/* Save-to-file shortcut (editor save) */
+"fileSaveShortcutHeader" = "파일로 저장";
+
+/* Shortcut conflict */
+"shortcutConflictTitle" = "이미 사용 중인 단축키";
+"shortcutConflictScreenshot" = "이 키 조합은 이미 스크린샷 단축키로 사용 중입니다. 다른 조합을 선택하세요";
+"shortcutConflictQuickPin" = "이 키 조합은 이미 빠른 고정 단축키로 사용 중입니다. 다른 조합을 선택하세요";
+"shortcutConflictClipboard" = "이 키 조합은 이미 클립보드에 복사 단축키로 사용 중입니다. 다른 조합을 선택하세요";
+"shortcutConflictFileSave" = "이 키 조합은 이미 파일로 저장 단축키로 사용 중입니다. 다른 조합을 선택하세요";
+"shortcutConflictTextRecognition" = "이 키 조합은 이미 텍스트 인식 단축키로 사용 중입니다. 다른 조합을 선택하세요";
+"shortcutConflictCopyImageText" = "이 키 조합은 이미 이미지 텍스트 복사 단축키로 사용 중입니다. 다른 조합을 선택하세요";
+"shortcutConflictRecord" = "이 키 조합은 이미 녹화 단축키로 사용 중입니다. 다른 조합을 선택하세요";
+"shortcutConflictFullScreenScreenshot" = "이 키 조합은 이미 전체 화면 스크린샷 단축키로 사용 중입니다. 다른 조합을 선택하세요";
+"shortcutConflictColorPicker" = "이 키 조합은 이미 색상 추출 단축키로 사용 중입니다. 다른 조합을 선택하세요";
+
+/* Menu bar */
+"takeScreenshot" = "스크린샷 찍기";
+"takeFullScreenScreenshot" = "전체 화면 캡처";
+"record" = "녹화";
+"colorPicker" = "색상 추출";
+"settings" = "설정…";
+"quitApp" = "Clip 종료";
+
+/* Cursor chip */
+"dragToQuickPin" = "윈도우를 클릭하거나 드래그해 선택 영역 고정";
+"dragToScreenshot" = "윈도우를 클릭하거나 드래그해 스크린샷";
+"dragToScreenshotAspectFree" = "윈도우를 클릭하거나 드래그해 스크린샷 · 선택 영역 자유 비율 (R)";
+"dragToScreenshotAspect" = "윈도우를 클릭하거나 드래그해 스크린샷 · 선택 영역 %@ (R)";
+"dragToTextRecognition" = "윈도우를 클릭하거나 영역을 선택해 텍스트 인식";
+"dragToCopyImageText" = "윈도우를 클릭하거나 영역을 선택해 텍스트 복사";
+"dragToRecord" = "윈도우를 클릭하거나 드래그해 녹화";
+"dragToRecordAspectFree" = "윈도우를 클릭하거나 드래그해 녹화 · 선택 영역 자유 비율 (R)";
+"dragToRecordAspect" = "윈도우를 클릭하거나 드래그해 녹화 · 선택 영역 %@ (R)";
+
+/* Toast */
+"copiedToClipboard" = "클립보드에 복사됨";
+"mergedLongScreenshot" = "긴 스크린샷을 합쳤습니다. 가장자리를 드래그해 크기를 조절하고, ⌃⌘F로 화면을 채웁니다";
+"scrollCaptureFinish" = "완료";
+"scrollCaptureNothingCaptured" = "새로 캡처된 내용이 없어 긴 스크린샷을 만들지 않았습니다";
+"scrollCaptureManualHint" = "선택 영역 안에서 스크롤한 다음 완료를 클릭하거나 아무 키나 누르세요";
+"pinEditExitHint" = "고정 이미지 편집 중. X를 누르면 편집을 마칩니다";
+"fullScreenEditExitHint" = "전체 화면 스크린샷 편집 중. X를 누르면 편집을 마칩니다";
+"editSuspendedToast" = "편집이 일시 중단되었습니다. 스크린샷을 다시 실행하면 이어서 편집합니다";
+"editSuspendedResumeToast" = "중단된 편집을 이어서 합니다";
+"fullScreenScreenshotFailed" = "전체 화면 스크린샷 실패";
+"recordingSaved" = "녹화를 %@에 저장했습니다";
+"recordingSavedAndCopied" = "녹화를 %@에 저장하고 복사했습니다. 어디에나 붙여 넣으세요.";
+"recordingCancelled" = "녹화 취소됨";
+"recordingExportingGIF" = "GIF 만드는 중";
+"recordingFailed" = "녹화 실패: %@";
+"saveRecordingPrompt" = "저장";
+"recordingFormatLabel" = "포맷";
+"recordingFormatManual" = "매번 선택";
+"recordingFormatMP4" = "MP4";
+"recordingFormatGIF" = "GIF";
+"recordingFormatChoiceTitle" = "녹화 포맷 선택";
+"recordingFormatChoiceMessage" = "녹화는 설정한 녹화 폴더에 저장됩니다";
+"screenshotSaved" = "스크린샷을 %@에 저장했습니다";
+"screenshotSaveFailed" = "스크린샷 저장 실패: %@";
+"recordingStop" = "녹화 중지";
+"recordingPause" = "일시 정지";
+"recordingResume" = "계속";
+"colorCopied" = "색상 %@ 복사됨";
+"qrCodeCopied" = "QR 코드 내용 복사됨";
+"qrCodeNotFound" = "QR 코드를 찾을 수 없음";
+
+/* Toolbar tooltips */
+"tipRectangle" = "사각형";
+"tipEllipse" = "타원";
+"tipArrow" = "화살표";
+"tipLine" = "선";
+"tipPen" = "펜";
+"tipMarker" = "형광펜";
+"tipSpotlight" = "스포트라이트";
+"tipMosaic" = "모자이크";
+"mosaicGranularity" = "모자이크 크기";
+"mosaicBlur" = "흐림";
+"mosaicBlurAmount" = "흐림 강도";
+"tipEraser" = "지우개";
+"tipMagnifier" = "돋보기";
+"tipNumbered" = "번호";
+"tipText" = "텍스트";
+"tipQRCode" = "QR 코드";
+"tipEmoji" = "이모지";
+"tipMoreEmoji" = "이모지 더 보기";
+"tipMoreBeautifyPresets" = "꾸미기 프리셋 더 보기";
+"tipInsertImage" = "이미지 삽입";
+"tipColorPicker" = "색상 추출";
+"tipPickedInkBottle" = "색상 추출로 잉크병을 채웁니다";
+"tipUndo" = "실행 취소";
+"tipRedo" = "실행 복귀";
+"tipMoveSelection" = "선택 영역 이동(도구를 쓰지 않을 때는 선택 영역을 바로 드래그)";
+"tipScrollCapture" = "스크롤 캡처";
+"tipRotate" = "회전";
+"tipRotateLeft" = "왼쪽으로 90° 회전";
+"tipRotateRight" = "오른쪽으로 90° 회전";
+"tipBeautify" = "꾸미기";
+"tipOCR" = "텍스트 인식";
+"tipSave" = "파일로 저장";
+"tipPin" = "화면에 고정";
+"tipRecord" = "녹화";
+"tipCancel" = "취소";
+"tipConfirm" = "클립보드에 복사";
+"copyQRCodeContent" = "QR 코드 내용 복사";
+
+/* Beautify */
+"beautifyPresetTransparent" = "투명";
+"beautifyPresetPeachBlue" = "피치 블루";
+"beautifyPresetMintTeal" = "민트 틸";
+"beautifyPresetPeachPink" = "피치 핑크";
+"beautifyPresetBluePurple" = "블루 퍼플";
+"beautifyPresetWarmOrange" = "웜 오렌지";
+"beautifyPresetTealPink" = "틸 핑크";
+"beautifyPresetDeepPurple" = "딥 퍼플";
+"beautifyPresetNeutralGray" = "뉴트럴 그레이";
+"beautifyPresetWallpaper" = "배경화면";
+"beautifyPresetAurora" = "오로라";
+"beautifyPresetSunsetGlow" = "선셋 글로우";
+"beautifyPresetOceanBlue" = "오션 블루";
+"beautifyPresetLavenderMist" = "라벤더 미스트";
+"beautifyPresetForestMint" = "포레스트 민트";
+"beautifyPresetRoseGold" = "로즈 골드";
+"beautifyPresetMorningSky" = "모닝 스카이";
+"beautifyPresetCandyPop" = "캔디 팝";
+"beautifyPresetCitrusGlow" = "시트러스 글로우";
+"beautifyPresetMidnight" = "미드나이트";
+"beautifyPresetCoralBloom" = "코랄 블룸";
+"beautifyPresetArcticIce" = "아틱 아이스";
+"beautifyPresetSageCream" = "세이지 크림";
+"beautifyPresetGraphite" = "그래파이트";
+"beautifyShadowSizeHint" = "꾸미기 그림자만 조절하며, 여백은 그림자에 맞춰 자동으로 늘어납니다";
+"textStrokeEffect" = "외곽선";
+"textCalloutEffect" = "말풍선";
+"textFontLabel" = "서체";
+"textFontSystemDefault" = "시스템 기본값";
+"shapeFillEffect" = "채우기";
+"shapeFillNone" = "윤곽선";
+"shapeFillOpaque" = "채우기";
+"shapeFillTranslucent" = "반투명 채우기";
+"shapeStyleRounded" = "둥근 사각형 스타일";
+"shapeStyleHandDrawn" = "손그림 스타일";
+"arrowStyleTapered" = "끝이 가는 화살표";
+"arrowStyleDoubleEnded" = "양방향 화살표";
+"arrowStyleLine" = "선 화살표";
+"arrowStyleDotTail" = "점 꼬리 화살표";
+"arrowStylePlain" = "직선";
+"insertImageFromClipboard" = "클립보드에서";
+"insertImageFromFile" = "파일에서…";
+"insertImageChooseFile" = "이미지 선택";
+"insertImageNoClipboardImage" = "클립보드에 이미지가 없습니다";
+
+/* Language */
+"languageHeader" = "언어";
+
+/* Settings tabs */
+"settingsTabGeneral" = "일반";
+"settingsTabShortcuts" = "단축키";
+"settingsTabPermissions" = "권한";
+"settingsTabAbout" = "정보";
+"tipMore" = "더 보기";
+"tipDivider" = "구분선";
+"ocrResultBehaviorLabel" = "인식 후";
+"ocrResultBehaviorCopy" = "클립보드에 복사";
+"ocrResultBehaviorPanel" = "결과 패널 열기";
+"ocrLanguageSetLabel" = "시스템 인식 언어";
+"ocrEngineLabel" = "엔진";
+"ocrEngineAuto" = "자동(권장)";
+"ocrEngineSystem" = "시스템 인식만";
+"ocrEngineBundled" = "내장 모델만";
+"ocrEngineDescription" = "이미지는 이 Mac 밖으로 나가지 않습니다. 내장 모델은 PaddleOCR v6입니다";
+"ocrLanguageSetChineseEnglish" = "중국어 및 영어";
+"ocrLanguageSetEastAsian" = "중국어, 영어, 일본어, 한국어, 번체";
+"ocrWarmingUp" = "인식 모델을 처음 불러오는 중입니다. 다음부터는 빠릅니다";
+"settingsTabToolbar" = "도구 막대";
+"settingsQuit" = "Clip 종료";
+
+"toolbarSettingsPrimaryTitle" = "도구 막대";
+"toolbarSettingsPrimaryHint" = "선택 영역 아래에 붙는 막대 하나입니다. 타일 순서가 막대의 순서이고, 구분선을 끌어 넣으면 구역이 나뉩니다(인접한 구분선은 합쳐짐). 더 보기 버튼은 막대 어디에나 둘 수 있습니다";
+"toolbarSettingsSideTitle" = "“더 보기” 메뉴";
+"toolbarSettingsSideHint" = "막대의 더 보기 버튼 뒤에 있어 한 번 클릭으로 열립니다. 여기의 구분선은 메뉴 구분선이 됩니다";
+"toolbarSettingsHiddenTitle" = "숨긴 도구";
+"toolbarSettingsHiddenHint" = "여기로 끌어 놓은 도구는 어디에도 나타나지 않습니다. 구분선을 끌어내면 구역이 추가되고, 다시 끌어 놓으면 제거됩니다";
+"toolbarSettingsFootnote" = "네 방향 화살표는 이동 핸들입니다. 도구를 쓰지 않을 때는 선택 영역을 바로 드래그해도 됩니다";
+"toolbarSettingsShortcutHint" = "도구를 클릭하면 단축키를 기록하고, 오른쪽 클릭으로 지우거나 복원합니다. 구분선, 더 보기, 이동 핸들에는 단축키가 없습니다";
+"toolbarSettingsShortcutRecording" = "“%@”의 새 단축키를 누르거나 Esc를 눌러 취소하세요";
+"toolbarSettingsShortcutRecord" = "단축키 기록";
+"toolbarSettingsShortcutClear" = "단축키 지우기";
+"toolbarSettingsShortcutRestore" = "기본 단축키로 복원";
+"toolbarSettingsShortcutResetAll" = "편집기 단축키 재설정";
+"toolbarSettingsShortcutNone" = "설정 안 됨";
+"toolbarSettingsShortcutUnavailable" = "N/A";
+"toolbarSettingsAdditionalShortcuts" = "기타 편집기 동작";
+"toolbarSettingsReset" = "기본값으로 재설정";
+"editorShortcutSelect" = "선택 도구";
+"editorShortcutShapeFill" = "도형 채우기 전환";
+"editorShortcutConflict" = "이 단축키는 이미 “%@”에 지정되어 있습니다";
+"editorShortcutReserved" = "이 키는 편집기 시스템 동작용으로 예약되어 있어 다시 지정할 수 없습니다";
+
+/* About pane */
+"aboutTagline" = "메뉴 막대 스크린샷 도구";
+"aboutLicense" = "라이선스";
+"aboutSourceCode" = "소스 코드";
+"aboutStarOnGitHub" = "GitHub에서 Clip에 별 주기 🌟";
+"aboutFeatureRequest" = "기능 요청";
+"aboutBugReport" = "버그 신고";
+"checkForUpdates" = "업데이트 확인…";
+"updateChecking" = "업데이트 확인 중…";
+"updateAvailableTitle" = "Clip %@ 사용 가능";
+"updateAvailableMessage" = "현재 버전은 %@입니다. GitHub에서 새 버전을 받으세요.";
+"updateUpToDateTitle" = "최신 버전입니다";
+"updateUpToDateMessage" = "Clip %@이(가) 최신 버전입니다.";
+"updateFailedTitle" = "업데이트를 확인할 수 없습니다";
+"updateDownload" = "릴리스 페이지 열기";
+"updateLater" = "나중에";
+"updateOpenReleasesPage" = "릴리스 페이지 열기";
+
+/* Quit confirmation dialog */
+"quitConfirmTitle" = "Clip 종료";
+"quitConfirmMessage" = "종료하면 Clip을 다시 실행할 때까지 메뉴 막대 아이콘이 사라지고 스크린샷 단축키가 꺼집니다";
+"quitConfirmAction" = "종료";
+"quitConfirmCancel" = "취소";
+
+/* File name rules */
+"filenameRuleTitle" = "파일 이름 규칙";
+"filenameRuleSubtitle" = "이미지와 녹화의 기본 저장 이름을 정합니다. 확장자는 자동으로 붙습니다";
+"filenameRulePresetLabel" = "프리셋";
+"filenameRulePresetCustom" = "사용자 설정";
+"filenameRulePresetShort" = "짧게";
+"filenameRulePresetCompact" = "아주 짧게";
+"filenameRulePresetUnique" = "중복 방지";
+"filenameRulePresetCounter" = "일별 번호";
+"filenameRulePresetRestore" = "기본값으로 복원";
+"filenameRuleImageLabel" = "이미지";
+"filenameRuleRecordingLabel" = "녹화";
+"filenameRuleVariablesLabel" = "변수";
+"filenameRuleVariableDate" = "날짜";
+"filenameRuleVariableTime" = "시간";
+"filenameRuleVariableDaily" = "일별 번호";
+"filenameRuleVariableRandom" = "무작위";
+"filenameRuleVariableSize" = "크기";
+"filenameRulePreview" = "%@";
+
+/* Permissions — status label */
+"permissionGranted" = "허용됨";
+"permissionNotGranted" = "허용 안 됨";
+
+/* OCR — result panel */
+"ocrTextHeader" = "인식된 텍스트";
+"ocrRecognizing" = "인식 중";
+"ocrNoText" = "텍스트를 찾을 수 없음";
+"ocrCopy" = "복사";
+"ocrCopied" = "복사됨";
+"ocrRetry" = "다시 시도";
+"ocrLineCopied" = "줄 복사됨";
+"copyImageTextCopying" = "복사 중";
+"copyImageTextCopied" = "이미지 텍스트 복사됨";
+"copyImageTextNoText" = "텍스트를 찾을 수 없음";
+
+/* Screenshot quality */
+"screenshotQualityTitle" = "스크린샷 품질";
+"screenshotQualitySubtitle" = "저장하거나 복사하기 전에 스크린샷을 처리합니다. 기본값은 원본입니다";
+"screenshotQualitySaveLabel" = "파일로 저장";
+"screenshotQualityClipboardLabel" = "클립보드에 복사";
+"screenshotQualityOriginal" = "원본";
+"screenshotQualityOriginalHint" = "원래 크기, 무손실 품질의 PNG. 파일이 가장 큽니다";
+"screenshotQualityCompressed" = "압축";
+"screenshotQualityCompressedHint" = "원래 크기를 유지하고 로컬 PNG 압축을 사용합니다";
+"screenshotQualityCompressingSave" = "저장 전 압축 중";
+"screenshotQualityCompressingClipboard" = "복사 전 압축 중";
+"screenshotCompressionFailed" = "이미지 압축 실패";
+
+/* Save paths */
+"savePathTitle" = "저장 위치";
+"savePathSubtitle" = "스크린샷과 녹화의 기본 저장 위치";
+"askSaveLocationLabel" = "저장 위치 묻기";
+"askSaveLocationHint" = "스크린샷과 녹화를 저장할 때 저장 대화상자를 보여 줍니다. 끄면 아래 폴더에 바로 저장합니다";
+"autoRevealSavedFilesLabel" = "저장 후 Finder에서 보기";
+"autoRevealSavedFilesHint" = "저장에 성공하면 Finder에서 해당 스크린샷이나 녹화를 선택해 보여 줍니다";
+"recordingSavePathLabel" = "녹화 저장 위치";
+"recordingSaveFormatSettingLabel" = "녹화 포맷";
+"screenshotSavePathLabel" = "스크린샷 저장 위치";
+"savePathChoose" = "선택";
+"savePathChooseButton" = "선택…";
+"savePathReveal" = "열기";
+"chooseRecordingSavePathTitle" = "녹화 저장 위치 선택";
+"chooseScreenshotSavePathTitle" = "스크린샷 저장 위치 선택";
+
+/* Magnifier lens panel */
+"magnifierLensPanelCoordinatesLabel" = "좌표";
+"magnifierLensPanelColorValueLabel" = "색상";
+"magnifierLensPanelRgbString" = "rgb(%d, %d, %d)";
+"magnifierLensPanelCopyHint" = "색상 복사(C)";
+"magnifierLensPanelFormatHint" = "색상 형식(F)";
+"magnifierLensPanelAspectFree" = "자유";
+"magnifierLensPanelAspectHint" = "캡처 비율(R)";
+
+/* General settings categories */
+"settingsGeneralCapture" = "캡처 및 고정";
+"settingsGeneralRecording" = "녹화";
+"settingsGeneralFiles" = "파일 및 출력";
+
+"windowCapturePreparing" = "스크린샷 준비 중";
+
+// Configurable OCR providers
+"settingsTabOCR" = "OCR";
+"ocrSettingsSaved" = "설정은 자동으로 저장되며 다음 인식부터 적용됩니다";
+
+
+"lastSelectionHint" = "마지막 선택 영역 (L)";
+"lastSelectionUnavailable" = "마지막 선택 영역이 있던 디스플레이가 연결되어 있지 않습니다";
+
+"pinClipboardShortcutHeader" = "클립보드 이미지 고정";
+"pinClipboardShortcutDefaultDisplay" = "설정 안 됨";
+"pinClipboardNoImage" = "클립보드에 이미지가 없습니다";
+"shortcutConflictPinClipboard" = "이 키 조합은 이미 클립보드 이미지 고정 단축키로 사용 중입니다. 다른 조합을 선택하세요";
+"pinRestoreMouse" = "고정 이미지 마우스 복원";
+"pinMenuOpacity" = "불투명도";
+"pinMenuClickThrough" = "클릭 통과";
+"pinClickThroughOn" = "클릭 통과가 켜졌습니다. Clip 메뉴 막대 아이콘에서 되돌릴 수 있습니다.";
+"recordingShowsInput" = "키와 클릭 표시";
+"recordingShowsInputHint" = "마우스 클릭과 단축키를 녹화에 그려 넣습니다. 일반 입력은 표시하지 않습니다";
+"mcpEnabledTitle" = "AI 클라이언트 허용(MCP)";
+"mcpEnabledHint" = "Claude Code 등이 스크린샷을 찍고, 윈도우 목록을 보고, 텍스트를 인식할 수 있습니다. 이 Mac 안에서만 동작하며 네트워크를 쓰지 않습니다";
+"mcpCopyConfig" = "MCP 구성 복사";
+"mcpConfigCopied" = "MCP 구성 복사됨";
+"mcpReadUITitle" = "AI가 윈도우 구조 읽기 허용";
+"mcpReadUIHint" = "AI가 윈도우의 버튼, 입력 필드, 텍스트를 스크린샷보다 정확하게 읽습니다. 암호 필드는 절대 읽지 않습니다";
+"mcpFrameForAI" = "AI가 영역 선택을 요청했습니다. 선택한 뒤 ⌘를 두 번 눌러 보내고, Esc로 취소하세요";
+"mcpSentToAI" = "AI에 보냄";

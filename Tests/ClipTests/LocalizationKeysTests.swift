@@ -1,9 +1,11 @@
 import XCTest
+@testable import Clip
 
-/// Every key the app looks up must exist in both string tables, so pruning
-/// unused keys can never drop one that is still shown.
+/// Every key the app looks up must exist in all eight string tables, so pruning
+/// unused keys can never drop one that is still shown, and no language falls
+/// back to English for a string the others translate.
 final class LocalizationKeysTests: XCTestCase {
-    func testEveryLookedUpKeyExistsInBothLanguages() throws {
+    func testEveryLookedUpKeyExistsInEveryLanguage() throws {
         let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
         let defaults = try String(contentsOf: root.appendingPathComponent("Clip/Utilities/Defaults.swift"), encoding: .utf8)
         let regex = try NSRegularExpression(pattern: #"\bs\("([A-Za-z0-9_.]+)"\)"#)
@@ -11,7 +13,7 @@ final class LocalizationKeysTests: XCTestCase {
             Range($0.range(at: 1), in: defaults).map { String(defaults[$0]) }
         })
         XCTAssertGreaterThan(keys.count, 100)
-        for lang in ["zh-Hans", "en"] {
+        for lang in AppLanguage.allCases.map(\.lprojName) {
             let url = root.appendingPathComponent("Resources/\(lang).lproj/Localizable.strings")
             let table = try XCTUnwrap(NSDictionary(contentsOf: url) as? [String: String])
             let missing = keys.subtracting(table.keys).sorted()

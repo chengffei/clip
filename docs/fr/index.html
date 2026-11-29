@@ -1,0 +1,545 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clip — Capture d’écran, enregistrement et OCR pour Mac</title>
+<meta name="description" content="Clip est un outil de capture d’écran gratuit et open source pour Mac. Deux appuis sur ⌘ pour capturer, annoter, enregistrer en MP4 ou GIF, ou copier le texte. Son serveur MCP intégré permet à Claude et à d’autres outils IA de voir votre écran. Tout reste sur votre Mac. macOS 14 requis.">
+<link rel="canonical" href="https://chengffei.github.io/clip/fr/">
+<link rel="alternate" hreflang="en" href="https://chengffei.github.io/clip/">
+<link rel="alternate" hreflang="zh-Hans" href="https://chengffei.github.io/clip/zh/">
+<link rel="alternate" hreflang="zh-Hant" href="https://chengffei.github.io/clip/zh-hant/">
+<link rel="alternate" hreflang="ja" href="https://chengffei.github.io/clip/ja/">
+<link rel="alternate" hreflang="ko" href="https://chengffei.github.io/clip/ko/">
+<link rel="alternate" hreflang="fr" href="https://chengffei.github.io/clip/fr/">
+<link rel="alternate" hreflang="de" href="https://chengffei.github.io/clip/de/">
+<link rel="alternate" hreflang="es" href="https://chengffei.github.io/clip/es/">
+<link rel="alternate" hreflang="x-default" href="https://chengffei.github.io/clip/">
+<link rel="alternate" type="text/plain" title="llms.txt" href="https://chengffei.github.io/clip/llms.txt">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Clip">
+<meta property="og:url" content="https://chengffei.github.io/clip/fr/">
+<meta property="og:title" content="Clip — Capture d’écran, enregistrement et OCR pour Mac">
+<meta property="og:description" content="Deux appuis sur ⌘, et la capture est faite. Captures, enregistrement d’écran et OCR gratuits et open source pour Mac, avec serveur MCP pour l’IA, sur l’appareil.">
+<meta property="og:image" content="https://chengffei.github.io/clip/images/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Calque de capture de Clip avec une sélection et une seule barre d’outils">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:locale:alternate" content="zh_TW">
+<meta property="og:locale:alternate" content="ja_JP">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="de_DE">
+<meta property="og:locale:alternate" content="es_ES">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Clip — Capture d’écran, enregistrement et OCR pour Mac">
+<meta name="twitter:description" content="Deux appuis sur ⌘, et la capture est faite. Captures, enregistrement d’écran et OCR gratuits et open source pour Mac, avec serveur MCP pour l’IA, sur l’appareil.">
+<meta name="twitter:image" content="https://chengffei.github.io/clip/images/og.png">
+<link rel="icon" type="image/png" sizes="64x64" href="../images/favicon.png">
+<link rel="apple-touch-icon" href="../images/apple-touch-icon.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Clip",
+  "description": "Un outil de capture d’écran pour Mac, gratuit et open source, avec annotation, enregistrement d’une zone et OCR sur l’appareil, plus un serveur MCP intégré qui permet à Claude et à d’autres clients IA de capturer l’écran, lire le texte et lire la structure des fenêtres. Il n’envoie rien et ne collecte aucune donnée.",
+  "applicationCategory": "UtilitiesApplication",
+  "applicationSubCategory": "Outil de capture d’écran",
+  "operatingSystem": "macOS 14 ou plus récent",
+  "softwareVersion": "0.10.0",
+  "dateModified": "2026-11-28",
+  "downloadUrl": "https://github.com/chengffei/clip/releases/latest/download/Clip-0.10.0.dmg",
+  "inLanguage": "fr",
+  "url": "https://chengffei.github.io/clip/fr/",
+  "screenshot": "https://chengffei.github.io/clip/images/hero.png",
+  "image": "https://chengffei.github.io/clip/images/icon.png",
+  "license": "https://www.gnu.org/licenses/gpl-3.0.html",
+  "isAccessibleForFree": true,
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  },
+  "author": {
+    "@type": "Person",
+    "name": "Felix",
+    "url": "https://github.com/chengffei"
+  },
+  "codeRepository": "https://github.com/chengffei/clip"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "inLanguage": "fr",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Comment faire une capture d’écran avec Clip ?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Appuyez deux fois sur la touche ⌘. Faites glisser sur une zone ou cliquez sur une fenêtre, annotez si vous le souhaitez, puis cliquez sur la coche ou appuyez à nouveau deux fois sur ⌘ pour la copier dans le presse-papiers."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Clip envoie-t-il mes captures quelque part ?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Non. Clip n’a ni envoi, ni compte, ni télémétrie. Il ne se connecte que lorsque vous choisissez Rechercher des mises à jour. Les captures vont dans votre presse-papiers ou dans un dossier de votre choix, et l’OCR tourne sur votre Mac."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Pourquoi macOS dit-il qu’il ne peut pas vérifier le développeur ?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Clip est signé mais pas notarisé par Apple. Ouvrez-le une fois, fermez l’avertissement, puis allez dans Réglages Système › Confidentialité et sécurité et cliquez sur Ouvrir quand même. Une seule fois suffit."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "De quelles autorisations Clip a-t-il besoin ?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Accessibilité, pour détecter le double appui sur ⌘, et Enregistrement de l’écran, pour capturer l’écran. Clip demande les deux via les invites du système."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Afficher touches et clics enregistre-t-il ce que je tape ?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Non. Seuls les raccourcis avec ⌘, ⌃ ou ⌥ et les touches nommées comme Retour, Échap et les flèches sont affichés. La frappe simple n’apparaît jamais. L’option est désactivée par défaut."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Comment les outils IA voient-ils mon écran grâce à Clip ?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Activez Autoriser les clients IA (MCP) dans Réglages › Général et ajoutez la config copiée à Claude Code ou à un autre client. Clip fournit captures, liste des fenêtres et OCR, le tout sur votre Mac, et ne peut ni cliquer ni taper."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "En quoi Clip diffère-t-il de Shottr, CleanShot X ou PixPin ?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Clip est gratuit, open source et ne se connecte que pour rechercher des mises à jour. Shottr est plus léger mais n’enregistre pas l’écran. CleanShot X en fait plus, avec partage dans le cloud, pour 35 $. PixPin est gratuit et plus riche, mais propriétaire et pèse 127 Mo."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Clip est-il gratuit ?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Oui. Clip est gratuit et open source sous licence GPL-3.0."
+      }
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "HowTo",
+  "name": "Comment installer Clip sur un Mac",
+  "inLanguage": "fr",
+  "step": [
+    {
+      "@type": "HowToStep",
+      "name": "Téléchargez l’app",
+      "text": "Téléchargez Clip-0.10.0.dmg, ouvrez-le et faites glisser Clip dans Applications."
+    },
+    {
+      "@type": "HowToStep",
+      "name": "Ouvrez-le une fois",
+      "text": "Double-cliquez sur Clip. Quand macOS dit qu’il ne peut pas vérifier le développeur, cliquez sur Terminé, puis dans Réglages Système › Confidentialité et sécurité, cliquez sur Ouvrir quand même."
+    },
+    {
+      "@type": "HowToStep",
+      "name": "Accordez deux autorisations",
+      "text": "Accessibilité pour le double appui sur ⌘, Enregistrement de l’écran pour la capture. Clip les demande via les invites du système."
+    }
+  ]
+}
+</script>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+
+<template id="mock-window">
+  <div class="mock" aria-hidden="true">
+    <div class="mock-title"><i></i><i></i><i></i>Checklist de version.md</div>
+    <div class="mock-body">
+      <div class="mock-side"><div>Boîte de réception</div><div class="sel">Version</div><div>Revue de design</div><div>Hebdo</div></div>
+      <div class="mock-main">
+        <h4>Trois choses à finir avant vendredi</h4>
+        <p>Une capture le dit plus vite qu’un paragraphe.</p>
+        <ul><li>Aligner l’espacement du bouton d’accueil sur la maquette</li><li>Message d’erreur de connexion</li><li>Icône du bouton Exporter</li></ul>
+        <div class="mock-chart"><span style="height:40%"></span><span style="height:65%"></span><span style="height:50%"></span><span style="height:85%"></span><span style="height:70%"></span><span style="height:95%"></span></div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<nav class="top">
+  <div class="wrap">
+    <a class="brand" href="#"><img src="../images/favicon.png" width="28" height="28" alt="">Clip</a>
+    <div class="nav-links">
+      <a class="hide-sm" href="#ai">IA</a>
+      <a class="hide-sm" href="#features">Fonctions</a>
+      <a class="hide-sm" href="#privacy">Confidentialité</a>
+      <a class="hide-sm" href="#compare">Comparer</a>
+      <a class="hide-sm" href="#faq">FAQ</a>
+      <a class="hide-sm" href="https://github.com/chengffei/clip">GitHub</a>
+      <details class="langs"><summary class="lang-toggle" aria-label="Language">Français</summary><div class="langs-menu"><a href="../" hreflang="en" lang="en">English</a><a href="../zh/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a><a href="../zh-hant/" hreflang="zh-Hant" lang="zh-Hant">繁體中文</a><a href="../ja/" hreflang="ja" lang="ja">日本語</a><a href="../ko/" hreflang="ko" lang="ko">한국어</a><a href="../de/" hreflang="de" lang="de">Deutsch</a><a href="../es/" hreflang="es" lang="es">Español</a></div></details>
+      <a class="nav-cta" href="https://github.com/chengffei/clip/releases/latest/download/Clip-0.10.0.dmg">Télécharger</a>
+    </div>
+  </div>
+</nav>
+
+<main>
+
+<header class="hero">
+  <img class="icon" src="../images/icon-256.png" width="112" height="112" alt="Icône de l’app Clip">
+  <p class="eyebrow">Captures et enregistrement d’écran gratuits et open source pour Mac</p>
+  <h1>Deux appuis sur ⌘.<br>La capture est faite.</h1>
+  <p class="lead">Capturer, annoter, faire défiler, enregistrer et extraire le texte, d’un seul geste. Tout se passe sur votre Mac. Ni compte, ni envoi.</p>
+  <div class="actions">
+    <a class="btn btn-primary" href="https://github.com/chengffei/clip/releases/latest/download/Clip-0.10.0.dmg">Télécharger Clip</a>
+    <a class="btn btn-secondary" href="#features">Voir ce qu’il fait</a>
+  </div>
+  <a class="ai-pill" href="#ai"><span>Nouveau</span>Laissez Claude voir votre écran grâce à Clip →</a>
+  <p class="meta">Gratuit et open source · macOS 14 ou plus récent · Apple silicon et Intel · Version 0.10.0</p>
+  <div class="wrap" style="margin-top:56px">
+    <div class="shot">
+      <img src="../images/hero.png" width="2400" height="1260" alt="Calque de capture de Clip : un cadre de sélection bleu à poignées rondes, une étiquette de taille et une barre d’outils en dessous" loading="eager">
+    </div>
+  </div>
+  <div class="proof">
+    <div><b>Environ 15 Mo</b>AppKit natif</div>
+    <div><b>Zéro envoi</b>En ligne seulement pour les mises à jour</div>
+    <div><b>Deux moteurs</b>de reconnaissance de texte</div>
+    <div><b>GPL-3.0</b>Chaque ligne est publique</div>
+  </div>
+</header>
+
+<section id="ai" class="band alt ai-band">
+  <div class="wrap">
+    <p class="eyebrow center">Clip × AI</p>
+    <h2 class="center">Montrez à votre IA ce que vous voyez.</h2>
+    <p class="section-lead center">Clip intègre un serveur MCP. Des outils IA comme Claude Code peuvent récupérer la capture que vous venez de faire, vous demander de cadrer ce dont ils ont besoin, lire les boutons et le texte d’une fenêtre, et épingler leurs constats sur votre écran. Fini le cycle capturer, enregistrer, glisser dans la discussion.</p>
+    <div class="ai-grid">
+      <div class="ai-uses">
+        <div class="ai-use"><b>« Regarde la capture que je viens de faire. »</b><p>Capturez et annotez avec ⌘⌘ comme d’habitude. Votre IA reçoit exactement cette image, flèches comprises.</p></div>
+        <div class="ai-use"><b>« Je vais te le cadrer. »</b><p>Quand l’IA a besoin de voir quelque chose, le calque de Clip s’ouvre et vous cadrez. Plus précis que des coordonnées devinées, et rien de privé ne s’y glisse.</p></div>
+        <div class="ai-use"><b>« Entoure ce qui ne va pas. »</b><p>L’IA dessine cadres, flèches et notes sur la capture et l’épingle sur votre écran, prête à transmettre.</p></div>
+        <div class="ai-use"><b>« Lis cette fenêtre. »</b><p>Boutons, champs et texte avec leur position, plus précis que l’OCR et bien plus léger qu’une image. Les champs de mot de passe ne sont jamais lus.</p></div>
+      </div>
+      <div class="demo" data-demo="ai">
+        <div class="demo-bar"><span class="label">Claude Code</span>
+          <div class="demo-controls"><button class="demo-btn" data-act="run">Rejouer</button></div>
+        </div>
+        <div class="demo-stage tall-sm">
+          <div class="term">
+            <div class="row you" data-delay="300">› Regarde ma dernière capture. Qu’est-ce qui cloche dans cette fenêtre ?</div>
+            <div class="row tool">● clip.get_latest_capture</div>
+            <div class="row"><span class="thumb"></span></div>
+            <div class="row" data-delay="900">Le bouton Fermer est rogné en haut à droite, et l’espace sous le titre dépasse la maquette de 8 px. J’ai marqué les deux.</div>
+            <div class="row tool">● clip.show_to_user  2 marques</div>
+            <div class="row dim">  Épinglé sur votre écran</div>
+          </div>
+        </div>
+        <div class="demo-note">Exemple de conversation · Clip fournit capture, texte et marques ; la réponse vient de votre client IA</div>
+      </div>
+    </div>
+    <div class="ai-tools">
+      <div><code>get_latest_capture</code>La capture que vous venez de faire, et les 9 précédentes</div>
+      <div><code>capture_interactive</code>Vous demander de cadrer ce qu’il lui faut</div>
+      <div><code>capture</code>Écran, fenêtre, zone ou dernière sélection</div>
+      <div><code>capture_frames</code>Une courte séquence pour saisir les changements</div>
+      <div><code>recognize_text</code>Le texte, avec les cadres de ligne en option</div>
+      <div><code>read_window_ui</code>Les boutons, champs et textes d’une fenêtre</div>
+      <div><code>show_to_user</code>Annoter une image et l’épingler pour vous</div>
+      <div><code>list_targets</code>Écrans et fenêtres</div>
+    </div>
+    <div class="ai-setup">
+      <div><b>Deux étapes pour connecter</b><p>Activez Réglages › Général › Autoriser les clients IA (MCP) dans Clip, puis exécutez :</p><pre>claude mcp add clip -- /Applications/Clip.app/Contents/MacOS/Clip mcp</pre><p class="small">Les autres clients MCP utilisent le JSON de Copier la config MCP.</p></div>
+      <div><b>Il regarde, il ne touche pas</b><p>Tous les outils sont en lecture seule, sauf l’épinglage d’une image annotée pour vous. Ni clic, ni frappe. Capture et OCR tournent sur votre Mac, l’option est désactivée par défaut et seul votre compte utilisateur peut s’y connecter.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="features" class="band">
+  <div class="wrap">
+    <p class="eyebrow center">Essayez ici</p>
+    <h2 class="center">Essayez chaque fonction avant d’installer.</h2>
+    <p class="section-lead center">Ces démos tournent sur un écran d’exemple fixe. Elles ne lisent ni ne touchent jamais le vôtre.</p>
+    <div class="tour-nav">
+      <a href="#f-region">Capture</a><a href="#f-annotate">Annotation</a><a href="#f-ocr">Texte</a><a href="#f-long">Défilement</a><a href="#f-pin">Épingle</a><a href="#f-record">Enregistrement</a><a href="#ai">IA</a>
+    </div>
+
+    <article id="f-region" class="feature">
+      <div class="copy">
+        <p class="eyebrow">Capture</p>
+        <h3>Cadrez, c’est capturé.</h3>
+        <p>Deux appuis sur ⌘ et l’écran se fige. Faites glisser sur une zone, ou survolez une fenêtre et cliquez une fois. Les bords tombent au pixel près.</p>
+        <p>Vous capturez à nouveau la même zone ? Appuyez sur L pour retrouver votre dernière sélection.</p>
+        <ul class="keys">
+          <li><kbd>⌘</kbd><kbd>⌘</kbd> pour commencer, encore pour copier</li>
+          <li><kbd>L</kbd> dernière sélection</li>
+          <li><kbd>←</kbd><kbd>→</kbd> décaler d’un point ; une loupe apparaît quand vous tirez un bord</li>
+        </ul>
+      </div>
+      <div class="demo" data-demo="region">
+        <div class="demo-bar"><span class="label">Capture</span>
+          <div class="demo-controls"><button class="demo-btn" data-act="sample">Zone d’exemple</button><button class="demo-btn" data-act="last">Dernière sélection L</button><button class="demo-btn" data-act="reset">Réinitialiser</button></div>
+        </div>
+        <div class="demo-stage" data-mock>
+          <div class="region-sel"><span class="region-size"></span><div class="region-tools"><span>▢</span><span>↗</span><span>①</span><span>T</span><span class="ok">✓</span></div></div>
+          <span class="stage-hint">Faites glisser sur l’écran pour sélectionner</span>
+        </div>
+        <div class="demo-note">Démo d’exemple · taille indiquée en pixels 2×</div>
+      </div>
+    </article>
+
+    <article id="f-annotate" class="feature flip">
+      <div class="copy">
+        <p class="eyebrow">Annotation</p>
+        <h3>Montrez-le, et évitez un aller-retour.</h3>
+        <p>Les flèches pointent, les cadres entourent, les numéros donnent l’ordre, la mosaïque masque ce qui ne doit pas se voir. Chaque marque reste modifiable jusqu’à la copie.</p>
+        <ul class="keys">
+          <li><kbd>R</kbd> cadre, <kbd>A</kbd> flèche, <kbd>T</kbd> texte ; chaque outil a sa touche</li>
+          <li>Gardez vos outils sur la barre et rangez le reste dans Plus</li>
+        </ul>
+      </div>
+      <div class="demo" data-demo="annotate">
+        <div class="demo-bar"><span class="label">Annotation</span>
+          <div class="demo-controls"><button class="demo-btn on" data-tool="rect">Cadre</button><button class="demo-btn" data-tool="arrow">Flèche</button><button class="demo-btn" data-tool="number">Numéro</button><button class="demo-btn" data-tool="mosaic">Mosaïque</button><button class="demo-btn" data-act="undo">Annuler</button></div>
+        </div>
+        <div class="demo-stage" data-mock><div class="anno-layer"><svg aria-label="Zone d’annotation"></svg></div></div>
+        <div class="demo-note">Choisissez un outil et faites glisser sur l’écran</div>
+      </div>
+    </article>
+
+    <article id="f-ocr" class="feature">
+      <div class="copy">
+        <p class="eyebrow">Reconnaissance de texte</p>
+        <h3>Lit le texte, même quand Vision n’y arrive pas.</h3>
+        <p>Extrayez le texte d’une image de vidéo, d’un PDF verrouillé ou d’une image reçue. Apple Vision lit d’abord ; s’il ne trouve rien, le modèle intégré de Clip fait un second passage.</p>
+        <p>Les deux moteurs tournent sur votre Mac. L’image n’en sort jamais.</p>
+      </div>
+      <div class="demo" data-demo="ocr">
+        <div class="demo-bar"><span class="label">Reconnaissance de texte</span>
+          <div class="demo-controls"><button class="demo-btn primary" data-act="run">Reconnaître</button><button class="demo-btn" data-act="copy" data-label="Copier le texte" data-done="Copié">Copier le texte</button></div>
+        </div>
+        <div class="demo-stage tall-sm">
+          <div class="ocr">
+            <div class="ocr-src">
+              <div class="ocr-frame"><div class="scene"></div>
+                <div class="ocr-line">Revue produit vendredi 14 h</div>
+                <div class="ocr-line">Sujets : refonte de l’accueil, erreurs de connexion</div>
+                <div class="ocr-line">Publiez vos captures avant la réunion</div>
+              </div>
+              <div class="ocr-scan"></div>
+            </div>
+            <div class="ocr-out"><span class="engine">Apple Vision · sur l’appareil</span><div class="placeholder">Appuyez sur Reconnaître pour le voir lire</div></div>
+          </div>
+        </div>
+        <div class="demo-note">Démo d’exemple · à gauche, une image dont le texte n’est pas sélectionnable</div>
+      </div>
+    </article>
+
+    <article id="f-long" class="feature flip">
+      <div class="copy">
+        <p class="eyebrow">Capture défilante</p>
+        <h3>Une page entière, en un défilement.</h3>
+        <p>Faites défiler une longue page ou une conversation à votre rythme, Clip assemble au fur et à mesure. Les en-têtes fixes n’apparaissent qu’une fois, pas à chaque écran.</p>
+      </div>
+      <div class="demo" data-demo="long">
+        <div class="demo-bar"><span class="label">Capture défilante</span>
+          <div class="demo-controls"><button class="demo-btn primary" data-act="run">Commencer à défiler</button></div>
+        </div>
+        <div class="demo-stage">
+          <div class="long">
+            <div class="long-view">
+              <div class="long-head">Équipe produit</div>
+              <div class="long-feed">
+                <div class="msg">Le texte d’erreur de connexion est validé ?</div><div class="msg me">Oui, j’envoie une capture</div><div class="msg">Les boutons d’accueil sont décalés de 4 px</div><div class="msg me">Je corrige cet après-midi</div><div class="msg">Quelle icône pour Exporter ?</div><div class="msg me">La deuxième de la maquette</div><div class="msg">On livre vendredi ?</div><div class="msg me">Oui, il reste trois points</div><div class="msg">Je publie l’annonce</div><div class="msg me">Merci</div>
+              </div>
+            </div>
+            <div class="long-out"><div class="cap">Image assemblée</div>
+              <div class="long-strip"><div class="long-head">Équipe produit</div><div class="msg">Le texte d’erreur de connexion est validé ?</div><div class="msg me">Oui, j’envoie une capture</div><div class="msg">Les boutons d’accueil sont décalés de 4 px</div><div class="msg me">Je corrige cet après-midi</div><div class="msg">Quelle icône pour Exporter ?</div><div class="msg me">La deuxième de la maquette</div><div class="msg">On livre vendredi ?</div><div class="msg me">Oui, il reste trois points</div><div class="msg">Je publie l’annonce</div><div class="msg me">Merci</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="demo-note">Démo d’exemple · l’en-tête n’apparaît qu’une fois dans le résultat</div>
+      </div>
+    </article>
+
+    <article id="f-pin" class="feature">
+      <div class="copy">
+        <p class="eyebrow">Épingle</p>
+        <h3>Gardez la référence sous les yeux.</h3>
+        <p>Épinglez une capture au-dessus de toutes les fenêtres et travaillez à côté. Les images du presse-papiers s’épinglent tout aussi facilement.</p>
+        <p>Rendez-la transparente et laissez passer les clics : elle se pose sur la page comme un papier calque pendant que vous travaillez dessous.</p>
+        <ul class="keys">
+          <li><kbd>1</kbd>–<kbd>9</kbd> opacité 10–90 %, <kbd>0</kbd> retour à 100 %</li>
+          <li>Défilement ou pincement pour zoomer, <kbd>Esc</kbd> pour fermer</li>
+        </ul>
+      </div>
+      <div class="demo" data-demo="pin">
+        <div class="demo-bar"><span class="label">Épingle</span>
+          <div class="demo-controls pin-panel">Opacité <input type="range" min="20" max="100" step="10" value="100" aria-label="Opacité"> <span data-value>100%</span>
+            <button class="demo-btn" data-act="through" data-label="Clics traversants" data-restore="Rétablir la souris">Clics traversants</button></div>
+        </div>
+        <div class="demo-stage" data-mock>
+          <div class="pin"><div class="pin-img"><b>Maquette · bouton d’accueil</b>Espacement 16, rayon 10<div class="swatches"><i style="background:#007aff"></i><i style="background:#5ac8fa"></i><i style="background:#1d1d1f"></i><i style="background:#f5f5f7"></i></div></div></div>
+          <span class="stage-hint">Clics traversants activés : l’épingle ignore les clics</span>
+        </div>
+        <div class="demo-note">Déplacez l’épingle, changez son opacité, puis essayez les clics traversants</div>
+      </div>
+    </article>
+
+    <article id="f-record" class="feature flip">
+      <div class="copy">
+        <p class="eyebrow">Enregistrement d’écran</p>
+        <h3>Montrez-le une fois au lieu de l’expliquer dix fois.</h3>
+        <p>Enregistrez la zone cadrée en MP4, ou en GIF qui se lit directement dans une discussion. À l’arrêt, le fichier est déjà copié.</p>
+        <p>Activez Afficher touches et clics : chaque raccourci et chaque clic est dessiné dans la vidéo. La frappe simple n’apparaît jamais, les mots de passe restent hors champ.</p>
+      </div>
+      <div class="demo" data-demo="record">
+        <div class="demo-bar"><span class="label">Enregistrement d’écran</span>
+          <div class="demo-controls"><button class="demo-btn on" data-act="input">Afficher touches et clics</button><button class="demo-btn primary" data-act="run">Enregistrer</button></div>
+        </div>
+        <div class="demo-stage" data-mock>
+          <div class="rec-frame"></div>
+          <div class="rec-hud"><i></i><span data-time>00:00</span></div>
+          <div class="keycap"></div>
+          <div class="rec-toast">Enregistré sous clip.mp4 et copié</div>
+        </div>
+        <div class="demo-note">Démo d’exemple · la frappe simple n’apparaît jamais</div>
+      </div>
+    </article>
+
+  </div>
+</section>
+
+<section id="privacy" class="band alt">
+  <div class="wrap">
+    <p class="eyebrow center">Confidentialité</p>
+    <h2 class="center">Votre écran reste à vous.</h2>
+    <p class="section-lead center">Une capture peut contenir n’importe quoi : un message privé, un solde bancaire, un e-mail pas encore envoyé. Alors Clip les garde toutes sur votre Mac.</p>
+    <div class="grid3">
+      <div class="card"><h3>Ni compte, ni envoi</h3><p>Pas de connexion, pas de cloud, pas d’analytics. Les captures vont dans votre presse-papiers ou dans un dossier de votre choix.</p></div>
+      <div class="card"><h3>En ligne seulement pour les mises à jour</h3><p>Quand vous cliquez sur Rechercher des mises à jour, Clip demande la dernière version à GitHub et jsDelivr. Le reste du temps, il est hors ligne.</p></div>
+      <div class="card"><h3>Accès IA désactivé par défaut</h3><p>Le MCP ne communique que sur votre Mac, et seul votre compte utilisateur peut s’y connecter. Tant que vous ne l’activez pas, rien ne peut l’appeler.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="compare" class="band">
+  <div class="wrap">
+    <p class="eyebrow center">Comparer</p>
+    <h2 class="center">Clip face à Shottr, CleanShot X et PixPin</h2>
+    <p class="section-lead center">Shottr est léger mais n’enregistre pas. CleanShot X en fait le plus, pour 35 $. PixPin est gratuit et très complet, mais propriétaire. Clip est gratuit, open source et reste hors ligne.</p>
+    <div class="table-scroll">
+      <table class="compare">
+        <thead><tr><th></th><th>Clip</th><th>Shottr</th><th>CleanShot X</th><th>PixPin</th></tr></thead>
+        <tbody>
+          <tr><td>Prix</td><td>Gratuit · GPL-3.0</td><td>Prix libre ; vous invite à acheter</td><td>35 $ une fois, ou 10 $ par mois avec Cloud Pro</td><td>Gratuit ; abonnement facultatif</td></tr>
+          <tr><td>Open source</td><td>Oui</td><td>Non</td><td>Non</td><td>Non</td></tr>
+          <tr><td>Connexion réseau</td><td>Seulement pour les mises à jour</td><td>Mises à jour ; télémétrie désactivable</td><td>Envoi dans le cloud facultatif</td><td>Non précisé</td></tr>
+          <tr><td>Enregistrement d’écran</td><td>MP4 · GIF</td><td>Non</td><td>Oui</td><td>Vidéo · GIF</td></tr>
+          <tr><td>Capture défilante</td><td>Oui</td><td>Oui</td><td>Oui</td><td>Oui</td></tr>
+          <tr><td>Reconnaissance de texte</td><td>Vision, plus un modèle intégré</td><td>Oui</td><td>Oui</td><td>Sur l’appareil</td></tr>
+          <tr><td>Téléchargement</td><td>15 MB</td><td>2.3 MB</td><td>48 MB</td><td>127 MB</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">Vérifié le 30 octobre 2026 sur <a href="https://shottr.cc/">shottr.cc</a>, <a href="https://cleanshot.com/pricing">les tarifs de CleanShot</a> et <a href="https://pixpin.com/">pixpin.com</a>. Les tailles sont celles des DMG actuels référencés par Homebrew.</p>
+  </div>
+</section>
+
+<section id="install" class="band alt">
+  <div class="wrap">
+    <p class="eyebrow center">Bien démarrer</p>
+    <h2 class="center">Opérationnel en trois étapes.</h2>
+    <p class="section-lead center">Clip est signé mais pas notarisé par Apple : vous l’autorisez une fois au premier lancement.</p>
+    <div class="steps">
+      <div class="step"><h3>Téléchargez et faites glisser</h3><p>Téléchargez <a href="https://github.com/chengffei/clip/releases/latest/download/Clip-0.10.0.dmg">Clip-0.10.0.dmg</a>, ouvrez-le et faites glisser Clip dans Applications.</p></div>
+      <div class="step"><h3>Autorisez-le une fois</h3><p>Double-cliquez sur Clip. Quand macOS dit qu’il ne peut pas vérifier le développeur, cliquez sur Terminé, puis dans Réglages Système › Confidentialité et sécurité, cliquez sur Ouvrir quand même. Ou exécutez une fois dans Terminal :</p><pre>xattr -dr com.apple.quarantine /Applications/Clip.app</pre></div>
+      <div class="step"><h3>Accordez deux autorisations</h3><p>Accessibilité pour le double appui sur ⌘, Enregistrement de l’écran pour la capture et l’enregistrement. Clip les demande via les invites du système.</p></div>
+    </div>
+    <p class="note">macOS 14 ou plus récent requis. Pour compiler depuis les sources, consultez <a href="https://github.com/chengffei/clip#从源码构建">le guide sur GitHub</a>.</p>
+  </div>
+</section>
+
+<section id="shortcuts" class="band">
+  <div class="wrap">
+    <p class="eyebrow center">Raccourcis</p>
+    <h2 class="center">On commence par ⌘⌘. On finit par ⌘⌘.</h2>
+    <p class="section-lead center">Tout le reste peut recevoir votre propre raccourci dans Réglages › Raccourcis.</p>
+    <table class="keys-table">
+      <tr><td>Capture d’une zone</td><td><kbd>⌘</kbd><kbd>⌘</kbd> double appui</td></tr>
+      <tr><td>Copier dans le presse-papiers</td><td><kbd>⌘</kbd><kbd>⌘</kbd> à nouveau</td></tr>
+      <tr><td>Dernière sélection</td><td><kbd>L</kbd></td></tr>
+      <tr><td>Changer de ratio</td><td><kbd>R</kbd></td></tr>
+      <tr><td>Décaler la sélection</td><td>Flèches, <kbd>⇧</kbd> pour 10 points</td></tr>
+      <tr><td>Annuler</td><td><kbd>Esc</kbd></td></tr>
+      <tr><td>Enregistrement, OCR, épingle, plein écran, pipette</td><td>Réglages › Raccourcis</td></tr>
+    </table>
+  </div>
+</section>
+
+<section id="faq" class="band alt">
+  <div class="wrap">
+    <p class="eyebrow center">FAQ</p>
+    <h2 class="center">Avant d’installer.</h2>
+    <div class="faq" style="margin-top:40px">
+      <details><summary>Comment faire une capture d’écran avec Clip ?</summary><p>Appuyez deux fois sur la touche ⌘. Faites glisser sur une zone ou cliquez sur une fenêtre, annotez si vous le souhaitez, puis cliquez sur la coche ou appuyez à nouveau deux fois sur ⌘ pour la copier dans le presse-papiers.</p></details>
+      <details><summary>Clip envoie-t-il mes captures quelque part ?</summary><p>Non. Clip n’a ni envoi, ni compte, ni télémétrie. Il ne se connecte que lorsque vous choisissez Rechercher des mises à jour. Les captures vont dans votre presse-papiers ou dans un dossier de votre choix, et l’OCR tourne sur votre Mac.</p></details>
+      <details><summary>Pourquoi macOS dit-il qu’il ne peut pas vérifier le développeur ?</summary><p>Clip est signé mais pas notarisé par Apple. Ouvrez-le une fois, fermez l’avertissement, puis allez dans Réglages Système › Confidentialité et sécurité et cliquez sur Ouvrir quand même. Une seule fois suffit.</p></details>
+      <details><summary>De quelles autorisations Clip a-t-il besoin ?</summary><p>Accessibilité, pour détecter le double appui sur ⌘, et Enregistrement de l’écran, pour capturer l’écran. Clip demande les deux via les invites du système.</p></details>
+      <details><summary>Afficher touches et clics enregistre-t-il ce que je tape ?</summary><p>Non. Seuls les raccourcis avec ⌘, ⌃ ou ⌥ et les touches nommées comme Retour, Échap et les flèches sont affichés. La frappe simple n’apparaît jamais. L’option est désactivée par défaut.</p></details>
+      <details><summary>Comment les outils IA voient-ils mon écran grâce à Clip ?</summary><p>Activez Autoriser les clients IA (MCP) dans Réglages › Général et ajoutez la config copiée à Claude Code ou à un autre client. Clip fournit captures, liste des fenêtres et OCR, le tout sur votre Mac, et ne peut ni cliquer ni taper.</p></details>
+      <details><summary>En quoi Clip diffère-t-il de Shottr, CleanShot X ou PixPin ?</summary><p>Clip est gratuit, open source et ne se connecte que pour rechercher des mises à jour. Shottr est plus léger mais n’enregistre pas l’écran. CleanShot X en fait plus, avec partage dans le cloud, pour 35 $. PixPin est gratuit et plus riche, mais propriétaire et pèse 127 Mo.</p></details>
+      <details><summary>Clip est-il gratuit ?</summary><p>Oui. Clip est gratuit et open source sous licence GPL-3.0.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="band closing">
+  <div class="wrap">
+    <h2>Commencez dès votre prochaine capture.</h2>
+    <p class="section-lead center" style="margin-bottom:32px">Gratuit, open source et hors ligne. Deux appuis sur ⌘, et c’est parti.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="https://github.com/chengffei/clip/releases/latest/download/Clip-0.10.0.dmg">Télécharger Clip 0.10.0</a>
+      <a class="btn btn-secondary" href="https://github.com/chengffei/clip">Voir sur GitHub</a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand"><a class="brand" href="#"><img src="../images/favicon.png" width="28" height="28" alt="">Clip</a><p>Deux appuis sur ⌘, et la capture est faite. Captures, enregistrement et OCR gratuits et open source pour Mac.</p></div>
+      <div><h4>Produit</h4><a href="#features">Fonctions</a><a href="#privacy">Confidentialité</a><a href="#compare">Comparer</a><a href="#install">Installer</a></div>
+      <div><h4>Ressources</h4><a href="https://github.com/chengffei/clip/releases">Notes de version</a><a href="https://github.com/chengffei/clip/issues/new?labels=bug">Signaler un bug</a><a href="https://github.com/chengffei/clip/issues/new?labels=enhancement">Suggérer une fonction</a><a href="../llms.txt">llms.txt</a></div>
+      <div><h4>Autres apps de Felix</h4><a href="../../leaf/fr/">Leaf, lecteur d’ebooks</a><a href="../../uptick/fr/">Uptick, mises à jour d’apps</a></div>
+    </div>
+    <div class="foot-legal"><span>Open source sous GPL-3.0 · Conçu par <a href="https://github.com/chengffei">Felix</a></span><span>Version 0.10.0 · Mis à jour le <time datetime="2026-11-28">28 novembre 2026</time></span></div>
+  </div>
+</footer>
+
+<script src="../assets/site.js" defer></script>
+</body>
+</html>

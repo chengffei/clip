@@ -1,0 +1,545 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clip — Mac 用スクリーンショット・画面収録・OCR</title>
+<meta name="description" content="Clip は無料でオープンソースの Mac 用スクリーンショットツール。⌘ をダブルタップで撮影、注釈、MP4 や GIF での収録、テキストのコピーまで。MCP サーバ内蔵で Claude などの AI が画面を見られます。すべて Mac の中で完結。macOS 14 以降。">
+<link rel="canonical" href="https://chengffei.github.io/clip/ja/">
+<link rel="alternate" hreflang="en" href="https://chengffei.github.io/clip/">
+<link rel="alternate" hreflang="zh-Hans" href="https://chengffei.github.io/clip/zh/">
+<link rel="alternate" hreflang="zh-Hant" href="https://chengffei.github.io/clip/zh-hant/">
+<link rel="alternate" hreflang="ja" href="https://chengffei.github.io/clip/ja/">
+<link rel="alternate" hreflang="ko" href="https://chengffei.github.io/clip/ko/">
+<link rel="alternate" hreflang="fr" href="https://chengffei.github.io/clip/fr/">
+<link rel="alternate" hreflang="de" href="https://chengffei.github.io/clip/de/">
+<link rel="alternate" hreflang="es" href="https://chengffei.github.io/clip/es/">
+<link rel="alternate" hreflang="x-default" href="https://chengffei.github.io/clip/">
+<link rel="alternate" type="text/plain" title="llms.txt" href="https://chengffei.github.io/clip/llms.txt">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Clip">
+<meta property="og:url" content="https://chengffei.github.io/clip/ja/">
+<meta property="og:title" content="Clip — Mac 用スクリーンショット・画面収録・OCR">
+<meta property="og:description" content="⌘ を 2 回タップすれば撮れる。無料・オープンソースの Mac 用スクリーンショット、画面収録、テキスト認識。AI ツール向けの MCP サーバも内蔵し、すべてデバイス上で動きます。">
+<meta property="og:image" content="https://chengffei.github.io/clip/images/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="選択範囲と 1 本のツールバーが表示された Clip のキャプチャ画面">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:locale:alternate" content="zh_TW">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="fr_FR">
+<meta property="og:locale:alternate" content="de_DE">
+<meta property="og:locale:alternate" content="es_ES">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Clip — Mac 用スクリーンショット・画面収録・OCR">
+<meta name="twitter:description" content="⌘ を 2 回タップすれば撮れる。無料・オープンソースの Mac 用スクリーンショット、画面収録、テキスト認識。AI ツール向けの MCP サーバも内蔵し、すべてデバイス上で動きます。">
+<meta name="twitter:image" content="https://chengffei.github.io/clip/images/og.png">
+<link rel="icon" type="image/png" sizes="64x64" href="../images/favicon.png">
+<link rel="apple-touch-icon" href="../images/apple-touch-icon.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Clip",
+  "description": "注釈、範囲指定の画面収録、デバイス上の OCR を備えた、無料でオープンソースの Mac 用スクリーンショットツール。内蔵の MCP サーバにより、Claude などの AI クライアントが画面のキャプチャ、テキストの読み取り、ウインドウ構造の読み取りを行えます。何もアップロードせず、データも収集しません。",
+  "applicationCategory": "UtilitiesApplication",
+  "applicationSubCategory": "スクリーンショットツール",
+  "operatingSystem": "macOS 14 以降",
+  "softwareVersion": "0.10.0",
+  "dateModified": "2026-11-28",
+  "downloadUrl": "https://github.com/chengffei/clip/releases/latest/download/Clip-0.10.0.dmg",
+  "inLanguage": "ja",
+  "url": "https://chengffei.github.io/clip/ja/",
+  "screenshot": "https://chengffei.github.io/clip/images/hero.png",
+  "image": "https://chengffei.github.io/clip/images/icon.png",
+  "license": "https://www.gnu.org/licenses/gpl-3.0.html",
+  "isAccessibleForFree": true,
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  },
+  "author": {
+    "@type": "Person",
+    "name": "Felix",
+    "url": "https://github.com/chengffei"
+  },
+  "codeRepository": "https://github.com/chengffei/clip"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "inLanguage": "ja",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Clip でスクリーンショットを撮るには？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "⌘ キーをダブルタップします。範囲をドラッグするかウインドウをクリックし、必要なら注釈を付けて、チェックマークを押すか ⌘ をもう一度ダブルタップすればクリップボードにコピーされます。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Clip はスクリーンショットをどこかにアップロードしますか？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "いいえ。アップロード機能も、アカウントも、テレメトリもありません。ネットに接続するのは「アップデートを確認」を選んだときだけです。スクリーンショットはクリップボードか指定したフォルダに入り、テキスト認識も Mac の中で動きます。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "「開発元を検証できません」と表示されるのはなぜ？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Clip は署名済みですが、Apple の公証を受けていません。一度開いて警告を閉じ、「システム設定 › プライバシーとセキュリティ」で「このまま開く」をクリックしてください。必要なのは一度だけです。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Clip に必要なアクセス権は？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "⌘ のダブルタップを検出するための「アクセシビリティ」と、画面を取り込むための「画面収録」です。どちらもシステムのダイアログで求められます。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "「キーとクリックを表示」は入力した文字も収録しますか？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "いいえ。表示するのは ⌘、⌃、⌥ を使ったショートカットと、Return、Esc、矢印キーなど名前のあるキーだけです。通常の文字入力は表示されません。このオプションはデフォルトでオフです。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "AI ツールは Clip を通してどうやって画面を見るのですか？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "「設定 › 一般」で「AI クライアントを許可（MCP）」をオンにし、コピーした設定を Claude Code などのクライアントに追加します。Clip が提供するのはスクリーンショット、ウインドウ一覧、テキスト認識だけ。すべて Mac の中で動き、クリックや入力はできません。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Shottr、CleanShot X、PixPin との違いは？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Clip は無料でオープンソース、ネットに接続するのはアップデートの確認時だけです。Shottr はより小さいものの画面収録ができません。CleanShot X は機能が多くクラウド共有もありますが、35 ドルです。PixPin は無料で多機能ですが、クローズドソースで 127 MB あります。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Clip は無料ですか？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "はい。無料で、GPL-3.0 のオープンソースです。"
+      }
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "HowTo",
+  "name": "Mac に Clip をインストールする方法",
+  "inLanguage": "ja",
+  "step": [
+    {
+      "@type": "HowToStep",
+      "name": "アプリを入手",
+      "text": "Clip-0.10.0.dmg をダウンロードして開き、Clip を「アプリケーション」フォルダにドラッグします。"
+    },
+    {
+      "@type": "HowToStep",
+      "name": "一度開く",
+      "text": "Clip をダブルクリックします。「開発元を検証できません」と表示されたら「完了」をクリックし、「システム設定 › プライバシーとセキュリティ」で「このまま開く」をクリックします。"
+    },
+    {
+      "@type": "HowToStep",
+      "name": "2 つのアクセス権を許可",
+      "text": "⌘ のダブルタップには「アクセシビリティ」、キャプチャには「画面収録」が必要です。どちらもシステムのダイアログで求められます。"
+    }
+  ]
+}
+</script>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+
+<template id="mock-window">
+  <div class="mock" aria-hidden="true">
+    <div class="mock-title"><i></i><i></i><i></i>リリースチェックリスト.md</div>
+    <div class="mock-body">
+      <div class="mock-side"><div>受信箱</div><div class="sel">リリース</div><div>デザインレビュー</div><div>週報</div></div>
+      <div class="mock-main">
+        <h4>金曜までに残り 3 件</h4>
+        <p>文章で書くより、スクリーンショット 1 枚のほうが早く伝わる。</p>
+        <ul><li>ホームのボタン間隔をデザインに合わせる</li><li>ログイン画面のエラーメッセージ</li><li>「書き出す」ボタンのアイコン</li></ul>
+        <div class="mock-chart"><span style="height:40%"></span><span style="height:65%"></span><span style="height:50%"></span><span style="height:85%"></span><span style="height:70%"></span><span style="height:95%"></span></div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<nav class="top">
+  <div class="wrap">
+    <a class="brand" href="#"><img src="../images/favicon.png" width="28" height="28" alt="">Clip</a>
+    <div class="nav-links">
+      <a class="hide-sm" href="#ai">AI</a>
+      <a class="hide-sm" href="#features">機能</a>
+      <a class="hide-sm" href="#privacy">プライバシー</a>
+      <a class="hide-sm" href="#compare">比較</a>
+      <a class="hide-sm" href="#faq">よくある質問</a>
+      <a class="hide-sm" href="https://github.com/chengffei/clip">GitHub</a>
+      <details class="langs"><summary class="lang-toggle" aria-label="Language">日本語</summary><div class="langs-menu"><a href="../" hreflang="en" lang="en">English</a><a href="../zh/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a><a href="../zh-hant/" hreflang="zh-Hant" lang="zh-Hant">繁體中文</a><a href="../ko/" hreflang="ko" lang="ko">한국어</a><a href="../fr/" hreflang="fr" lang="fr">Français</a><a href="../de/" hreflang="de" lang="de">Deutsch</a><a href="../es/" hreflang="es" lang="es">Español</a></div></details>
+      <a class="nav-cta" href="https://github.com/chengffei/clip/releases/latest/download/Clip-0.10.0.dmg">ダウンロード</a>
+    </div>
+  </div>
+</nav>
+
+<main>
+
+<header class="hero">
+  <img class="icon" src="../images/icon-256.png" width="112" height="112" alt="Clip のアプリアイコン">
+  <p class="eyebrow">無料・オープンソースの Mac 用スクリーンショット＆画面収録</p>
+  <h1>⌘ を 2 回。<br>それで撮れる。</h1>
+  <p class="lead">撮影、注釈、スクロールキャプチャ、収録、テキストの抽出。すべて同じ操作から始まります。処理はすべて Mac の中。アカウントもアップロードもありません。</p>
+  <div class="actions">
+    <a class="btn btn-primary" href="https://github.com/chengffei/clip/releases/latest/download/Clip-0.10.0.dmg">Clip をダウンロード</a>
+    <a class="btn btn-secondary" href="#features">できることを見る</a>
+  </div>
+  <a class="ai-pill" href="#ai"><span>新機能</span>Clip で Claude に画面を見せる →</a>
+  <p class="meta">無料・オープンソース · macOS 14 以降 · Apple silicon と Intel · バージョン 0.10.0</p>
+  <div class="wrap" style="margin-top:56px">
+    <div class="shot">
+      <img src="../images/hero.png" width="2400" height="1260" alt="Clip のキャプチャ画面：丸いハンドルの付いた青い選択枠、サイズ表示、その下に 1 本のツールバー" loading="eager">
+    </div>
+  </div>
+  <div class="proof">
+    <div><b>約 15 MB</b>ネイティブ AppKit</div>
+    <div><b>アップロード 0</b>通信はアップデート確認時だけ</div>
+    <div><b>2 つのエンジン</b>でテキスト認識</div>
+    <div><b>GPL-3.0</b>コードはすべて公開</div>
+  </div>
+</header>
+
+<section id="ai" class="band alt ai-band">
+  <div class="wrap">
+    <p class="eyebrow center">Clip × AI</p>
+    <h2 class="center">あなたが見ているものを、AI にも。</h2>
+    <p class="section-lead center">Clip には MCP サーバが内蔵されています。Claude Code などの AI ツールが、撮ったばかりのスクリーンショットを受け取り、見たい場所の範囲指定をあなたに頼み、ウインドウ内のボタンやテキストを読み取り、見つけた問題を画面にピン留めして返します。撮って、保存して、チャットにドラッグする手間はもういりません。</p>
+    <div class="ai-grid">
+      <div class="ai-uses">
+        <div class="ai-use"><b>「今撮ったスクリーンショットを見て」</b><p>いつもどおり ⌘⌘ で撮って注釈を付けるだけ。AI が受け取るのはその画像そのもの、矢印も込みです。</p></div>
+        <div class="ai-use"><b>「範囲を指定するね」</b><p>AI が何かを見る必要があるときは Clip のキャプチャ画面が開き、あなたが範囲を指定します。座標を推測させるより正確で、プライベートなものが紛れ込むこともありません。</p></div>
+        <div class="ai-use"><b>「おかしいところを囲んで」</b><p>AI がスクリーンショットに枠や矢印、メモを描き込み、画面にピン留めします。そのまま共有できます。</p></div>
+        <div class="ai-use"><b>「このウインドウを読んで」</b><p>ボタン、入力欄、テキストを位置付きで読み取ります。OCR より正確で、画像よりずっと小さいデータです。パスワード欄は読み取りません。</p></div>
+      </div>
+      <div class="demo" data-demo="ai">
+        <div class="demo-bar"><span class="label">Claude Code</span>
+          <div class="demo-controls"><button class="demo-btn" data-act="run">もう一度再生</button></div>
+        </div>
+        <div class="demo-stage tall-sm">
+          <div class="term">
+            <div class="row you" data-delay="300">› 今撮ったスクリーンショットを見て。このダイアログ、どこがおかしい？</div>
+            <div class="row tool">● clip.get_latest_capture</div>
+            <div class="row"><span class="thumb"></span></div>
+            <div class="row" data-delay="900">右上の閉じるボタンが切れていて、タイトル下の余白がデザインより 8 px 大きいです。両方に印を付けました。</div>
+            <div class="row tool">● clip.show_to_user  2 か所に印</div>
+            <div class="row dim">  画面にピン留めしました</div>
+          </div>
+        </div>
+        <div class="demo-note">会話の例 · キャプチャ、テキスト、印は Clip が提供し、回答は AI クライアントによるものです</div>
+      </div>
+    </div>
+    <div class="ai-tools">
+      <div><code>get_latest_capture</code>撮ったばかりの 1 枚と、その前の 9 枚</div>
+      <div><code>capture_interactive</code>見たい範囲の指定をあなたに頼む</div>
+      <div><code>capture</code>画面、ウインドウ、範囲、または前回の選択範囲</div>
+      <div><code>capture_frames</code>短い連続撮影で変化をとらえる</div>
+      <div><code>recognize_text</code>テキスト、行ごとの位置も取得可能</div>
+      <div><code>read_window_ui</code>ウインドウのボタン、入力欄、テキスト</div>
+      <div><code>show_to_user</code>画像に注釈を付けてピン留め</div>
+      <div><code>list_targets</code>ディスプレイとウインドウ</div>
+    </div>
+    <div class="ai-setup">
+      <div><b>2 ステップで接続</b><p>Clip の「設定 › 一般 › AI クライアントを許可（MCP）」をオンにして、次を実行します：</p><pre>claude mcp add clip -- /Applications/Clip.app/Contents/MacOS/Clip mcp</pre><p class="small">ほかの MCP クライアントには「MCP 設定をコピー」で得られる JSON を使います。</p></div>
+      <div><b>見るだけ、触らない</b><p>注釈付き画像をピン留めする以外、すべてのツールは読み取り専用です。クリックも入力もしません。キャプチャと認識は Mac の中で動き、スイッチはデフォルトでオフ。接続できるのはあなたのユーザアカウントだけです。</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="features" class="band">
+  <div class="wrap">
+    <p class="eyebrow center">ここで試す</p>
+    <h2 class="center">インストールする前に、すべての機能を試せます。</h2>
+    <p class="section-lead center">このデモは固定のサンプル画面で動きます。あなたの画面を読み取ったり操作したりはしません。</p>
+    <div class="tour-nav">
+      <a href="#f-region">撮影</a><a href="#f-annotate">注釈</a><a href="#f-ocr">テキスト</a><a href="#f-long">スクロール</a><a href="#f-pin">ピン</a><a href="#f-record">収録</a><a href="#ai">AI</a>
+    </div>
+
+    <article id="f-region" class="feature">
+      <div class="copy">
+        <p class="eyebrow">撮影</p>
+        <h3>囲んだところが、そのまま 1 枚に。</h3>
+        <p>⌘ を 2 回タップすると画面が止まります。範囲をドラッグするか、ウインドウにポインタを合わせて 1 回クリック。端はピクセル単位でぴったり合います。</p>
+        <p>同じ場所をまた撮るなら、L キーで前回の選択範囲を呼び出せます。</p>
+        <ul class="keys">
+          <li><kbd>⌘</kbd><kbd>⌘</kbd> で開始、もう一度でコピー</li>
+          <li><kbd>L</kbd> 前回の選択範囲</li>
+          <li><kbd>←</kbd><kbd>→</kbd> で 1 ポイントずつ微調整。端をドラッグするとルーペが出ます</li>
+        </ul>
+      </div>
+      <div class="demo" data-demo="region">
+        <div class="demo-bar"><span class="label">撮影</span>
+          <div class="demo-controls"><button class="demo-btn" data-act="sample">サンプルの範囲</button><button class="demo-btn" data-act="last">前回の選択範囲 L</button><button class="demo-btn" data-act="reset">リセット</button></div>
+        </div>
+        <div class="demo-stage" data-mock>
+          <div class="region-sel"><span class="region-size"></span><div class="region-tools"><span>▢</span><span>↗</span><span>①</span><span>T</span><span class="ok">✓</span></div></div>
+          <span class="stage-hint">画面上をドラッグして選択</span>
+        </div>
+        <div class="demo-note">サンプルのデモ · サイズは 2× ピクセルで表示</div>
+      </div>
+    </article>
+
+    <article id="f-annotate" class="feature flip">
+      <div class="copy">
+        <p class="eyebrow">注釈</p>
+        <h3>指し示せば、やりとりが一往復減る。</h3>
+        <p>矢印で指し、枠で囲み、番号で順序を示し、見せたくない部分はモザイクで隠す。コピーするまで、どの印もあとから編集できます。</p>
+        <ul class="keys">
+          <li><kbd>R</kbd> 四角形、<kbd>A</kbd> 矢印、<kbd>T</kbd> テキスト。どのツールにもキーがあります</li>
+          <li>よく使うツールはバーに、残りは「その他」にしまえます</li>
+        </ul>
+      </div>
+      <div class="demo" data-demo="annotate">
+        <div class="demo-bar"><span class="label">注釈</span>
+          <div class="demo-controls"><button class="demo-btn on" data-tool="rect">四角形</button><button class="demo-btn" data-tool="arrow">矢印</button><button class="demo-btn" data-tool="number">番号</button><button class="demo-btn" data-tool="mosaic">モザイク</button><button class="demo-btn" data-act="undo">取り消す</button></div>
+        </div>
+        <div class="demo-stage" data-mock><div class="anno-layer"><svg aria-label="注釈キャンバス"></svg></div></div>
+        <div class="demo-note">ツールを選んで画面上をドラッグ</div>
+      </div>
+    </article>
+
+    <article id="f-ocr" class="feature">
+      <div class="copy">
+        <p class="eyebrow">テキスト認識</p>
+        <h3>Vision で読めない文字も読む。</h3>
+        <p>動画の 1 コマ、選択できない PDF、送られてきた画像から文字を取り出せます。まず Apple Vision が読み、何も出てこなければ Clip の内蔵モデルがもう一度読み取ります。</p>
+        <p>どちらのエンジンも Mac の中で動きます。画像が外に出ることはありません。</p>
+      </div>
+      <div class="demo" data-demo="ocr">
+        <div class="demo-bar"><span class="label">テキスト認識</span>
+          <div class="demo-controls"><button class="demo-btn primary" data-act="run">認識</button><button class="demo-btn" data-act="copy" data-label="テキストをコピー" data-done="コピーしました">テキストをコピー</button></div>
+        </div>
+        <div class="demo-stage tall-sm">
+          <div class="ocr">
+            <div class="ocr-src">
+              <div class="ocr-frame"><div class="scene"></div>
+                <div class="ocr-line">金曜 14 時 プロダクトレビュー</div>
+                <div class="ocr-line">議題：ホームの刷新、ログインエラー</div>
+                <div class="ocr-line">会議の前にスクリーンショットを共有してください</div>
+              </div>
+              <div class="ocr-scan"></div>
+            </div>
+            <div class="ocr-out"><span class="engine">Apple Vision · デバイス上</span><div class="placeholder">「認識」を押すと読み取る様子が見られます</div></div>
+          </div>
+        </div>
+        <div class="demo-note">サンプルのデモ · 左側はテキストを選択できない画像です</div>
+      </div>
+    </article>
+
+    <article id="f-long" class="feature flip">
+      <div class="copy">
+        <p class="eyebrow">スクロールキャプチャ</p>
+        <h3>ページ全体を、スクロール 1 回で。</h3>
+        <p>長いページや会話を自分のペースでスクロールすれば、Clip がその場でつなぎ合わせます。固定ヘッダは 1 回だけ。画面ごとに繰り返されません。</p>
+      </div>
+      <div class="demo" data-demo="long">
+        <div class="demo-bar"><span class="label">スクロールキャプチャ</span>
+          <div class="demo-controls"><button class="demo-btn primary" data-act="run">スクロール開始</button></div>
+        </div>
+        <div class="demo-stage">
+          <div class="long">
+            <div class="long-view">
+              <div class="long-head">プロダクトチーム</div>
+              <div class="long-feed">
+                <div class="msg">ログインエラーの文言、確定した？</div><div class="msg me">うん、スクショ送るね</div><div class="msg">ホームのボタンが 4 px ずれてる</div><div class="msg me">午後に直します</div><div class="msg">「書き出す」のアイコンはどれにする？</div><div class="msg me">デザインの 2 番目で</div><div class="msg">金曜にリリースできる？</div><div class="msg me">できます。残り 3 件</div><div class="msg">告知を出しておきます</div><div class="msg me">ありがとう</div>
+              </div>
+            </div>
+            <div class="long-out"><div class="cap">つなぎ合わせた画像</div>
+              <div class="long-strip"><div class="long-head">プロダクトチーム</div><div class="msg">ログインエラーの文言、確定した？</div><div class="msg me">うん、スクショ送るね</div><div class="msg">ホームのボタンが 4 px ずれてる</div><div class="msg me">午後に直します</div><div class="msg">「書き出す」のアイコンはどれにする？</div><div class="msg me">デザインの 2 番目で</div><div class="msg">金曜にリリースできる？</div><div class="msg me">できます。残り 3 件</div><div class="msg">告知を出しておきます</div><div class="msg me">ありがとう</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="demo-note">サンプルのデモ · ヘッダは結果に 1 回だけ表示されます</div>
+      </div>
+    </article>
+
+    <article id="f-pin" class="feature">
+      <div class="copy">
+        <p class="eyebrow">ピン</p>
+        <h3>参考画像を、いつも目の前に。</h3>
+        <p>キャプチャをすべてのウインドウの前面にピン留めして、見ながら作業できます。クリップボードの画像も同じようにピン留めできます。</p>
+        <p>半透明にしてクリックを透過させれば、トレーシングペーパーのようにページに重ねたまま、下のウインドウで作業を続けられます。</p>
+        <ul class="keys">
+          <li><kbd>1</kbd>–<kbd>9</kbd> で不透明度 10–90%、<kbd>0</kbd> で 100% に戻す</li>
+          <li>スクロールかピンチで拡大縮小、<kbd>Esc</kbd> で閉じる</li>
+        </ul>
+      </div>
+      <div class="demo" data-demo="pin">
+        <div class="demo-bar"><span class="label">ピン</span>
+          <div class="demo-controls pin-panel">不透明度 <input type="range" min="20" max="100" step="10" value="100" aria-label="不透明度"> <span data-value>100%</span>
+            <button class="demo-btn" data-act="through" data-label="クリックを透過" data-restore="マウス操作を戻す">クリックを透過</button></div>
+        </div>
+        <div class="demo-stage" data-mock>
+          <div class="pin"><div class="pin-img"><b>デザイン · ホームのボタン</b>間隔 16、角丸 10<div class="swatches"><i style="background:#007aff"></i><i style="background:#5ac8fa"></i><i style="background:#1d1d1f"></i><i style="background:#f5f5f7"></i></div></div></div>
+          <span class="stage-hint">クリック透過がオン：ピンはクリックを受け付けません</span>
+        </div>
+        <div class="demo-note">ピンをドラッグし、不透明度を変えて、クリック透過も試してみてください</div>
+      </div>
+    </article>
+
+    <article id="f-record" class="feature flip">
+      <div class="copy">
+        <p class="eyebrow">画面収録</p>
+        <h3>10 回説明するより、1 回見せる。</h3>
+        <p>選択した範囲を MP4 で収録、またはチャットでそのまま再生できる GIF で収録できます。停止した時点で、ファイルはもうコピーされています。</p>
+        <p>「キーとクリックを表示」をオンにすると、ショートカットとクリックがすべて動画に描き込まれます。通常の文字入力は表示されないので、パスワードが映ることはありません。</p>
+      </div>
+      <div class="demo" data-demo="record">
+        <div class="demo-bar"><span class="label">画面収録</span>
+          <div class="demo-controls"><button class="demo-btn on" data-act="input">キーとクリックを表示</button><button class="demo-btn primary" data-act="run">収録</button></div>
+        </div>
+        <div class="demo-stage" data-mock>
+          <div class="rec-frame"></div>
+          <div class="rec-hud"><i></i><span data-time>00:00</span></div>
+          <div class="keycap"></div>
+          <div class="rec-toast">clip.mp4 として保存し、コピーしました</div>
+        </div>
+        <div class="demo-note">サンプルのデモ · 通常の文字入力は表示されません</div>
+      </div>
+    </article>
+
+  </div>
+</section>
+
+<section id="privacy" class="band alt">
+  <div class="wrap">
+    <p class="eyebrow center">プライバシー</p>
+    <h2 class="center">あなたの画面は、あなただけのもの。</h2>
+    <p class="section-lead center">スクリーンショットには何でも写り込みます。個人的なメッセージ、銀行の残高、まだ送っていないメール。だから Clip は、1 枚残らず Mac の中にとどめます。</p>
+    <div class="grid3">
+      <div class="card"><h3>アカウントなし、アップロードなし</h3><p>サインインもクラウドも解析もありません。キャプチャはクリップボードか、指定したフォルダに入ります。</p></div>
+      <div class="card"><h3>通信はアップデート確認時だけ</h3><p>「アップデートを確認」をクリックしたときだけ、Clip は GitHub と jsDelivr に最新バージョンを問い合わせます。それ以外はオフラインです。</p></div>
+      <div class="card"><h3>AI のアクセスはデフォルトでオフ</h3><p>MCP は Mac の中だけで通信し、接続できるのはあなたのユーザアカウントだけ。スイッチをオンにするまで、何からも呼び出せません。</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="compare" class="band">
+  <div class="wrap">
+    <p class="eyebrow center">比較</p>
+    <h2 class="center">Clip と Shottr、CleanShot X、PixPin の比較</h2>
+    <p class="section-lead center">Shottr は小さいものの収録ができません。CleanShot X は最も多機能で 35 ドル。PixPin は無料で多機能ですが、クローズドソースです。Clip は無料でオープンソース、オフラインのままです。</p>
+    <div class="table-scroll">
+      <table class="compare">
+        <thead><tr><th></th><th>Clip</th><th>Shottr</th><th>CleanShot X</th><th>PixPin</th></tr></thead>
+        <tbody>
+          <tr><td>価格</td><td>無料 · GPL-3.0</td><td>任意の金額、購入を促す表示あり</td><td>買い切り 35 ドル、または Cloud Pro で月 10 ドル</td><td>無料、任意の有料会員</td></tr>
+          <tr><td>オープンソース</td><td>対応</td><td>非対応</td><td>非対応</td><td>非対応</td></tr>
+          <tr><td>ネット接続</td><td>アップデート確認時のみ</td><td>アップデート確認、テレメトリはオフにできる</td><td>任意のクラウドアップロード</td><td>記載なし</td></tr>
+          <tr><td>画面収録</td><td>MP4 · GIF</td><td>非対応</td><td>対応</td><td>動画 · GIF</td></tr>
+          <tr><td>スクロールキャプチャ</td><td>対応</td><td>対応</td><td>対応</td><td>対応</td></tr>
+          <tr><td>テキスト認識</td><td>Vision と内蔵モデル</td><td>対応</td><td>対応</td><td>デバイス上</td></tr>
+          <tr><td>ダウンロード</td><td>15 MB</td><td>2.3 MB</td><td>48 MB</td><td>127 MB</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">2026 年 10 月 30 日に <a href="https://shottr.cc/">shottr.cc</a>、<a href="https://cleanshot.com/pricing">CleanShot の価格ページ</a>、<a href="https://pixpin.com/">pixpin.com</a> で確認。ダウンロードサイズは Homebrew がリンクしている現行の DMG によるものです。</p>
+  </div>
+</section>
+
+<section id="install" class="band alt">
+  <div class="wrap">
+    <p class="eyebrow center">はじめる</p>
+    <h2 class="center">3 ステップで使い始められます。</h2>
+    <p class="section-lead center">Clip は署名済みですが Apple の公証を受けていないため、初回起動時に一度だけ許可が必要です。</p>
+    <div class="steps">
+      <div class="step"><h3>ダウンロードしてドラッグ</h3><p><a href="https://github.com/chengffei/clip/releases/latest/download/Clip-0.10.0.dmg">Clip-0.10.0.dmg</a> をダウンロードして開き、Clip を「アプリケーション」フォルダにドラッグします。</p></div>
+      <div class="step"><h3>一度だけ許可</h3><p>Clip をダブルクリックします。「開発元を検証できません」と表示されたら「完了」をクリックし、「システム設定 › プライバシーとセキュリティ」で「このまま開く」をクリックします。または、ターミナルで次を一度実行します：</p><pre>xattr -dr com.apple.quarantine /Applications/Clip.app</pre></div>
+      <div class="step"><h3>2 つのアクセス権を許可</h3><p>⌘ のダブルタップには「アクセシビリティ」、撮影と収録には「画面収録」が必要です。どちらもシステムのダイアログで求められます。</p></div>
+    </div>
+    <p class="note">macOS 14 以降が必要です。ソースからビルドするには <a href="https://github.com/chengffei/clip#从源码构建">GitHub のガイド</a>をご覧ください。</p>
+  </div>
+</section>
+
+<section id="shortcuts" class="band">
+  <div class="wrap">
+    <p class="eyebrow center">ショートカット</p>
+    <h2 class="center">⌘⌘ で始めて、⌘⌘ で終わる。</h2>
+    <p class="section-lead center">そのほかの操作には、「設定 › ショートカット」で好きなショートカットを割り当てられます。</p>
+    <table class="keys-table">
+      <tr><td>範囲のスクリーンショット</td><td><kbd>⌘</kbd><kbd>⌘</kbd> ダブルタップ</td></tr>
+      <tr><td>クリップボードにコピー</td><td>もう一度 <kbd>⌘</kbd><kbd>⌘</kbd></td></tr>
+      <tr><td>前回の選択範囲</td><td><kbd>L</kbd></td></tr>
+      <tr><td>縦横比を切り替え</td><td><kbd>R</kbd></td></tr>
+      <tr><td>選択範囲を微調整</td><td>矢印キー、<kbd>⇧</kbd> で 10 ポイント</td></tr>
+      <tr><td>キャンセル</td><td><kbd>Esc</kbd></td></tr>
+      <tr><td>収録、OCR、ピン、フルスクリーン、カラーピッカー</td><td>設定 › ショートカット</td></tr>
+    </table>
+  </div>
+</section>
+
+<section id="faq" class="band alt">
+  <div class="wrap">
+    <p class="eyebrow center">よくある質問</p>
+    <h2 class="center">インストールする前に。</h2>
+    <div class="faq" style="margin-top:40px">
+      <details><summary>Clip でスクリーンショットを撮るには？</summary><p>⌘ キーをダブルタップします。範囲をドラッグするかウインドウをクリックし、必要なら注釈を付けて、チェックマークを押すか ⌘ をもう一度ダブルタップすればクリップボードにコピーされます。</p></details>
+      <details><summary>Clip はスクリーンショットをどこかにアップロードしますか？</summary><p>いいえ。アップロード機能も、アカウントも、テレメトリもありません。ネットに接続するのは「アップデートを確認」を選んだときだけです。スクリーンショットはクリップボードか指定したフォルダに入り、テキスト認識も Mac の中で動きます。</p></details>
+      <details><summary>「開発元を検証できません」と表示されるのはなぜ？</summary><p>Clip は署名済みですが、Apple の公証を受けていません。一度開いて警告を閉じ、「システム設定 › プライバシーとセキュリティ」で「このまま開く」をクリックしてください。必要なのは一度だけです。</p></details>
+      <details><summary>Clip に必要なアクセス権は？</summary><p>⌘ のダブルタップを検出するための「アクセシビリティ」と、画面を取り込むための「画面収録」です。どちらもシステムのダイアログで求められます。</p></details>
+      <details><summary>「キーとクリックを表示」は入力した文字も収録しますか？</summary><p>いいえ。表示するのは ⌘、⌃、⌥ を使ったショートカットと、Return、Esc、矢印キーなど名前のあるキーだけです。通常の文字入力は表示されません。このオプションはデフォルトでオフです。</p></details>
+      <details><summary>AI ツールは Clip を通してどうやって画面を見るのですか？</summary><p>「設定 › 一般」で「AI クライアントを許可（MCP）」をオンにし、コピーした設定を Claude Code などのクライアントに追加します。Clip が提供するのはスクリーンショット、ウインドウ一覧、テキスト認識だけ。すべて Mac の中で動き、クリックや入力はできません。</p></details>
+      <details><summary>Shottr、CleanShot X、PixPin との違いは？</summary><p>Clip は無料でオープンソース、ネットに接続するのはアップデートの確認時だけです。Shottr はより小さいものの画面収録ができません。CleanShot X は機能が多くクラウド共有もありますが、35 ドルです。PixPin は無料で多機能ですが、クローズドソースで 127 MB あります。</p></details>
+      <details><summary>Clip は無料ですか？</summary><p>はい。無料で、GPL-3.0 のオープンソースです。</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="band closing">
+  <div class="wrap">
+    <h2>次のスクリーンショットから、始めよう。</h2>
+    <p class="section-lead center" style="margin-bottom:32px">無料、オープンソース、オフライン。⌘ を 2 回タップすればすぐ使えます。</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="https://github.com/chengffei/clip/releases/latest/download/Clip-0.10.0.dmg">Clip 0.10.0 をダウンロード</a>
+      <a class="btn btn-secondary" href="https://github.com/chengffei/clip">GitHub で見る</a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand"><a class="brand" href="#"><img src="../images/favicon.png" width="28" height="28" alt="">Clip</a><p>⌘ を 2 回タップすれば撮れる。無料・オープンソースの Mac 用スクリーンショット、画面収録、テキスト認識。</p></div>
+      <div><h4>製品</h4><a href="#features">機能</a><a href="#privacy">プライバシー</a><a href="#compare">比較</a><a href="#install">インストール</a></div>
+      <div><h4>リソース</h4><a href="https://github.com/chengffei/clip/releases">リリースノート</a><a href="https://github.com/chengffei/clip/issues/new?labels=bug">バグを報告</a><a href="https://github.com/chengffei/clip/issues/new?labels=enhancement">機能を提案</a><a href="../llms.txt">llms.txt</a></div>
+      <div><h4>Felix のほかのアプリ</h4><a href="../../leaf/ja/">Leaf 電子書籍リーダー</a><a href="../../uptick/ja/">Uptick アプリアップデータ</a></div>
+    </div>
+    <div class="foot-legal"><span>GPL-3.0 のオープンソース · 作者 <a href="https://github.com/chengffei">Felix</a></span><span>バージョン 0.10.0 · 最終更新 <time datetime="2026-11-28">2026年11月28日</time></span></div>
+  </div>
+</footer>
+
+<script src="../assets/site.js" defer></script>
+</body>
+</html>

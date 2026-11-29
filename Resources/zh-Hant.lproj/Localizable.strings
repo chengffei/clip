@@ -1,0 +1,387 @@
+
+/* Settings */
+"settingsTitle" = "Clip 設定";
+"showMenuBarIcon" = "在選單列顯示圖像";
+"accessibilityPermission" = "輔助使用";
+"accessibilityDescription" = "用來偵測連按兩下 ⌘ Command 鍵以觸發截圖";
+"screenRecordingPermission" = "螢幕錄製";
+"screenRecordingDescription" = "用來擷取螢幕內容進行截圖";
+"launchApp" = "啟動 App";
+"launchAtLogin" = "登入時打開";
+"pinAcrossSpaces" = "釘圖跨桌面顯示";
+"pinAcrossSpacesHint" = "開啟後，新的釘圖會出現在所有桌面與全螢幕空間";
+"windowShadowToggleLabel" = "視窗截圖陰影";
+"windowShadowToggleHint" = "點選視窗截圖時自動裁出圓角，並加上 macOS 風格的陰影";
+"shadowSizeLabel" = "陰影大小";
+"windowShadowSizeHint" = "數值越大，陰影越柔和、擴散越遠，視窗看起來浮得越高";
+
+/* Screenshot shortcut */
+"shortcutHeader" = "截圖";
+"shortcutDefaultDisplay" = "連按兩下 ⌘";
+"shortcutSet" = "錄製";
+"shortcutCancel" = "取消";
+"shortcutWaiting" = "等待按鍵";
+"shortcutWaitingOrDoubleCommand" = "按下組合鍵，或連按兩下 ⌘";
+"shortcutNeedsModifierTitle" = "快速鍵需要輔助鍵";
+"shortcutNeedsModifier" = "需要組合鍵：⌘/⌥/⇧/⌃ + 其他按鍵（如 ⌘⇧8），或單獨按 F1–F12";
+"shortcutRestore" = "回復預設值";
+"quickPinShortcutHeader" = "快速釘圖";
+"quickPinShortcutDefaultDisplay" = "未設定";
+"quickPinShortcutClear" = "清除快速釘圖快速鍵";
+"pinToolbarClose" = "關閉釘圖";
+"pinToolbarCopy" = "拷貝釘圖";
+"pinToolbarDrag" = "拖移釘圖";
+"pinToolbarEdit" = "編輯釘圖";
+"pinMenuCopy" = "拷貝";
+"pinMenuEdit" = "編輯";
+"pinMenuRecognizeText" = "辨識文字";
+"pinMenuActualSize" = "實際大小";
+"pinMenuClose" = "關閉";
+"ocrPanelPin" = "保持視窗開啟";
+"ocrPanelUnpin" = "允許視窗關閉";
+
+/* Other global shortcuts */
+"textRecognitionShortcutHeader" = "文字辨識";
+"textRecognitionShortcutDefaultDisplay" = "未設定";
+"copyImageTextShortcutHeader" = "拷貝圖中文字";
+"copyImageTextShortcutDefaultDisplay" = "未設定";
+"recordShortcutHeader" = "錄影";
+"recordShortcutDefaultDisplay" = "未設定";
+"fullScreenScreenshotShortcutHeader" = "全螢幕截圖";
+"fullScreenScreenshotShortcutDefaultDisplay" = "未設定";
+"colorPickerShortcutHeader" = "取色器";
+"colorPickerShortcutDefaultDisplay" = "未設定";
+
+/* Copy-to-clipboard shortcut (editor confirm) */
+"clipboardShortcutHeader" = "拷貝到剪貼簿";
+"clipboardShortcutDefaultDisplay" = "連按兩下 ⌘";
+
+/* Save-to-file shortcut (editor save) */
+"fileSaveShortcutHeader" = "儲存為檔案";
+
+/* Shortcut conflict */
+"shortcutConflictTitle" = "快速鍵已被使用";
+"shortcutConflictScreenshot" = "這組按鍵已被截圖快速鍵使用，請換一組";
+"shortcutConflictQuickPin" = "這組按鍵已被快速釘圖快速鍵使用，請換一組";
+"shortcutConflictClipboard" = "這組按鍵已被拷貝到剪貼簿快速鍵使用，請換一組";
+"shortcutConflictFileSave" = "這組按鍵已被儲存為檔案快速鍵使用，請換一組";
+"shortcutConflictTextRecognition" = "這組按鍵已被文字辨識快速鍵使用，請換一組";
+"shortcutConflictCopyImageText" = "這組按鍵已被拷貝圖中文字快速鍵使用，請換一組";
+"shortcutConflictRecord" = "這組按鍵已被錄影快速鍵使用，請換一組";
+"shortcutConflictFullScreenScreenshot" = "這組按鍵已被全螢幕截圖快速鍵使用，請換一組";
+"shortcutConflictColorPicker" = "這組按鍵已被取色器快速鍵使用，請換一組";
+
+/* Menu bar */
+"takeScreenshot" = "截圖";
+"takeFullScreenScreenshot" = "全螢幕截圖";
+"record" = "錄影";
+"colorPicker" = "取色器";
+"settings" = "設定⋯";
+"quitApp" = "結束 Clip";
+
+/* Cursor chip */
+"dragToQuickPin" = "點一下視窗或框選區域，直接釘圖";
+"dragToScreenshot" = "點一下視窗或拖移以截圖";
+"dragToScreenshotAspectFree" = "點一下視窗或拖移以截圖 · 自由比例框選（R）";
+"dragToScreenshotAspect" = "點一下視窗或拖移以截圖 · 以 %@ 框選（R）";
+"dragToTextRecognition" = "點一下視窗或框選區域以辨識文字";
+"dragToCopyImageText" = "點一下視窗或框選區域以拷貝文字";
+"dragToRecord" = "點一下視窗或拖移以錄影";
+"dragToRecordAspectFree" = "點一下視窗或拖移以錄影 · 自由比例框選（R）";
+"dragToRecordAspect" = "點一下視窗或拖移以錄影 · 以 %@ 框選（R）";
+
+/* Toast */
+"copiedToClipboard" = "已拷貝到剪貼簿";
+"mergedLongScreenshot" = "長截圖已合併，拖移邊框調整大小，⌃⌘F 填滿螢幕";
+"scrollCaptureFinish" = "完成";
+"scrollCaptureNothingCaptured" = "沒有擷取到新內容，未產生長截圖";
+"scrollCaptureManualHint" = "在選取範圍內捲動頁面，捲完按「完成」或任意鍵";
+"pinEditExitHint" = "正在編輯釘圖，按 X 結束編輯";
+"fullScreenEditExitHint" = "正在編輯全螢幕截圖，按 X 結束編輯";
+"editSuspendedToast" = "編輯已暫存，下次截圖時繼續";
+"editSuspendedResumeToast" = "已恢復上次未完成的編輯";
+"fullScreenScreenshotFailed" = "全螢幕截圖失敗";
+"recordingSaved" = "錄影已儲存到 %@";
+"recordingSavedAndCopied" = "錄影已儲存到 %@，並已拷貝，可直接貼上";
+"recordingCancelled" = "錄影已取消";
+"recordingExportingGIF" = "正在產生 GIF";
+"recordingFailed" = "錄影失敗：%@";
+"saveRecordingPrompt" = "儲存";
+"recordingFormatLabel" = "格式";
+"recordingFormatManual" = "每次選擇";
+"recordingFormatMP4" = "MP4";
+"recordingFormatGIF" = "GIF";
+"recordingFormatChoiceTitle" = "選擇錄影格式";
+"recordingFormatChoiceMessage" = "錄影會儲存到設定中的錄影儲存位置";
+"screenshotSaved" = "截圖已儲存到 %@";
+"screenshotSaveFailed" = "截圖儲存失敗：%@";
+"recordingStop" = "停止錄影";
+"recordingPause" = "暫停";
+"recordingResume" = "繼續";
+"colorCopied" = "已拷貝顏色 %@";
+"qrCodeCopied" = "已拷貝 QR Code 內容";
+"qrCodeNotFound" = "沒有辨識到 QR Code";
+
+/* Toolbar tooltips */
+"tipRectangle" = "矩形";
+"tipEllipse" = "橢圓";
+"tipArrow" = "箭頭";
+"tipLine" = "直線";
+"tipPen" = "畫筆";
+"tipMarker" = "螢光筆";
+"tipSpotlight" = "聚光燈";
+"tipMosaic" = "馬賽克";
+"mosaicGranularity" = "馬賽克顆粒大小";
+"mosaicBlur" = "模糊";
+"mosaicBlurAmount" = "模糊程度";
+"tipEraser" = "橡皮擦";
+"tipMagnifier" = "放大鏡";
+"tipNumbered" = "編號";
+"tipText" = "文字";
+"tipQRCode" = "QR Code";
+"tipEmoji" = "表情符號";
+"tipMoreEmoji" = "更多表情符號";
+"tipMoreBeautifyPresets" = "更多美化配色";
+"tipInsertImage" = "插入圖片";
+"tipColorPicker" = "取色器";
+"tipPickedInkBottle" = "用取色器把顏色存進墨水瓶";
+"tipUndo" = "還原";
+"tipRedo" = "重做";
+"tipMoveSelection" = "移動選取範圍（未選工具時也可直接拖移選取範圍）";
+"tipScrollCapture" = "長截圖";
+"tipRotate" = "旋轉";
+"tipRotateLeft" = "向左旋轉 90°";
+"tipRotateRight" = "向右旋轉 90°";
+"tipBeautify" = "美化";
+"tipOCR" = "文字辨識";
+"tipSave" = "儲存為檔案";
+"tipPin" = "釘在螢幕上";
+"tipRecord" = "錄影";
+"tipCancel" = "取消";
+"tipConfirm" = "拷貝到剪貼簿";
+"copyQRCodeContent" = "拷貝 QR Code 內容";
+
+/* Beautify */
+"beautifyPresetTransparent" = "透明";
+"beautifyPresetPeachBlue" = "粉藍";
+"beautifyPresetMintTeal" = "薄荷青";
+"beautifyPresetPeachPink" = "桃粉";
+"beautifyPresetBluePurple" = "藍紫夢";
+"beautifyPresetWarmOrange" = "暖橘黃";
+"beautifyPresetTealPink" = "青粉";
+"beautifyPresetDeepPurple" = "深邃紫";
+"beautifyPresetNeutralGray" = "中性灰";
+"beautifyPresetWallpaper" = "桌布";
+"beautifyPresetAurora" = "極光";
+"beautifyPresetSunsetGlow" = "落日霞光";
+"beautifyPresetOceanBlue" = "海洋藍";
+"beautifyPresetLavenderMist" = "薰衣草霧";
+"beautifyPresetForestMint" = "森林薄荷";
+"beautifyPresetRoseGold" = "玫瑰金";
+"beautifyPresetMorningSky" = "晨曦天空";
+"beautifyPresetCandyPop" = "糖果色";
+"beautifyPresetCitrusGlow" = "柑橘光";
+"beautifyPresetMidnight" = "午夜藍";
+"beautifyPresetCoralBloom" = "珊瑚花";
+"beautifyPresetArcticIce" = "極地冰藍";
+"beautifyPresetSageCream" = "鼠尾草奶油";
+"beautifyPresetGraphite" = "石墨灰";
+"beautifyShadowSizeHint" = "只調整美化的陰影，邊距會隨陰影範圍自動增加";
+"textStrokeEffect" = "描邊";
+"textCalloutEffect" = "標註框";
+"textFontLabel" = "字型";
+"textFontSystemDefault" = "系統預設";
+"shapeFillEffect" = "填色";
+"shapeFillNone" = "外框";
+"shapeFillOpaque" = "填色";
+"shapeFillTranslucent" = "半透明填色";
+"shapeStyleRounded" = "圓角矩形";
+"shapeStyleHandDrawn" = "手繪";
+"arrowStyleTapered" = "實心箭頭";
+"arrowStyleDoubleEnded" = "雙向箭頭";
+"arrowStyleLine" = "線條箭頭";
+"arrowStyleDotTail" = "圓點箭頭";
+"arrowStylePlain" = "直線";
+"insertImageFromClipboard" = "從剪貼簿插入";
+"insertImageFromFile" = "從檔案插入⋯";
+"insertImageChooseFile" = "選擇圖片";
+"insertImageNoClipboardImage" = "剪貼簿中沒有圖片";
+
+/* Language */
+"languageHeader" = "語言";
+
+/* Settings tabs */
+"settingsTabGeneral" = "一般";
+"settingsTabShortcuts" = "快速鍵";
+"settingsTabPermissions" = "權限";
+"settingsTabAbout" = "關於";
+"tipMore" = "更多";
+"tipDivider" = "分隔線";
+"ocrResultBehaviorLabel" = "辨識後";
+"ocrResultBehaviorCopy" = "直接拷貝到剪貼簿";
+"ocrResultBehaviorPanel" = "打開結果面板";
+"ocrLanguageSetLabel" = "系統辨識語言";
+"ocrEngineLabel" = "辨識引擎";
+"ocrEngineAuto" = "自動（建議）";
+"ocrEngineSystem" = "只用系統辨識";
+"ocrEngineBundled" = "只用內建模型";
+"ocrEngineDescription" = "圖片不會離開這台 Mac；內建模型為 PaddleOCR v6";
+"ocrLanguageSetChineseEnglish" = "中文與英文";
+"ocrLanguageSetEastAsian" = "中、英、日、韓、繁體";
+"ocrWarmingUp" = "第一次辨識正在載入模型，之後會變快";
+"settingsTabToolbar" = "工具列";
+"settingsQuit" = "結束 Clip";
+
+"toolbarSettingsPrimaryTitle" = "工具列";
+"toolbarSettingsPrimaryHint" = "貼在選取範圍下緣的一條列。格子順序就是列上的順序；把「分隔線」拖進來就能分段，相鄰的會合併；「更多」按鈕也能拖到列上任意位置";
+"toolbarSettingsSideTitle" = "「更多」選單";
+"toolbarSettingsSideHint" = "收進列上的「更多」按鈕，點開即用。這裡的分隔線會變成選單分隔線";
+"toolbarSettingsHiddenTitle" = "隱藏的工具";
+"toolbarSettingsHiddenHint" = "拖到這裡的工具不會出現在任何地方。從這裡拖出分隔線可新增一段，拖回來即刪除";
+"toolbarSettingsFootnote" = "四向箭頭是移動選取範圍的把手；沒選工具時也可以直接拖移選取範圍";
+"toolbarSettingsShortcutHint" = "點工具即可錄製快速鍵，按右鍵清除或回復預設值；分隔線、「更多」和移動把手不設快速鍵";
+"toolbarSettingsShortcutRecording" = "請按下「%@」的新快速鍵，按 Esc 取消";
+"toolbarSettingsShortcutRecord" = "錄製快速鍵";
+"toolbarSettingsShortcutClear" = "清除快速鍵";
+"toolbarSettingsShortcutRestore" = "回復預設快速鍵";
+"toolbarSettingsShortcutResetAll" = "重置編輯器快速鍵";
+"toolbarSettingsShortcutNone" = "未設定";
+"toolbarSettingsShortcutUnavailable" = "N/A";
+"toolbarSettingsAdditionalShortcuts" = "其他編輯操作";
+"toolbarSettingsReset" = "重置為預設值";
+"editorShortcutSelect" = "選擇工具";
+"editorShortcutShapeFill" = "切換形狀填色";
+"editorShortcutConflict" = "這個快速鍵已指定給「%@」";
+"editorShortcutReserved" = "這個按鍵用於編輯器的系統操作，無法重新指定";
+
+/* About pane */
+"aboutTagline" = "選單列截圖工具";
+"aboutLicense" = "開源授權";
+"aboutSourceCode" = "原始碼";
+"aboutStarOnGitHub" = "給 Clip 一顆 Star 🌟";
+"aboutFeatureRequest" = "功能建議";
+"aboutBugReport" = "回報問題";
+"checkForUpdates" = "檢查更新⋯";
+"updateChecking" = "正在檢查更新⋯";
+"updateAvailableTitle" = "Clip %@ 已發布";
+"updateAvailableMessage" = "你正在使用 %@。可以到 GitHub 下載新版本。";
+"updateUpToDateTitle" = "已是最新版本";
+"updateUpToDateMessage" = "Clip %@ 已是最新版本。";
+"updateFailedTitle" = "無法檢查更新";
+"updateDownload" = "前往下載";
+"updateLater" = "稍後再說";
+"updateOpenReleasesPage" = "打開發布頁面";
+
+/* Quit confirmation dialog */
+"quitConfirmTitle" = "結束 Clip";
+"quitConfirmMessage" = "結束後，選單列圖像和截圖快速鍵將無法使用，需要重新啟動 Clip";
+"quitConfirmAction" = "結束";
+"quitConfirmCancel" = "取消";
+
+/* File name rules */
+"filenameRuleTitle" = "檔名規則";
+"filenameRuleSubtitle" = "控制圖片與錄影儲存時的預設檔名。副檔名會自動加上";
+"filenameRulePresetLabel" = "預設組合";
+"filenameRulePresetCustom" = "自訂";
+"filenameRulePresetShort" = "簡短";
+"filenameRulePresetCompact" = "超短連結";
+"filenameRulePresetUnique" = "避免重名";
+"filenameRulePresetCounter" = "每日計數";
+"filenameRulePresetRestore" = "回復預設值";
+"filenameRuleImageLabel" = "圖片";
+"filenameRuleRecordingLabel" = "錄影";
+"filenameRuleVariablesLabel" = "變數";
+"filenameRuleVariableDate" = "日期";
+"filenameRuleVariableTime" = "時間";
+"filenameRuleVariableDaily" = "每日編號";
+"filenameRuleVariableRandom" = "隨機碼";
+"filenameRuleVariableSize" = "尺寸";
+"filenameRulePreview" = "%@";
+
+/* Permissions — status label */
+"permissionGranted" = "已授權";
+"permissionNotGranted" = "未授權";
+
+/* OCR — result panel */
+"ocrTextHeader" = "辨識結果";
+"ocrRecognizing" = "正在辨識";
+"ocrNoText" = "沒有辨識到文字";
+"ocrCopy" = "拷貝";
+"ocrCopied" = "已拷貝";
+"ocrRetry" = "重試";
+"ocrLineCopied" = "已拷貝這一行";
+"copyImageTextCopying" = "正在拷貝";
+"copyImageTextCopied" = "已拷貝圖中文字";
+"copyImageTextNoText" = "沒有辨識到文字";
+
+/* Screenshot quality */
+"screenshotQualityTitle" = "截圖品質";
+"screenshotQualitySubtitle" = "儲存或拷貝前依所選檔位處理截圖，預設保留原圖";
+"screenshotQualitySaveLabel" = "儲存為檔案";
+"screenshotQualityClipboardLabel" = "拷貝到剪貼簿";
+"screenshotQualityOriginal" = "原圖";
+"screenshotQualityOriginalHint" = "PNG 原尺寸無損畫質，檔案最大";
+"screenshotQualityCompressed" = "壓縮";
+"screenshotQualityCompressedHint" = "保留原尺寸，在本機做 PNG 壓縮";
+"screenshotQualityCompressingSave" = "正在壓縮後儲存";
+"screenshotQualityCompressingClipboard" = "正在壓縮後拷貝";
+"screenshotCompressionFailed" = "圖片壓縮失敗";
+
+/* Save paths */
+"savePathTitle" = "儲存位置";
+"savePathSubtitle" = "設定截圖和錄影的預設儲存位置";
+"askSaveLocationLabel" = "儲存時詢問位置";
+"askSaveLocationHint" = "儲存截圖或錄影時跳出對話框選擇位置；關閉後直接存到下方的位置";
+"autoRevealSavedFilesLabel" = "儲存後在 Finder 中顯示";
+"autoRevealSavedFilesHint" = "儲存成功後，在 Finder 中選取剛存好的截圖或錄影";
+"recordingSavePathLabel" = "錄影儲存位置";
+"recordingSaveFormatSettingLabel" = "錄影格式";
+"screenshotSavePathLabel" = "截圖儲存位置";
+"savePathChoose" = "選擇";
+"savePathChooseButton" = "選擇⋯";
+"savePathReveal" = "打開";
+"chooseRecordingSavePathTitle" = "選擇錄影儲存位置";
+"chooseScreenshotSavePathTitle" = "選擇截圖儲存位置";
+
+/* Magnifier lens panel */
+"magnifierLensPanelCoordinatesLabel" = "座標";
+"magnifierLensPanelColorValueLabel" = "色碼";
+"magnifierLensPanelRgbString" = "rgb(%d, %d, %d)";
+"magnifierLensPanelCopyHint" = "拷貝顏色（C）";
+"magnifierLensPanelFormatHint" = "色碼格式（F）";
+"magnifierLensPanelAspectFree" = "自由";
+"magnifierLensPanelAspectHint" = "截圖比例（R）";
+
+/* General settings categories */
+"settingsGeneralCapture" = "截圖與釘圖";
+"settingsGeneralRecording" = "錄影";
+"settingsGeneralFiles" = "檔案與輸出";
+
+"windowCapturePreparing" = "正在準備截圖";
+
+// Configurable OCR providers
+"settingsTabOCR" = "文字辨識";
+"ocrSettingsSaved" = "設定會自動儲存，下次辨識時生效";
+
+
+"lastSelectionHint" = "上次選取範圍（L）";
+"lastSelectionUnavailable" = "上次選取範圍所在的螢幕已中斷連接";
+
+"pinClipboardShortcutHeader" = "釘選剪貼簿圖片";
+"pinClipboardShortcutDefaultDisplay" = "未設定";
+"pinClipboardNoImage" = "剪貼簿裡沒有圖片";
+"shortcutConflictPinClipboard" = "這組按鍵已被釘選剪貼簿圖片快速鍵使用，請換一組";
+"pinRestoreMouse" = "恢復釘圖的滑鼠操作";
+"pinMenuOpacity" = "不透明度";
+"pinMenuClickThrough" = "滑鼠穿透";
+"pinClickThroughOn" = "已開啟滑鼠穿透，可到選單列的 Clip 圖像恢復";
+"recordingShowsInput" = "顯示按鍵與點按";
+"recordingShowsInputHint" = "在錄影中畫出滑鼠點按和快速鍵。一般打字不顯示";
+"mcpEnabledTitle" = "允許 AI 用戶端呼叫（MCP）";
+"mcpEnabledHint" = "Claude Code 等可以截圖、讀取視窗列表、辨識文字。只在本機執行，不連網";
+"mcpCopyConfig" = "拷貝 MCP 設定";
+"mcpConfigCopied" = "已拷貝 MCP 設定";
+"mcpReadUITitle" = "允許 AI 讀取視窗介面結構";
+"mcpReadUIHint" = "AI 能讀出視窗裡的按鈕、輸入欄位和文字，比辨識截圖更準確。密碼欄位的內容不會讀出";
+"mcpFrameForAI" = "AI 請你框選：框好後連按兩下 ⌘ 傳給它，按 Esc 取消";
+"mcpSentToAI" = "已傳給 AI";

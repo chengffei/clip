@@ -1,0 +1,545 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clip — Mac 截圖、錄影與文字辨識工具</title>
+<meta name="description" content="Clip 是免費開源的 Mac 截圖工具。連按兩下 ⌘ 截圖、標註、錄成 MP4 或 GIF，或拷貝圖中文字。內建 MCP，讓 Claude 等 AI 看你的螢幕。所有內容都留在你的 Mac 上。需要 macOS 14。">
+<link rel="canonical" href="https://chengffei.github.io/clip/zh-hant/">
+<link rel="alternate" hreflang="en" href="https://chengffei.github.io/clip/">
+<link rel="alternate" hreflang="zh-Hans" href="https://chengffei.github.io/clip/zh/">
+<link rel="alternate" hreflang="zh-Hant" href="https://chengffei.github.io/clip/zh-hant/">
+<link rel="alternate" hreflang="ja" href="https://chengffei.github.io/clip/ja/">
+<link rel="alternate" hreflang="ko" href="https://chengffei.github.io/clip/ko/">
+<link rel="alternate" hreflang="fr" href="https://chengffei.github.io/clip/fr/">
+<link rel="alternate" hreflang="de" href="https://chengffei.github.io/clip/de/">
+<link rel="alternate" hreflang="es" href="https://chengffei.github.io/clip/es/">
+<link rel="alternate" hreflang="x-default" href="https://chengffei.github.io/clip/">
+<link rel="alternate" type="text/plain" title="llms.txt" href="https://chengffei.github.io/clip/llms.txt">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Clip">
+<meta property="og:url" content="https://chengffei.github.io/clip/zh-hant/">
+<meta property="og:title" content="Clip — Mac 截圖、錄影與文字辨識工具">
+<meta property="og:description" content="按兩下 ⌘，截圖就到手。免費開源的 Mac 截圖、螢幕錄影和文字辨識工具，內建 MCP 讓 AI 看你的螢幕，全部在本機完成。">
+<meta property="og:image" content="https://chengffei.github.io/clip/images/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Clip 截圖介面：一個選取範圍和一條工具列">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:locale:alternate" content="ja_JP">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="fr_FR">
+<meta property="og:locale:alternate" content="de_DE">
+<meta property="og:locale:alternate" content="es_ES">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Clip — Mac 截圖、錄影與文字辨識工具">
+<meta name="twitter:description" content="按兩下 ⌘，截圖就到手。免費開源的 Mac 截圖、螢幕錄影和文字辨識工具，內建 MCP 讓 AI 看你的螢幕，全部在本機完成。">
+<meta name="twitter:image" content="https://chengffei.github.io/clip/images/og.png">
+<link rel="icon" type="image/png" sizes="64x64" href="../images/favicon.png">
+<link rel="apple-touch-icon" href="../images/apple-touch-icon.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Clip",
+  "description": "免費開源的 Mac 截圖工具，支援標註、區域錄影和本機文字辨識，內建 MCP 伺服器，讓 Claude 等 AI 用戶端截圖、辨識文字、讀取視窗結構。從不上傳任何內容，也不收集資料。",
+  "applicationCategory": "UtilitiesApplication",
+  "applicationSubCategory": "截圖工具",
+  "operatingSystem": "macOS 14 或更新版本",
+  "softwareVersion": "0.10.0",
+  "dateModified": "2026-11-28",
+  "downloadUrl": "https://github.com/chengffei/clip/releases/latest/download/Clip-0.10.0.dmg",
+  "inLanguage": "zh-Hant",
+  "url": "https://chengffei.github.io/clip/zh-hant/",
+  "screenshot": "https://chengffei.github.io/clip/images/hero.png",
+  "image": "https://chengffei.github.io/clip/images/icon.png",
+  "license": "https://www.gnu.org/licenses/gpl-3.0.html",
+  "isAccessibleForFree": true,
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  },
+  "author": {
+    "@type": "Person",
+    "name": "Felix",
+    "url": "https://github.com/chengffei"
+  },
+  "codeRepository": "https://github.com/chengffei/clip"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "inLanguage": "zh-Hant",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "怎麼用 Clip 截圖？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "連按兩下 ⌘ 鍵。拖出一個區域或點一下視窗，想標註就標註。然後按勾勾，或再連按兩下 ⌘，拷貝到剪貼簿。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Clip 會把截圖上傳到別處嗎？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "不會。Clip 不上傳，不用帳號，不收集資料。只在你按「檢查更新」時連網。截圖進剪貼簿或你選的資料夾，文字辨識在本機執行。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "為什麼 macOS 提示無法驗證開發者？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Clip 已簽署，但沒有經過 Apple 公證。先打開一次並關掉提示，再到「系統設定 › 隱私權與安全性」按「強制打開」。只需操作一次。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Clip 需要哪些權限？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "「輔助使用」，用來偵測連按兩下 ⌘；「螢幕錄製」，用來擷取螢幕。Clip 會透過系統提示申請這兩項。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "「顯示按鍵與點按」會把我打的字錄進去嗎？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "不會。只顯示帶 ⌘、⌃、⌥ 的快速鍵，以及 Return、Esc、方向鍵這類按鍵，一般打字一律不顯示。這個選項預設關閉。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "AI 工具怎麼透過 Clip 看螢幕？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "在「設定 › 一般」打開「允許 AI 用戶端呼叫（MCP）」，再把拷貝好的設定加到 Claude Code 等用戶端。Clip 只提供截圖、視窗列表和文字辨識，都在本機完成，不能點按或打字。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Clip 和 Shottr、CleanShot X、PixPin 有什麼不同？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Clip 免費、開源，只在檢查更新時連網。Shottr 更小，但不能錄影。CleanShot X 功能更多，附雲端分享，售價 35 美元。PixPin 免費且功能更多，但不開源，安裝檔 127 MB。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Clip 免費嗎？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "免費。Clip 以 GPL-3.0 授權免費開源。"
+      }
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "HowTo",
+  "name": "如何在 Mac 上安裝 Clip",
+  "inLanguage": "zh-Hant",
+  "step": [
+    {
+      "@type": "HowToStep",
+      "name": "取得 App",
+      "text": "下載 Clip-0.10.0.dmg，打開後把 Clip 拖進「應用程式」。"
+    },
+    {
+      "@type": "HowToStep",
+      "name": "先打開一次",
+      "text": "按兩下 Clip。macOS 提示無法驗證開發者時，按「完成」，再到「系統設定 › 隱私權與安全性」按「強制打開」。"
+    },
+    {
+      "@type": "HowToStep",
+      "name": "允許兩項權限",
+      "text": "「輔助使用」用於偵測連按 ⌘，「螢幕錄製」用於截圖。Clip 會透過系統提示申請。"
+    }
+  ]
+}
+</script>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+
+<template id="mock-window">
+  <div class="mock" aria-hidden="true">
+    <div class="mock-title"><i></i><i></i><i></i>發布清單.md</div>
+    <div class="mock-body">
+      <div class="mock-side"><div>收件匣</div><div class="sel">發布清單</div><div>設計審查</div><div>週報</div></div>
+      <div class="mock-main">
+        <h4>週五的版本，還差三件事</h4>
+        <p>截一張圖，比打一段字說得清楚。</p>
+        <ul><li>首頁按鈕間距對齊設計稿</li><li>登入頁的錯誤訊息</li><li>匯出按鈕的圖示</li></ul>
+        <div class="mock-chart"><span style="height:40%"></span><span style="height:65%"></span><span style="height:50%"></span><span style="height:85%"></span><span style="height:70%"></span><span style="height:95%"></span></div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<nav class="top">
+  <div class="wrap">
+    <a class="brand" href="#"><img src="../images/favicon.png" width="28" height="28" alt="">Clip</a>
+    <div class="nav-links">
+      <a class="hide-sm" href="#ai">AI 看螢幕</a>
+      <a class="hide-sm" href="#features">功能</a>
+      <a class="hide-sm" href="#privacy">隱私</a>
+      <a class="hide-sm" href="#compare">比較</a>
+      <a class="hide-sm" href="#faq">常見問題</a>
+      <a class="hide-sm" href="https://github.com/chengffei/clip">GitHub</a>
+      <details class="langs"><summary class="lang-toggle" aria-label="Language">繁體中文</summary><div class="langs-menu"><a href="../" hreflang="en" lang="en">English</a><a href="../zh/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a><a href="../ja/" hreflang="ja" lang="ja">日本語</a><a href="../ko/" hreflang="ko" lang="ko">한국어</a><a href="../fr/" hreflang="fr" lang="fr">Français</a><a href="../de/" hreflang="de" lang="de">Deutsch</a><a href="../es/" hreflang="es" lang="es">Español</a></div></details>
+      <a class="nav-cta" href="https://github.com/chengffei/clip/releases/latest/download/Clip-0.10.0.dmg">下載</a>
+    </div>
+  </div>
+</nav>
+
+<main>
+
+<header class="hero">
+  <img class="icon" src="../images/icon-256.png" width="112" height="112" alt="Clip App 圖示">
+  <p class="eyebrow">免費開源的 Mac 截圖與螢幕錄影工具</p>
+  <h1>按兩下 ⌘，<br>截圖就到手。</h1>
+  <p class="lead">截圖、標註、長截圖、錄影、辨識文字，都從同一個手勢開始。全程在你的 Mac 上完成，不用登入，不上傳。</p>
+  <div class="actions">
+    <a class="btn btn-primary" href="https://github.com/chengffei/clip/releases/latest/download/Clip-0.10.0.dmg">下載 Clip</a>
+    <a class="btn btn-secondary" href="#features">看看它能做什麼</a>
+  </div>
+  <a class="ai-pill" href="#ai"><span>新</span>讓 Claude 透過 Clip 看你的螢幕 →</a>
+  <p class="meta">免費開源 · macOS 14 或更新版本 · Apple silicon 與 Intel · 版本 0.10.0</p>
+  <div class="wrap" style="margin-top:56px">
+    <div class="shot">
+      <img src="../images/hero.png" width="2400" height="1260" alt="Clip 截圖介面：藍色選框帶圓形控點、尺寸標籤，下方一條工具列" loading="eager">
+    </div>
+  </div>
+  <div class="proof">
+    <div><b>約 15 MB</b>原生 AppKit</div>
+    <div><b>0 次上傳</b>只在檢查更新時連網</div>
+    <div><b>雙引擎</b>文字辨識</div>
+    <div><b>GPL-3.0</b>程式碼全部公開</div>
+  </div>
+</header>
+
+<section id="ai" class="band alt ai-band">
+  <div class="wrap">
+    <p class="eyebrow center">Clip × AI</p>
+    <h2 class="center">讓 AI 看見你看到的。</h2>
+    <p class="section-lead center">Clip 內建 MCP 伺服器。Claude Code 這類 AI 工具可以直接取用你剛截的圖、請你框出要看的地方、讀懂視窗裡的按鈕和文字，再把問題圈出來釘給你看。不用再截圖、儲存、拖進對話框。</p>
+    <div class="ai-grid">
+      <div class="ai-uses">
+        <div class="ai-use"><b>「看我剛截的圖」</b><p>你照常按兩下 ⌘ 截圖、標註。AI 拿到的就是這張，連你畫的箭頭一起。</p></div>
+        <div class="ai-use"><b>「我框給你看」</b><p>AI 需要看哪裡，就叫出 Clip 的截圖畫面，由你來框選。比讓它猜座標更準，也不會多截到隱私內容。</p></div>
+        <div class="ai-use"><b>「哪裡不對，圈出來」</b><p>AI 在截圖上畫框、箭頭和文字，釘在你的螢幕上，可以直接轉給同事。</p></div>
+        <div class="ai-use"><b>「讀一下這個視窗」</b><p>直接讀出按鈕、輸入欄位和文字的位置，比辨識截圖更準，也比圖片省下大量資料量。密碼欄位永遠不讀。</p></div>
+      </div>
+      <div class="demo" data-demo="ai">
+        <div class="demo-bar"><span class="label">Claude Code</span>
+          <div class="demo-controls"><button class="demo-btn" data-act="run">重播</button></div>
+        </div>
+        <div class="demo-stage tall-sm">
+          <div class="term">
+            <div class="row you" data-delay="300">› 看我剛截的圖，這個對話框哪裡不對？</div>
+            <div class="row tool">● clip.get_latest_capture</div>
+            <div class="row"><span class="thumb"></span></div>
+            <div class="row" data-delay="900">右上角的關閉按鈕被裁掉一半，標題下方的間距也比設計稿大 8 px。我在圖上標出來了。</div>
+            <div class="row tool">● clip.show_to_user  2 處標註</div>
+            <div class="row dim">  已釘到你的螢幕</div>
+          </div>
+        </div>
+        <div class="demo-note">範例對話 · Clip 提供截圖、文字與標註，回答來自你的 AI 用戶端</div>
+      </div>
+    </div>
+    <div class="ai-tools">
+      <div><code>get_latest_capture</code>你剛截的圖，以及之前的 9 張</div>
+      <div><code>capture_interactive</code>請你框選要看的地方</div>
+      <div><code>capture</code>截螢幕、視窗、區域或上次選取範圍</div>
+      <div><code>capture_frames</code>連拍幾張，捕捉畫面變化</div>
+      <div><code>recognize_text</code>辨識文字，可附每行位置</div>
+      <div><code>read_window_ui</code>讀取視窗裡的按鈕、欄位和文字</div>
+      <div><code>show_to_user</code>在圖上標出重點，釘給你看</div>
+      <div><code>list_targets</code>列出螢幕和視窗</div>
+    </div>
+    <div class="ai-setup">
+      <div><b>兩步接上</b><p>在 Clip 的「設定 › 一般」打開「允許 AI 用戶端呼叫（MCP）」，再執行：</p><pre>claude mcp add clip -- /Applications/Clip.app/Contents/MacOS/Clip mcp</pre><p class="small">其他 MCP 用戶端使用「拷貝 MCP 設定」得到的 JSON。</p></div>
+      <div><b>只看，不動手</b><p>除了把標註圖釘給你，所有工具都是唯讀，不能點按或打字。截圖和辨識都在本機完成，開關預設關閉，只有你的使用者帳號能連接。</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="features" class="band">
+  <div class="wrap">
+    <p class="eyebrow center">動手試試</p>
+    <h2 class="center">每個功能，都能在這裡先試用。</h2>
+    <p class="section-lead center">下面的示範使用固定的範例畫面，不會讀取或操作你的螢幕。</p>
+    <div class="tour-nav">
+      <a href="#f-region">區域截圖</a><a href="#f-annotate">標註</a><a href="#f-ocr">辨識文字</a><a href="#f-long">長截圖</a><a href="#f-pin">釘圖</a><a href="#f-record">錄影</a><a href="#ai">AI 看螢幕</a>
+    </div>
+
+    <article id="f-region" class="feature">
+      <div class="copy">
+        <p class="eyebrow">區域截圖</p>
+        <h3>框到哪裡，就截到哪裡。</h3>
+        <p>按兩下 ⌘，螢幕當場定格。拖出選取範圍，或把指標移到視窗上點一下，邊緣精確到像素。</p>
+        <p>同一塊區域要反覆截，按 L 就能套用上次的選取範圍。</p>
+        <ul class="keys">
+          <li><kbd>⌘</kbd><kbd>⌘</kbd> 開始截圖，再按一次拷貝</li>
+          <li><kbd>L</kbd> 上次選取範圍</li>
+          <li><kbd>←</kbd><kbd>→</kbd> 逐點微調，拖移邊緣時會出現放大鏡</li>
+        </ul>
+      </div>
+      <div class="demo" data-demo="region">
+        <div class="demo-bar"><span class="label">區域截圖</span>
+          <div class="demo-controls"><button class="demo-btn" data-act="sample">範例選取範圍</button><button class="demo-btn" data-act="last">上次選取範圍 L</button><button class="demo-btn" data-act="reset">重置</button></div>
+        </div>
+        <div class="demo-stage" data-mock>
+          <div class="region-sel"><span class="region-size"></span><div class="region-tools"><span>▢</span><span>↗</span><span>①</span><span>T</span><span class="ok">✓</span></div></div>
+          <span class="stage-hint">在畫面上拖出一個選取範圍</span>
+        </div>
+        <div class="demo-note">範例示範 · 尺寸以 2 倍像素顯示</div>
+      </div>
+    </article>
+
+    <article id="f-annotate" class="feature flip">
+      <div class="copy">
+        <p class="eyebrow">標註</p>
+        <h3>指出重點，少一輪來回。</h3>
+        <p>箭頭指位置，方框圈範圍，編號排步驟，馬賽克遮住不該露出的資訊。拷貝之前，每一筆都還能改。</p>
+        <ul class="keys">
+          <li><kbd>R</kbd> 矩形、<kbd>A</kbd> 箭頭、<kbd>T</kbd> 文字，每個工具都有單鍵</li>
+          <li>常用工具留在工具列，其餘收進「更多」</li>
+        </ul>
+      </div>
+      <div class="demo" data-demo="annotate">
+        <div class="demo-bar"><span class="label">標註</span>
+          <div class="demo-controls"><button class="demo-btn on" data-tool="rect">矩形</button><button class="demo-btn" data-tool="arrow">箭頭</button><button class="demo-btn" data-tool="number">編號</button><button class="demo-btn" data-tool="mosaic">馬賽克</button><button class="demo-btn" data-act="undo">還原</button></div>
+        </div>
+        <div class="demo-stage" data-mock><div class="anno-layer"><svg aria-label="標註畫布"></svg></div></div>
+        <div class="demo-note">選一個工具，在畫面上拖移</div>
+      </div>
+    </article>
+
+    <article id="f-ocr" class="feature">
+      <div class="copy">
+        <p class="eyebrow">文字辨識</p>
+        <h3>Vision 認不出的，它也認得出。</h3>
+        <p>影片裡的一格畫面、選不到文字的 PDF、別人傳來的圖片，都能把字取出來。Apple Vision 先讀，讀不出來再由 Clip 的內建模型試一次。</p>
+        <p>兩個引擎都在本機執行，圖片不會離開你的 Mac。</p>
+      </div>
+      <div class="demo" data-demo="ocr">
+        <div class="demo-bar"><span class="label">文字辨識</span>
+          <div class="demo-controls"><button class="demo-btn primary" data-act="run">辨識</button><button class="demo-btn" data-act="copy" data-label="拷貝文字" data-done="已拷貝">拷貝文字</button></div>
+        </div>
+        <div class="demo-stage tall-sm">
+          <div class="ocr">
+            <div class="ocr-src">
+              <div class="ocr-frame"><div class="scene"></div>
+                <div class="ocr-line">週五 14:00 產品審查</div>
+                <div class="ocr-line">議題：首頁改版與登入錯誤</div>
+                <div class="ocr-line">會前請把截圖貼到群組</div>
+              </div>
+              <div class="ocr-scan"></div>
+            </div>
+            <div class="ocr-out"><span class="engine">Apple Vision · 本機</span><div class="placeholder">按「辨識」看辨識過程</div></div>
+          </div>
+        </div>
+        <div class="demo-note">範例示範 · 左邊是一張無法選取文字的圖片</div>
+      </div>
+    </article>
+
+    <article id="f-long" class="feature flip">
+      <div class="copy">
+        <p class="eyebrow">長截圖</p>
+        <h3>整頁內容，捲一遍就截下來。</h3>
+        <p>長網頁、長聊天紀錄，照自己的節奏往下捲，Clip 邊捲邊拼。固定在頂端的標題列只出現一次，不會每段重複。</p>
+      </div>
+      <div class="demo" data-demo="long">
+        <div class="demo-bar"><span class="label">長截圖</span>
+          <div class="demo-controls"><button class="demo-btn primary" data-act="run">開始捲動</button></div>
+        </div>
+        <div class="demo-stage">
+          <div class="long">
+            <div class="long-view">
+              <div class="long-head">產品群組</div>
+              <div class="long-feed">
+                <div class="msg">登入頁的錯誤訊息定了嗎？</div><div class="msg me">定了，我截個圖給你</div><div class="msg">首頁按鈕間距還差 4 px</div><div class="msg me">好，下午改</div><div class="msg">匯出按鈕換哪個圖示？</div><div class="msg me">用設計稿裡第二個</div><div class="msg">週五能發版嗎？</div><div class="msg me">可以，清單還剩三項</div><div class="msg">那我先發公告</div><div class="msg me">收到</div>
+              </div>
+            </div>
+            <div class="long-out"><div class="cap">拼好的長圖</div>
+              <div class="long-strip"><div class="long-head">產品群組</div><div class="msg">登入頁的錯誤訊息定了嗎？</div><div class="msg me">定了，我截個圖給你</div><div class="msg">首頁按鈕間距還差 4 px</div><div class="msg me">好，下午改</div><div class="msg">匯出按鈕換哪個圖示？</div><div class="msg me">用設計稿裡第二個</div><div class="msg">週五能發版嗎？</div><div class="msg me">可以，清單還剩三項</div><div class="msg">那我先發公告</div><div class="msg me">收到</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="demo-note">範例示範 · 標題列在長圖裡只出現一次</div>
+      </div>
+    </article>
+
+    <article id="f-pin" class="feature">
+      <div class="copy">
+        <p class="eyebrow">釘圖</p>
+        <h3>參考圖，一直浮在眼前。</h3>
+        <p>把截圖釘在所有視窗上方，邊看邊做，不用來回切換。剪貼簿裡的圖片也能直接釘上去。</p>
+        <p>調成半透明再開啟滑鼠穿透，就能像描圖紙一樣蓋在頁面上，點按照常落到下面的視窗。</p>
+        <ul class="keys">
+          <li><kbd>1</kbd>–<kbd>9</kbd> 不透明度 10%–90%，<kbd>0</kbd> 回到 100%</li>
+          <li>捲動或雙指縮放，<kbd>Esc</kbd> 關閉</li>
+        </ul>
+      </div>
+      <div class="demo" data-demo="pin">
+        <div class="demo-bar"><span class="label">釘圖</span>
+          <div class="demo-controls pin-panel">不透明度 <input type="range" min="20" max="100" step="10" value="100" aria-label="不透明度"> <span data-value>100%</span>
+            <button class="demo-btn" data-act="through" data-label="滑鼠穿透" data-restore="恢復滑鼠">滑鼠穿透</button></div>
+        </div>
+        <div class="demo-stage" data-mock>
+          <div class="pin"><div class="pin-img"><b>設計稿 · 首頁按鈕</b>間距 16，圓角 10<div class="swatches"><i style="background:#007aff"></i><i style="background:#5ac8fa"></i><i style="background:#1d1d1f"></i><i style="background:#f5f5f7"></i></div></div></div>
+          <span class="stage-hint">滑鼠穿透已開啟：釘圖不再接收點按</span>
+        </div>
+        <div class="demo-note">拖移釘圖、調整不透明度，再試試滑鼠穿透</div>
+      </div>
+    </article>
+
+    <article id="f-record" class="feature flip">
+      <div class="copy">
+        <p class="eyebrow">螢幕錄影</p>
+        <h3>示範一遍，比解釋十次清楚。</h3>
+        <p>把框好的區域錄成 MP4，或錄成能在聊天裡直接播放的 GIF。停止錄影時檔案已經拷貝好，直接貼上即可。</p>
+        <p>打開「顯示按鍵與點按」，快速鍵和每次點按都會畫進影片。一般打字不顯示，密碼不會被錄進去。</p>
+      </div>
+      <div class="demo" data-demo="record">
+        <div class="demo-bar"><span class="label">螢幕錄影</span>
+          <div class="demo-controls"><button class="demo-btn on" data-act="input">顯示按鍵與點按</button><button class="demo-btn primary" data-act="run">開始錄影</button></div>
+        </div>
+        <div class="demo-stage" data-mock>
+          <div class="rec-frame"></div>
+          <div class="rec-hud"><i></i><span data-time>00:00</span></div>
+          <div class="keycap"></div>
+          <div class="rec-toast">已儲存為 clip.mp4，並已拷貝</div>
+        </div>
+        <div class="demo-note">範例示範 · 一般打字不會顯示</div>
+      </div>
+    </article>
+
+  </div>
+</section>
+
+<section id="privacy" class="band alt">
+  <div class="wrap">
+    <p class="eyebrow center">隱私</p>
+    <h2 class="center">你的螢幕，只屬於你。</h2>
+    <p class="section-lead center">截圖裡什麼都可能有：私訊、銀行餘額、還沒寄出的郵件。所以 Clip 把每一張都留在你的 Mac 上。</p>
+    <div class="grid3">
+      <div class="card"><h3>不用登入，不上傳</h3><p>沒有帳號，沒有雲端，沒有分析統計。截圖只會進剪貼簿，或你選的資料夾。</p></div>
+      <div class="card"><h3>只在檢查更新時連網</h3><p>你按「檢查更新」時，Clip 才會向 GitHub 和 jsDelivr 查詢最新版本。其餘時間完全離線。</p></div>
+      <div class="card"><h3>AI 存取預設關閉</h3><p>MCP 只在本機通訊，只有你的使用者帳號能連接。在你打開開關之前，任何程式都呼叫不了。</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="compare" class="band">
+  <div class="wrap">
+    <p class="eyebrow center">比較</p>
+    <h2 class="center">Clip 與 Shottr、CleanShot X、PixPin 比較</h2>
+    <p class="section-lead center">Shottr 小巧，但不能錄影。CleanShot X 功能最齊全，售價 35 美元。PixPin 免費、功能多，但不開源。Clip 免費、開源，平時不連網。</p>
+    <div class="table-scroll">
+      <table class="compare">
+        <thead><tr><th></th><th>Clip</th><th>Shottr</th><th>CleanShot X</th><th>PixPin</th></tr></thead>
+        <tbody>
+          <tr><td>價格</td><td>免費 · GPL-3.0</td><td>隨意付費，會提示購買</td><td>一次買斷 35 美元，或 Cloud Pro 每月 10 美元</td><td>免費，可選購會員</td></tr>
+          <tr><td>開源</td><td>是</td><td>否</td><td>否</td><td>否</td></tr>
+          <tr><td>連網</td><td>只在檢查更新時</td><td>檢查更新；可關閉的使用統計</td><td>可選的雲端上傳</td><td>未說明</td></tr>
+          <tr><td>螢幕錄影</td><td>MP4 · GIF</td><td>否</td><td>是</td><td>影片 · GIF</td></tr>
+          <tr><td>長截圖</td><td>是</td><td>是</td><td>是</td><td>是</td></tr>
+          <tr><td>文字辨識</td><td>Vision 加內建模型</td><td>是</td><td>是</td><td>本機</td></tr>
+          <tr><td>安裝檔</td><td>15 MB</td><td>2.3 MB</td><td>48 MB</td><td>127 MB</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">2026 年 10 月 30 日核對 <a href="https://shottr.cc/">shottr.cc</a>、<a href="https://cleanshot.com/pricing">CleanShot 價格頁</a>與 <a href="https://pixpin.com/">pixpin.com</a>。安裝檔大小以 Homebrew 連結的目前 DMG 為準。</p>
+  </div>
+</section>
+
+<section id="install" class="band alt">
+  <div class="wrap">
+    <p class="eyebrow center">開始使用</p>
+    <h2 class="center">三步驟裝好。</h2>
+    <p class="section-lead center">Clip 已簽署，但沒有經過 Apple 公證，第一次打開時需要手動允許一次。</p>
+    <div class="steps">
+      <div class="step"><h3>下載並拖進「應用程式」</h3><p>下載 <a href="https://github.com/chengffei/clip/releases/latest/download/Clip-0.10.0.dmg">Clip-0.10.0.dmg</a>，打開後把 Clip 拖進「應用程式」。</p></div>
+      <div class="step"><h3>允許打開一次</h3><p>按兩下 Clip，系統提示無法驗證開發者時按「完成」，再到「系統設定 › 隱私權與安全性」按「強制打開」。也可以在「終端機」執行一次：</p><pre>xattr -dr com.apple.quarantine /Applications/Clip.app</pre></div>
+      <div class="step"><h3>允許兩項權限</h3><p>「輔助使用」用於偵測連按 ⌘，「螢幕錄製」用於截圖和錄影。Clip 會透過系統提示申請。</p></div>
+    </div>
+    <p class="note">需要 macOS 14 或更新版本。想從原始碼建置，請看 <a href="https://github.com/chengffei/clip#从源码构建">GitHub 上的說明</a>。</p>
+  </div>
+</section>
+
+<section id="shortcuts" class="band">
+  <div class="wrap">
+    <p class="eyebrow center">快速鍵</p>
+    <h2 class="center">從 ⌘⌘ 開始，到 ⌘⌘ 結束。</h2>
+    <p class="section-lead center">其他功能都能在「設定 › 快速鍵」裡設定自己的組合。</p>
+    <table class="keys-table">
+      <tr><td>區域截圖</td><td><kbd>⌘</kbd><kbd>⌘</kbd> 連按兩下</td></tr>
+      <tr><td>拷貝到剪貼簿</td><td>再按 <kbd>⌘</kbd><kbd>⌘</kbd></td></tr>
+      <tr><td>套用上次選取範圍</td><td><kbd>L</kbd></td></tr>
+      <tr><td>切換截圖比例</td><td><kbd>R</kbd></td></tr>
+      <tr><td>微調選取範圍</td><td>方向鍵，<kbd>⇧</kbd> 一次 10 點</td></tr>
+      <tr><td>取消</td><td><kbd>Esc</kbd></td></tr>
+      <tr><td>錄影、文字辨識、釘圖、全螢幕、取色</td><td>設定 › 快速鍵</td></tr>
+    </table>
+  </div>
+</section>
+
+<section id="faq" class="band alt">
+  <div class="wrap">
+    <p class="eyebrow center">常見問題</p>
+    <h2 class="center">安裝之前，你可能想知道。</h2>
+    <div class="faq" style="margin-top:40px">
+      <details><summary>怎麼用 Clip 截圖？</summary><p>連按兩下 ⌘ 鍵。拖出一個區域或點一下視窗，想標註就標註。然後按勾勾，或再連按兩下 ⌘，拷貝到剪貼簿。</p></details>
+      <details><summary>Clip 會把截圖上傳到別處嗎？</summary><p>不會。Clip 不上傳，不用帳號，不收集資料。只在你按「檢查更新」時連網。截圖進剪貼簿或你選的資料夾，文字辨識在本機執行。</p></details>
+      <details><summary>為什麼 macOS 提示無法驗證開發者？</summary><p>Clip 已簽署，但沒有經過 Apple 公證。先打開一次並關掉提示，再到「系統設定 › 隱私權與安全性」按「強制打開」。只需操作一次。</p></details>
+      <details><summary>Clip 需要哪些權限？</summary><p>「輔助使用」，用來偵測連按兩下 ⌘；「螢幕錄製」，用來擷取螢幕。Clip 會透過系統提示申請這兩項。</p></details>
+      <details><summary>「顯示按鍵與點按」會把我打的字錄進去嗎？</summary><p>不會。只顯示帶 ⌘、⌃、⌥ 的快速鍵，以及 Return、Esc、方向鍵這類按鍵，一般打字一律不顯示。這個選項預設關閉。</p></details>
+      <details><summary>AI 工具怎麼透過 Clip 看螢幕？</summary><p>在「設定 › 一般」打開「允許 AI 用戶端呼叫（MCP）」，再把拷貝好的設定加到 Claude Code 等用戶端。Clip 只提供截圖、視窗列表和文字辨識，都在本機完成，不能點按或打字。</p></details>
+      <details><summary>Clip 和 Shottr、CleanShot X、PixPin 有什麼不同？</summary><p>Clip 免費、開源，只在檢查更新時連網。Shottr 更小，但不能錄影。CleanShot X 功能更多，附雲端分享，售價 35 美元。PixPin 免費且功能更多，但不開源，安裝檔 127 MB。</p></details>
+      <details><summary>Clip 免費嗎？</summary><p>免費。Clip 以 GPL-3.0 授權免費開源。</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="band closing">
+  <div class="wrap">
+    <h2>從下一張截圖開始。</h2>
+    <p class="section-lead center" style="margin-bottom:32px">免費、開源、不連網。按兩下 ⌘ 就能用。</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="https://github.com/chengffei/clip/releases/latest/download/Clip-0.10.0.dmg">下載 Clip 0.10.0</a>
+      <a class="btn btn-secondary" href="https://github.com/chengffei/clip">在 GitHub 上查看</a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand"><a class="brand" href="#"><img src="../images/favicon.png" width="28" height="28" alt="">Clip</a><p>按兩下 ⌘，截圖就到手。免費開源的 Mac 截圖、錄影與文字辨識工具。</p></div>
+      <div><h4>產品</h4><a href="#features">功能</a><a href="#privacy">隱私</a><a href="#compare">比較</a><a href="#install">安裝</a></div>
+      <div><h4>資源</h4><a href="https://github.com/chengffei/clip/releases">更新紀錄</a><a href="https://github.com/chengffei/clip/issues/new?labels=bug">回報問題</a><a href="https://github.com/chengffei/clip/issues/new?labels=enhancement">功能建議</a><a href="../llms.txt">llms.txt</a></div>
+      <div><h4>Felix 的其他 App</h4><a href="../../leaf/zh-hant/">Leaf 電子書閱讀器</a><a href="../../uptick/zh-hant/">Uptick App 更新工具</a></div>
+    </div>
+    <div class="foot-legal"><span>以 GPL-3.0 開源 · 由 <a href="https://github.com/chengffei">Felix</a> 製作</span><span>版本 0.10.0 · 更新於 <time datetime="2026-11-28">2026 年 11 月 28 日</time></span></div>
+  </div>
+</footer>
+
+<script src="../assets/site.js" defer></script>
+</body>
+</html>

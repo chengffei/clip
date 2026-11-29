@@ -1,0 +1,387 @@
+
+/* Settings */
+"settingsTitle" = "Clip 設定";
+"showMenuBarIcon" = "メニューバーにアイコンを表示";
+"accessibilityPermission" = "アクセシビリティ";
+"accessibilityDescription" = "⌘ キーのダブルタップをどこでも検出してスクリーンショットを撮るために必要です";
+"screenRecordingPermission" = "画面収録";
+"screenRecordingDescription" = "スクリーンショットのために画面の内容を取り込むのに必要です";
+"launchApp" = "起動";
+"launchAtLogin" = "ログイン時に開く";
+"pinAcrossSpaces" = "ピンをすべてのデスクトップに表示";
+"pinAcrossSpacesHint" = "新しくピン留めした画像を、すべてのデスクトップとフルスクリーンの操作スペースに表示します";
+"windowShadowToggleLabel" = "ウインドウキャプチャの影";
+"windowShadowToggleHint" = "ウインドウのキャプチャの角を丸め、macOS 風のドロップシャドウを付けます";
+"shadowSizeLabel" = "ドロップシャドウのサイズ";
+"windowShadowSizeHint" = "値を大きくするとぼかしが柔らかく広がり、ウインドウがより浮き上がって見えます";
+
+/* Screenshot shortcut */
+"shortcutHeader" = "スクリーンショット";
+"shortcutDefaultDisplay" = "⌘ をダブルタップ";
+"shortcutSet" = "設定";
+"shortcutCancel" = "キャンセル";
+"shortcutWaiting" = "キーを押してください";
+"shortcutWaitingOrDoubleCommand" = "キーを押すか ⌘ をダブルタップ";
+"shortcutNeedsModifierTitle" = "修飾キーが必要です";
+"shortcutNeedsModifier" = "⌘/⌥/⇧/⌃ とほかのキーを組み合わせるか（例：⌘⇧8）、F1〜F12 を単独で使ってください";
+"shortcutRestore" = "デフォルトに戻す";
+"quickPinShortcutHeader" = "クイックピン";
+"quickPinShortcutDefaultDisplay" = "未設定";
+"quickPinShortcutClear" = "クイックピンのショートカットを消去";
+"pinToolbarClose" = "ピン留め画像を閉じる";
+"pinToolbarCopy" = "ピン留め画像をコピー";
+"pinToolbarDrag" = "ピン留め画像をドラッグ";
+"pinToolbarEdit" = "ピン留め画像を編集";
+"pinMenuCopy" = "コピー";
+"pinMenuEdit" = "編集";
+"pinMenuRecognizeText" = "テキストを認識";
+"pinMenuActualSize" = "実際のサイズ";
+"pinMenuClose" = "閉じる";
+"ocrPanelPin" = "ウインドウを開いたままにする";
+"ocrPanelUnpin" = "ウインドウを閉じられるようにする";
+
+/* Other global shortcuts */
+"textRecognitionShortcutHeader" = "テキスト認識";
+"textRecognitionShortcutDefaultDisplay" = "未設定";
+"copyImageTextShortcutHeader" = "画像のテキストをコピー";
+"copyImageTextShortcutDefaultDisplay" = "未設定";
+"recordShortcutHeader" = "収録";
+"recordShortcutDefaultDisplay" = "未設定";
+"fullScreenScreenshotShortcutHeader" = "フルスクリーンのスクリーンショット";
+"fullScreenScreenshotShortcutDefaultDisplay" = "未設定";
+"colorPickerShortcutHeader" = "カラーピッカー";
+"colorPickerShortcutDefaultDisplay" = "未設定";
+
+/* Copy-to-clipboard shortcut (editor confirm) */
+"clipboardShortcutHeader" = "クリップボードにコピー";
+"clipboardShortcutDefaultDisplay" = "⌘ をダブルタップ";
+
+/* Save-to-file shortcut (editor save) */
+"fileSaveShortcutHeader" = "ファイルに保存";
+
+/* Shortcut conflict */
+"shortcutConflictTitle" = "このショートカットは使用中です";
+"shortcutConflictScreenshot" = "このキーの組み合わせはスクリーンショットのショートカットで使われています。別の組み合わせを選んでください";
+"shortcutConflictQuickPin" = "このキーの組み合わせはクイックピンのショートカットで使われています。別の組み合わせを選んでください";
+"shortcutConflictClipboard" = "このキーの組み合わせは「クリップボードにコピー」のショートカットで使われています。別の組み合わせを選んでください";
+"shortcutConflictFileSave" = "このキーの組み合わせは「ファイルに保存」のショートカットで使われています。別の組み合わせを選んでください";
+"shortcutConflictTextRecognition" = "このキーの組み合わせはテキスト認識のショートカットで使われています。別の組み合わせを選んでください";
+"shortcutConflictCopyImageText" = "このキーの組み合わせは「画像のテキストをコピー」のショートカットで使われています。別の組み合わせを選んでください";
+"shortcutConflictRecord" = "このキーの組み合わせは収録のショートカットで使われています。別の組み合わせを選んでください";
+"shortcutConflictFullScreenScreenshot" = "このキーの組み合わせはフルスクリーンのスクリーンショットのショートカットで使われています。別の組み合わせを選んでください";
+"shortcutConflictColorPicker" = "このキーの組み合わせはカラーピッカーのショートカットで使われています。別の組み合わせを選んでください";
+
+/* Menu bar */
+"takeScreenshot" = "スクリーンショットを撮る";
+"takeFullScreenScreenshot" = "フルスクリーンをキャプチャ";
+"record" = "収録";
+"colorPicker" = "カラーピッカー";
+"settings" = "設定…";
+"quitApp" = "Clip を終了";
+
+/* Cursor chip */
+"dragToQuickPin" = "ウインドウをクリックするか、ドラッグして選択範囲をピン留め";
+"dragToScreenshot" = "ウインドウをクリックするか、ドラッグして撮影";
+"dragToScreenshotAspectFree" = "ウインドウをクリックするか、ドラッグして撮影 · 比率 自由（R）";
+"dragToScreenshotAspect" = "ウインドウをクリックするか、ドラッグして撮影 · 比率 %@（R）";
+"dragToTextRecognition" = "ウインドウをクリックするか、範囲を選んでテキストを認識";
+"dragToCopyImageText" = "ウインドウをクリックするか、範囲を選んでテキストをコピー";
+"dragToRecord" = "ウインドウをクリックするか、ドラッグして収録";
+"dragToRecordAspectFree" = "ウインドウをクリックするか、ドラッグして収録 · 比率 自由（R）";
+"dragToRecordAspect" = "ウインドウをクリックするか、ドラッグして収録 · 比率 %@（R）";
+
+/* Toast */
+"copiedToClipboard" = "クリップボードにコピーしました";
+"mergedLongScreenshot" = "長いスクリーンショットをつなげました。端をドラッグでサイズ変更、⌃⌘F で画面いっぱいに表示";
+"scrollCaptureFinish" = "完了";
+"scrollCaptureNothingCaptured" = "新しい内容が取り込まれなかったため、長いスクリーンショットは作成されませんでした";
+"scrollCaptureManualHint" = "選択範囲の中をスクロールし、「完了」をクリックするか任意のキーを押してください";
+"pinEditExitHint" = "ピン留め画像を編集中。X キーで編集を終了";
+"fullScreenEditExitHint" = "フルスクリーンのスクリーンショットを編集中。X キーで編集を終了";
+"editSuspendedToast" = "編集を中断しました。もう一度スクリーンショットを撮ると再開します";
+"editSuspendedResumeToast" = "中断した編集を再開します";
+"fullScreenScreenshotFailed" = "フルスクリーンのスクリーンショットに失敗しました";
+"recordingSaved" = "収録を %@ に保存しました";
+"recordingSavedAndCopied" = "収録を %@ に保存してコピーしました。どこにでもペーストできます。";
+"recordingCancelled" = "収録をキャンセルしました";
+"recordingExportingGIF" = "GIF を作成中";
+"recordingFailed" = "収録に失敗しました：%@";
+"saveRecordingPrompt" = "保存";
+"recordingFormatLabel" = "フォーマット";
+"recordingFormatManual" = "毎回選択";
+"recordingFormatMP4" = "MP4";
+"recordingFormatGIF" = "GIF";
+"recordingFormatChoiceTitle" = "収録のフォーマットを選択";
+"recordingFormatChoiceMessage" = "収録は設定した収録フォルダに保存されます";
+"screenshotSaved" = "スクリーンショットを %@ に保存しました";
+"screenshotSaveFailed" = "スクリーンショットを保存できませんでした：%@";
+"recordingStop" = "収録を停止";
+"recordingPause" = "一時停止";
+"recordingResume" = "再開";
+"colorCopied" = "カラー %@ をコピーしました";
+"qrCodeCopied" = "QR コードの内容をコピーしました";
+"qrCodeNotFound" = "QR コードが見つかりません";
+
+/* Toolbar tooltips */
+"tipRectangle" = "四角形";
+"tipEllipse" = "楕円";
+"tipArrow" = "矢印";
+"tipLine" = "直線";
+"tipPen" = "ペン";
+"tipMarker" = "マーカー";
+"tipSpotlight" = "スポットライト";
+"tipMosaic" = "モザイク";
+"mosaicGranularity" = "モザイクの粗さ";
+"mosaicBlur" = "ぼかし";
+"mosaicBlurAmount" = "ぼかしの強さ";
+"tipEraser" = "消しゴム";
+"tipMagnifier" = "ルーペ";
+"tipNumbered" = "番号";
+"tipText" = "テキスト";
+"tipQRCode" = "QR コード";
+"tipEmoji" = "絵文字";
+"tipMoreEmoji" = "その他の絵文字";
+"tipMoreBeautifyPresets" = "その他の装飾プリセット";
+"tipInsertImage" = "画像を挿入";
+"tipColorPicker" = "カラーピッカー";
+"tipPickedInkBottle" = "カラーピッカーでインク瓶に色を入れます";
+"tipUndo" = "取り消す";
+"tipRedo" = "やり直す";
+"tipMoveSelection" = "選択範囲を移動（ツール未選択時は選択範囲を直接ドラッグできます）";
+"tipScrollCapture" = "スクロールキャプチャ";
+"tipRotate" = "回転";
+"tipRotateLeft" = "左に 90° 回転";
+"tipRotateRight" = "右に 90° 回転";
+"tipBeautify" = "装飾";
+"tipOCR" = "テキスト認識";
+"tipSave" = "ファイルに保存";
+"tipPin" = "画面にピン留め";
+"tipRecord" = "収録";
+"tipCancel" = "キャンセル";
+"tipConfirm" = "クリップボードにコピー";
+"copyQRCodeContent" = "QR コードの内容をコピー";
+
+/* Beautify */
+"beautifyPresetTransparent" = "透明";
+"beautifyPresetPeachBlue" = "ピーチブルー";
+"beautifyPresetMintTeal" = "ミントティール";
+"beautifyPresetPeachPink" = "ピーチピンク";
+"beautifyPresetBluePurple" = "ブルーパープル";
+"beautifyPresetWarmOrange" = "ウォームオレンジ";
+"beautifyPresetTealPink" = "ティールピンク";
+"beautifyPresetDeepPurple" = "ディープパープル";
+"beautifyPresetNeutralGray" = "ニュートラルグレイ";
+"beautifyPresetWallpaper" = "壁紙";
+"beautifyPresetAurora" = "オーロラ";
+"beautifyPresetSunsetGlow" = "夕焼け";
+"beautifyPresetOceanBlue" = "オーシャンブルー";
+"beautifyPresetLavenderMist" = "ラベンダーミスト";
+"beautifyPresetForestMint" = "フォレストミント";
+"beautifyPresetRoseGold" = "ローズゴールド";
+"beautifyPresetMorningSky" = "朝の空";
+"beautifyPresetCandyPop" = "キャンディポップ";
+"beautifyPresetCitrusGlow" = "シトラス";
+"beautifyPresetMidnight" = "ミッドナイト";
+"beautifyPresetCoralBloom" = "コーラル";
+"beautifyPresetArcticIce" = "アークティックアイス";
+"beautifyPresetSageCream" = "セージクリーム";
+"beautifyPresetGraphite" = "グラファイト";
+"beautifyShadowSizeHint" = "装飾の影だけを調整します。余白は影に合わせて自動で広がります";
+"textStrokeEffect" = "縁取り";
+"textCalloutEffect" = "吹き出し";
+"textFontLabel" = "フォント";
+"textFontSystemDefault" = "システムデフォルト";
+"shapeFillEffect" = "塗りつぶし";
+"shapeFillNone" = "枠線のみ";
+"shapeFillOpaque" = "塗りつぶし";
+"shapeFillTranslucent" = "半透明の塗りつぶし";
+"shapeStyleRounded" = "角丸四角形スタイル";
+"shapeStyleHandDrawn" = "手描きスタイル";
+"arrowStyleTapered" = "先細りの矢印";
+"arrowStyleDoubleEnded" = "両端矢印";
+"arrowStyleLine" = "線の矢印";
+"arrowStyleDotTail" = "点付きの矢印";
+"arrowStylePlain" = "直線";
+"insertImageFromClipboard" = "クリップボードから";
+"insertImageFromFile" = "ファイルから…";
+"insertImageChooseFile" = "画像を選択";
+"insertImageNoClipboardImage" = "クリップボードに画像がありません";
+
+/* Language */
+"languageHeader" = "言語";
+
+/* Settings tabs */
+"settingsTabGeneral" = "一般";
+"settingsTabShortcuts" = "ショートカット";
+"settingsTabPermissions" = "アクセス権";
+"settingsTabAbout" = "情報";
+"tipMore" = "その他";
+"tipDivider" = "区切り線";
+"ocrResultBehaviorLabel" = "認識後";
+"ocrResultBehaviorCopy" = "クリップボードにコピー";
+"ocrResultBehaviorPanel" = "結果パネルを開く";
+"ocrLanguageSetLabel" = "システムの認識言語";
+"ocrEngineLabel" = "エンジン";
+"ocrEngineAuto" = "自動（推奨）";
+"ocrEngineSystem" = "システムの認識のみ";
+"ocrEngineBundled" = "内蔵モデルのみ";
+"ocrEngineDescription" = "画像がこの Mac の外に出ることはありません。内蔵モデルは PaddleOCR v6 です";
+"ocrLanguageSetChineseEnglish" = "中国語と英語";
+"ocrLanguageSetEastAsian" = "中国語、英語、日本語、韓国語、繁体字";
+"ocrWarmingUp" = "初回のため認識モデルを読み込んでいます。次回からは高速です";
+"settingsTabToolbar" = "ツールバー";
+"settingsQuit" = "Clip を終了";
+
+"toolbarSettingsPrimaryTitle" = "ツールバー";
+"toolbarSettingsPrimaryHint" = "選択範囲の下に出る 1 本のバーです。タイルの並びがそのままバーの順番になります。区切り線をドラッグして入れるとグループに分かれます（隣り合う区切り線はまとまります）。「その他」ボタンはバーのどこにでも置けます";
+"toolbarSettingsSideTitle" = "「その他」メニュー";
+"toolbarSettingsSideHint" = "バーの「その他」ボタンの中に入り、クリック 1 回で開けます。ここに置いた区切り線はメニューの区切りになります";
+"toolbarSettingsHiddenTitle" = "非表示のツール";
+"toolbarSettingsHiddenHint" = "ここにドラッグしたツールはどこにも表示されません。区切り線をドラッグして出すとグループが増え、戻すと消えます";
+"toolbarSettingsFootnote" = "4 方向の矢印は移動ハンドルです。ツールを選んでいないときは、選択範囲そのものもドラッグできます";
+"toolbarSettingsShortcutHint" = "ツールをクリックするとショートカットを記録、右クリックで消去またはデフォルトに戻せます。区切り線、「その他」、移動ハンドルには設定できません";
+"toolbarSettingsShortcutRecording" = "「%@」の新しいショートカットを押してください。Esc でキャンセル";
+"toolbarSettingsShortcutRecord" = "ショートカットを記録";
+"toolbarSettingsShortcutClear" = "ショートカットを消去";
+"toolbarSettingsShortcutRestore" = "デフォルトのショートカットに戻す";
+"toolbarSettingsShortcutResetAll" = "エディタのショートカットをリセット";
+"toolbarSettingsShortcutNone" = "未設定";
+"toolbarSettingsShortcutUnavailable" = "なし";
+"toolbarSettingsAdditionalShortcuts" = "そのほかのエディタ操作";
+"toolbarSettingsReset" = "デフォルトに戻す";
+"editorShortcutSelect" = "選択ツール";
+"editorShortcutShapeFill" = "図形の塗りつぶしを切り替え";
+"editorShortcutConflict" = "このショートカットはすでに「%@」に割り当てられています";
+"editorShortcutReserved" = "このキーはエディタのシステム操作用に予約されているため、割り当てられません";
+
+/* About pane */
+"aboutTagline" = "メニューバーのスクリーンショットツール";
+"aboutLicense" = "ライセンス";
+"aboutSourceCode" = "ソースコード";
+"aboutStarOnGitHub" = "GitHub で Clip にスターを付ける 🌟";
+"aboutFeatureRequest" = "機能をリクエスト";
+"aboutBugReport" = "バグを報告";
+"checkForUpdates" = "アップデートを確認…";
+"updateChecking" = "アップデートを確認中…";
+"updateAvailableTitle" = "Clip %@ が利用可能です";
+"updateAvailableMessage" = "現在のバージョンは %@ です。新しいバージョンは GitHub から入手できます。";
+"updateUpToDateTitle" = "最新の状態です";
+"updateUpToDateMessage" = "Clip %@ は最新バージョンです。";
+"updateFailedTitle" = "アップデートを確認できませんでした";
+"updateDownload" = "リリースページを開く";
+"updateLater" = "あとで";
+"updateOpenReleasesPage" = "リリース一覧を開く";
+
+/* Quit confirmation dialog */
+"quitConfirmTitle" = "Clip を終了";
+"quitConfirmMessage" = "終了するとメニューバーのアイコンが消え、Clip を再び起動するまでスクリーンショットのショートカットは使えません";
+"quitConfirmAction" = "終了";
+"quitConfirmCancel" = "キャンセル";
+
+/* File name rules */
+"filenameRuleTitle" = "ファイル名のルール";
+"filenameRuleSubtitle" = "画像と収録を保存するときのデフォルト名を決めます。拡張子は自動で付きます";
+"filenameRulePresetLabel" = "プリセット";
+"filenameRulePresetCustom" = "カスタム";
+"filenameRulePresetShort" = "短め";
+"filenameRulePresetCompact" = "超短縮";
+"filenameRulePresetUnique" = "重複を避ける";
+"filenameRulePresetCounter" = "日ごとの連番";
+"filenameRulePresetRestore" = "デフォルトに戻す";
+"filenameRuleImageLabel" = "画像";
+"filenameRuleRecordingLabel" = "収録";
+"filenameRuleVariablesLabel" = "変数";
+"filenameRuleVariableDate" = "日付";
+"filenameRuleVariableTime" = "時刻";
+"filenameRuleVariableDaily" = "日ごとの番号";
+"filenameRuleVariableRandom" = "ランダム";
+"filenameRuleVariableSize" = "サイズ";
+"filenameRulePreview" = "%@";
+
+/* Permissions — status label */
+"permissionGranted" = "許可済み";
+"permissionNotGranted" = "未許可";
+
+/* OCR — result panel */
+"ocrTextHeader" = "認識したテキスト";
+"ocrRecognizing" = "認識中";
+"ocrNoText" = "テキストが見つかりません";
+"ocrCopy" = "コピー";
+"ocrCopied" = "コピーしました";
+"ocrRetry" = "再試行";
+"ocrLineCopied" = "行をコピーしました";
+"copyImageTextCopying" = "コピー中";
+"copyImageTextCopied" = "画像のテキストをコピーしました";
+"copyImageTextNoText" = "テキストが見つかりません";
+
+/* Screenshot quality */
+"screenshotQualityTitle" = "スクリーンショットの画質";
+"screenshotQualitySubtitle" = "保存やコピーの前にスクリーンショットを処理します。デフォルトはオリジナルです";
+"screenshotQualitySaveLabel" = "ファイルに保存";
+"screenshotQualityClipboardLabel" = "クリップボードにコピー";
+"screenshotQualityOriginal" = "オリジナル";
+"screenshotQualityOriginalHint" = "原寸・ロスレスの PNG。ファイルサイズは最大です";
+"screenshotQualityCompressed" = "圧縮";
+"screenshotQualityCompressedHint" = "元のサイズのまま、ローカルで PNG を圧縮します";
+"screenshotQualityCompressingSave" = "保存前に圧縮中";
+"screenshotQualityCompressingClipboard" = "コピー前に圧縮中";
+"screenshotCompressionFailed" = "画像を圧縮できませんでした";
+
+/* Save paths */
+"savePathTitle" = "保存先";
+"savePathSubtitle" = "スクリーンショットと収録のデフォルトの保存場所";
+"askSaveLocationLabel" = "保存先を毎回確認";
+"askSaveLocationHint" = "スクリーンショットと収録で保存ダイアログを表示します。オフにすると下のフォルダに直接保存します";
+"autoRevealSavedFilesLabel" = "保存後に Finder で表示";
+"autoRevealSavedFilesHint" = "保存に成功したら、そのスクリーンショットや収録を Finder で選択します";
+"recordingSavePathLabel" = "収録の保存先";
+"recordingSaveFormatSettingLabel" = "収録のフォーマット";
+"screenshotSavePathLabel" = "スクリーンショットの保存先";
+"savePathChoose" = "選択";
+"savePathChooseButton" = "選択…";
+"savePathReveal" = "開く";
+"chooseRecordingSavePathTitle" = "収録の保存先を選択";
+"chooseScreenshotSavePathTitle" = "スクリーンショットの保存先を選択";
+
+/* Magnifier lens panel */
+"magnifierLensPanelCoordinatesLabel" = "座標";
+"magnifierLensPanelColorValueLabel" = "カラー";
+"magnifierLensPanelRgbString" = "rgb(%d, %d, %d)";
+"magnifierLensPanelCopyHint" = "カラーをコピー（C）";
+"magnifierLensPanelFormatHint" = "カラー形式（F）";
+"magnifierLensPanelAspectFree" = "自由";
+"magnifierLensPanelAspectHint" = "撮影比率（R）";
+
+/* General settings categories */
+"settingsGeneralCapture" = "キャプチャとピン";
+"settingsGeneralRecording" = "収録";
+"settingsGeneralFiles" = "ファイルと出力";
+
+"windowCapturePreparing" = "スクリーンショットを準備中";
+
+// Configurable OCR providers
+"settingsTabOCR" = "OCR";
+"ocrSettingsSaved" = "設定は自動で保存され、次の認識から適用されます";
+
+
+"lastSelectionHint" = "前回の選択範囲（L）";
+"lastSelectionUnavailable" = "前回の選択範囲があったディスプレイが接続されていません";
+
+"pinClipboardShortcutHeader" = "クリップボードの画像をピン留め";
+"pinClipboardShortcutDefaultDisplay" = "未設定";
+"pinClipboardNoImage" = "クリップボードに画像がありません";
+"shortcutConflictPinClipboard" = "このキーの組み合わせは「クリップボードの画像をピン留め」のショートカットで使われています。別の組み合わせを選んでください";
+"pinRestoreMouse" = "ピンのマウス操作を戻す";
+"pinMenuOpacity" = "不透明度";
+"pinMenuClickThrough" = "クリックを透過";
+"pinClickThroughOn" = "クリック透過がオンです。Clip のメニューバーアイコンから元に戻せます。";
+"recordingShowsInput" = "キーとクリックを表示";
+"recordingShowsInputHint" = "マウスのクリックとショートカットを収録に描き込みます。通常の文字入力は表示されません";
+"mcpEnabledTitle" = "AI クライアントを許可（MCP）";
+"mcpEnabledHint" = "Claude Code などがスクリーンショットの撮影、ウインドウの一覧、テキスト認識を使えます。この Mac の中だけで動き、ネットワークは使いません";
+"mcpCopyConfig" = "MCP 設定をコピー";
+"mcpConfigCopied" = "MCP 設定をコピーしました";
+"mcpReadUITitle" = "AI にウインドウの構造の読み取りを許可";
+"mcpReadUIHint" = "AI がウインドウ内のボタン、入力欄、テキストを読み取れます。スクリーンショットより正確です。パスワード欄は読み取りません";
+"mcpFrameForAI" = "AI が範囲の指定を求めています。選択してから ⌘ をダブルタップで送信、Esc でキャンセル";
+"mcpSentToAI" = "AI に送信しました";

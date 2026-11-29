@@ -1,0 +1,387 @@
+
+/* Settings */
+"settingsTitle" = "Ajustes de Clip";
+"showMenuBarIcon" = "Mostrar icono en la barra de menús";
+"accessibilityPermission" = "Accesibilidad";
+"accessibilityDescription" = "Necesario para detectar en todo el sistema la doble pulsación de ⌘ que lanza la captura";
+"screenRecordingPermission" = "Grabación de pantalla";
+"screenRecordingDescription" = "Necesario para capturar el contenido de la pantalla";
+"launchApp" = "Arranque";
+"launchAtLogin" = "Abrir al iniciar sesión";
+"pinAcrossSpaces" = "Mostrar fijadas en todos los escritorios";
+"pinAcrossSpacesHint" = "Las nuevas imágenes fijadas aparecen en todos los escritorios y espacios a pantalla completa";
+"windowShadowToggleLabel" = "Sombra en capturas de ventana";
+"windowShadowToggleHint" = "Redondea las esquinas de las capturas de ventana y añade una sombra al estilo de macOS";
+"shadowSizeLabel" = "Tamaño de la sombra";
+"windowShadowSizeHint" = "Con valores más altos, la sombra es más suave y amplia, y la ventana parece flotar más";
+
+/* Screenshot shortcut */
+"shortcutHeader" = "Captura de pantalla";
+"shortcutDefaultDisplay" = "Doble pulsación de ⌘";
+"shortcutSet" = "Definir";
+"shortcutCancel" = "Cancelar";
+"shortcutWaiting" = "Pulsa las teclas";
+"shortcutWaitingOrDoubleCommand" = "Pulsa las teclas o ⌘ dos veces";
+"shortcutNeedsModifierTitle" = "El atajo necesita un modificador";
+"shortcutNeedsModifier" = "Usa ⌘/⌥/⇧/⌃ más otra tecla (p. ej., ⌘⇧8), o F1–F12 solas";
+"shortcutRestore" = "Restaurar valor por omisión";
+"quickPinShortcutHeader" = "Fijado rápido";
+"quickPinShortcutDefaultDisplay" = "Sin definir";
+"quickPinShortcutClear" = "Borrar atajo de fijado rápido";
+"pinToolbarClose" = "Cerrar imagen fijada";
+"pinToolbarCopy" = "Copiar imagen fijada";
+"pinToolbarDrag" = "Arrastrar imagen fijada";
+"pinToolbarEdit" = "Editar imagen fijada";
+"pinMenuCopy" = "Copiar";
+"pinMenuEdit" = "Editar";
+"pinMenuRecognizeText" = "Reconocer texto";
+"pinMenuActualSize" = "Tamaño real";
+"pinMenuClose" = "Cerrar";
+"ocrPanelPin" = "Mantener ventana abierta";
+"ocrPanelUnpin" = "Permitir que se cierre";
+
+/* Other global shortcuts */
+"textRecognitionShortcutHeader" = "Reconocimiento de texto";
+"textRecognitionShortcutDefaultDisplay" = "Sin definir";
+"copyImageTextShortcutHeader" = "Copiar texto de la imagen";
+"copyImageTextShortcutDefaultDisplay" = "Sin definir";
+"recordShortcutHeader" = "Grabar";
+"recordShortcutDefaultDisplay" = "Sin definir";
+"fullScreenScreenshotShortcutHeader" = "Captura de pantalla completa";
+"fullScreenScreenshotShortcutDefaultDisplay" = "Sin definir";
+"colorPickerShortcutHeader" = "Cuentagotas";
+"colorPickerShortcutDefaultDisplay" = "Sin definir";
+
+/* Copy-to-clipboard shortcut (editor confirm) */
+"clipboardShortcutHeader" = "Copiar al portapapeles";
+"clipboardShortcutDefaultDisplay" = "Doble pulsación de ⌘";
+
+/* Save-to-file shortcut (editor save) */
+"fileSaveShortcutHeader" = "Guardar en archivo";
+
+/* Shortcut conflict */
+"shortcutConflictTitle" = "Atajo ya en uso";
+"shortcutConflictScreenshot" = "Esta combinación ya la usa el atajo de captura de pantalla. Elige otra";
+"shortcutConflictQuickPin" = "Esta combinación ya la usa el atajo de fijado rápido. Elige otra";
+"shortcutConflictClipboard" = "Esta combinación ya la usa el atajo «Copiar al portapapeles». Elige otra";
+"shortcutConflictFileSave" = "Esta combinación ya la usa el atajo «Guardar en archivo». Elige otra";
+"shortcutConflictTextRecognition" = "Esta combinación ya la usa el atajo de reconocimiento de texto. Elige otra";
+"shortcutConflictCopyImageText" = "Esta combinación ya la usa el atajo «Copiar texto de la imagen». Elige otra";
+"shortcutConflictRecord" = "Esta combinación ya la usa el atajo de grabación. Elige otra";
+"shortcutConflictFullScreenScreenshot" = "Esta combinación ya la usa el atajo de captura de pantalla completa. Elige otra";
+"shortcutConflictColorPicker" = "Esta combinación ya la usa el atajo del cuentagotas. Elige otra";
+
+/* Menu bar */
+"takeScreenshot" = "Hacer captura";
+"takeFullScreenScreenshot" = "Capturar pantalla completa";
+"record" = "Grabar";
+"colorPicker" = "Cuentagotas";
+"settings" = "Ajustes…";
+"quitApp" = "Salir de Clip";
+
+/* Cursor chip */
+"dragToQuickPin" = "Haz clic en una ventana o arrastra para fijar la selección";
+"dragToScreenshot" = "Haz clic en una ventana o arrastra para capturar";
+"dragToScreenshotAspectFree" = "Haz clic en una ventana o arrastra para capturar · Proporción libre (R)";
+"dragToScreenshotAspect" = "Haz clic en una ventana o arrastra para capturar · Proporción %@ (R)";
+"dragToTextRecognition" = "Haz clic en una ventana o selecciona un área para reconocer texto";
+"dragToCopyImageText" = "Haz clic en una ventana o selecciona un área para copiar el texto";
+"dragToRecord" = "Haz clic en una ventana o arrastra para grabar";
+"dragToRecordAspectFree" = "Haz clic en una ventana o arrastra para grabar · Proporción libre (R)";
+"dragToRecordAspect" = "Haz clic en una ventana o arrastra para grabar · Proporción %@ (R)";
+
+/* Toast */
+"copiedToClipboard" = "Copiado al portapapeles";
+"mergedLongScreenshot" = "Captura larga unida. Arrastra los bordes para ajustar el tamaño, ⌃⌘F para llenar la pantalla";
+"scrollCaptureFinish" = "OK";
+"scrollCaptureNothingCaptured" = "No se capturó contenido nuevo, así que no se creó ninguna captura larga";
+"scrollCaptureManualHint" = "Desplázate dentro de la selección y haz clic en OK o pulsa cualquier tecla";
+"pinEditExitHint" = "Editando imagen fijada. Pulsa X para salir de la edición";
+"fullScreenEditExitHint" = "Editando captura de pantalla completa. Pulsa X para salir de la edición";
+"editSuspendedToast" = "Edición en pausa; vuelve a lanzar la captura para continuar";
+"editSuspendedResumeToast" = "Retomando la edición en pausa";
+"fullScreenScreenshotFailed" = "Error al capturar la pantalla completa";
+"recordingSaved" = "Grabación guardada en %@";
+"recordingSavedAndCopied" = "Grabación guardada en %@ y copiada. Pégala donde quieras.";
+"recordingCancelled" = "Grabación cancelada";
+"recordingExportingGIF" = "Creando GIF";
+"recordingFailed" = "Error de grabación: %@";
+"saveRecordingPrompt" = "Guardar";
+"recordingFormatLabel" = "Formato";
+"recordingFormatManual" = "Preguntar cada vez";
+"recordingFormatMP4" = "MP4";
+"recordingFormatGIF" = "GIF";
+"recordingFormatChoiceTitle" = "Elige el formato de grabación";
+"recordingFormatChoiceMessage" = "La grabación se guardará en la carpeta de grabaciones configurada";
+"screenshotSaved" = "Captura guardada en %@";
+"screenshotSaveFailed" = "Error al guardar la captura: %@";
+"recordingStop" = "Detener grabación";
+"recordingPause" = "Pausa";
+"recordingResume" = "Reanudar";
+"colorCopied" = "Color %@ copiado";
+"qrCodeCopied" = "Contenido del código QR copiado";
+"qrCodeNotFound" = "No se encontró ningún código QR";
+
+/* Toolbar tooltips */
+"tipRectangle" = "Rectángulo";
+"tipEllipse" = "Elipse";
+"tipArrow" = "Flecha";
+"tipLine" = "Línea";
+"tipPen" = "Lápiz";
+"tipMarker" = "Rotulador";
+"tipSpotlight" = "Foco";
+"tipMosaic" = "Mosaico";
+"mosaicGranularity" = "Tamaño del mosaico";
+"mosaicBlur" = "Desenfoque";
+"mosaicBlurAmount" = "Intensidad del desenfoque";
+"tipEraser" = "Borrador";
+"tipMagnifier" = "Lupa";
+"tipNumbered" = "Numeración";
+"tipText" = "Texto";
+"tipQRCode" = "Código QR";
+"tipEmoji" = "Emoji";
+"tipMoreEmoji" = "Más emojis";
+"tipMoreBeautifyPresets" = "Más estilos de embellecer";
+"tipInsertImage" = "Insertar imagen";
+"tipColorPicker" = "Cuentagotas";
+"tipPickedInkBottle" = "Usa el cuentagotas para llenar el tintero";
+"tipUndo" = "Deshacer";
+"tipRedo" = "Rehacer";
+"tipMoveSelection" = "Mover selección (sin herramienta activa, arrastra la propia selección)";
+"tipScrollCapture" = "Captura con desplazamiento";
+"tipRotate" = "Girar";
+"tipRotateLeft" = "Girar 90° a la izquierda";
+"tipRotateRight" = "Girar 90° a la derecha";
+"tipBeautify" = "Embellecer";
+"tipOCR" = "Reconocimiento de texto";
+"tipSave" = "Guardar en archivo";
+"tipPin" = "Fijar en pantalla";
+"tipRecord" = "Grabar";
+"tipCancel" = "Cancelar";
+"tipConfirm" = "Copiar al portapapeles";
+"copyQRCodeContent" = "Copiar contenido del código QR";
+
+/* Beautify */
+"beautifyPresetTransparent" = "Transparente";
+"beautifyPresetPeachBlue" = "Melocotón y azul";
+"beautifyPresetMintTeal" = "Menta y verde azulado";
+"beautifyPresetPeachPink" = "Melocotón y rosa";
+"beautifyPresetBluePurple" = "Azul y morado";
+"beautifyPresetWarmOrange" = "Naranja cálido";
+"beautifyPresetTealPink" = "Verde azulado y rosa";
+"beautifyPresetDeepPurple" = "Morado intenso";
+"beautifyPresetNeutralGray" = "Gris neutro";
+"beautifyPresetWallpaper" = "Fondo de pantalla";
+"beautifyPresetAurora" = "Aurora";
+"beautifyPresetSunsetGlow" = "Atardecer";
+"beautifyPresetOceanBlue" = "Azul océano";
+"beautifyPresetLavenderMist" = "Bruma lavanda";
+"beautifyPresetForestMint" = "Menta de bosque";
+"beautifyPresetRoseGold" = "Oro rosa";
+"beautifyPresetMorningSky" = "Cielo de mañana";
+"beautifyPresetCandyPop" = "Caramelo";
+"beautifyPresetCitrusGlow" = "Cítrico";
+"beautifyPresetMidnight" = "Medianoche";
+"beautifyPresetCoralBloom" = "Coral";
+"beautifyPresetArcticIce" = "Hielo ártico";
+"beautifyPresetSageCream" = "Salvia y crema";
+"beautifyPresetGraphite" = "Grafito";
+"beautifyShadowSizeHint" = "Ajusta solo la sombra de embellecer; los márgenes crecen solos para que quepa";
+"textStrokeEffect" = "Contorno";
+"textCalloutEffect" = "Bocadillo";
+"textFontLabel" = "Tipo de letra";
+"textFontSystemDefault" = "Predeterminado del sistema";
+"shapeFillEffect" = "Relleno";
+"shapeFillNone" = "Contorno";
+"shapeFillOpaque" = "Relleno";
+"shapeFillTranslucent" = "Relleno translúcido";
+"shapeStyleRounded" = "Estilo rectángulo redondeado";
+"shapeStyleHandDrawn" = "Estilo dibujado a mano";
+"arrowStyleTapered" = "Flecha afilada";
+"arrowStyleDoubleEnded" = "Flecha doble";
+"arrowStyleLine" = "Flecha de línea";
+"arrowStyleDotTail" = "Flecha con punto";
+"arrowStylePlain" = "Línea recta";
+"insertImageFromClipboard" = "Del portapapeles";
+"insertImageFromFile" = "De un archivo…";
+"insertImageChooseFile" = "Elegir imagen";
+"insertImageNoClipboardImage" = "No hay ninguna imagen en el portapapeles";
+
+/* Language */
+"languageHeader" = "Idioma";
+
+/* Settings tabs */
+"settingsTabGeneral" = "General";
+"settingsTabShortcuts" = "Atajos";
+"settingsTabPermissions" = "Permisos";
+"settingsTabAbout" = "Acerca de";
+"tipMore" = "Más";
+"tipDivider" = "Separador";
+"ocrResultBehaviorLabel" = "Tras reconocer";
+"ocrResultBehaviorCopy" = "Copiar al portapapeles";
+"ocrResultBehaviorPanel" = "Abrir el panel de resultados";
+"ocrLanguageSetLabel" = "Idiomas del reconocimiento del sistema";
+"ocrEngineLabel" = "Motor";
+"ocrEngineAuto" = "Automático (recomendado)";
+"ocrEngineSystem" = "Solo reconocimiento del sistema";
+"ocrEngineBundled" = "Solo modelo integrado";
+"ocrEngineDescription" = "Las imágenes nunca salen de este Mac. El modelo integrado es PaddleOCR v6";
+"ocrLanguageSetChineseEnglish" = "Chino e inglés";
+"ocrLanguageSetEastAsian" = "Chino, inglés, japonés, coreano y chino tradicional";
+"ocrWarmingUp" = "Cargando los modelos de reconocimiento por primera vez; luego irá rápido";
+"settingsTabToolbar" = "Barra de herramientas";
+"settingsQuit" = "Salir de Clip";
+
+"toolbarSettingsPrimaryTitle" = "Barra de herramientas";
+"toolbarSettingsPrimaryHint" = "Una barra bajo la selección. El orden de las piezas es el de la barra; arrastra un separador para dividirla en zonas (las contiguas se unen); el botón Más puede ir en cualquier sitio";
+"toolbarSettingsSideTitle" = "Menú «Más»";
+"toolbarSettingsSideHint" = "Tras el botón Más de la barra, a un clic. Aquí un separador se convierte en una línea del menú";
+"toolbarSettingsHiddenTitle" = "Herramientas ocultas";
+"toolbarSettingsHiddenHint" = "Las herramientas que arrastres aquí no aparecen en ningún sitio. Saca un separador para añadir una zona; devuélvelo para quitarla";
+"toolbarSettingsFootnote" = "La flecha de cuatro puntas es el tirador para mover; sin herramienta activa también puedes arrastrar la propia selección";
+"toolbarSettingsShortcutHint" = "Haz clic en una herramienta para grabar un atajo y clic derecho para borrarlo o restaurarlo; los separadores, Más y el tirador no admiten atajos";
+"toolbarSettingsShortcutRecording" = "Pulsa un nuevo atajo para «%@» o pulsa Esc para cancelar";
+"toolbarSettingsShortcutRecord" = "Grabar atajo";
+"toolbarSettingsShortcutClear" = "Borrar atajo";
+"toolbarSettingsShortcutRestore" = "Restaurar atajo por omisión";
+"toolbarSettingsShortcutResetAll" = "Restablecer atajos del editor";
+"toolbarSettingsShortcutNone" = "Sin definir";
+"toolbarSettingsShortcutUnavailable" = "N/D";
+"toolbarSettingsAdditionalShortcuts" = "Otras acciones del editor";
+"toolbarSettingsReset" = "Restablecer";
+"editorShortcutSelect" = "Herramienta de selección";
+"editorShortcutShapeFill" = "Activar o desactivar relleno";
+"editorShortcutConflict" = "Este atajo ya está asignado a «%@»";
+"editorShortcutReserved" = "Esta tecla está reservada para una acción del editor y no se puede reasignar";
+
+/* About pane */
+"aboutTagline" = "Capturas de pantalla desde la barra de menús";
+"aboutLicense" = "Licencia";
+"aboutSourceCode" = "Código fuente";
+"aboutStarOnGitHub" = "Dale una estrella a Clip en GitHub 🌟";
+"aboutFeatureRequest" = "Sugerir una función";
+"aboutBugReport" = "Informar de un error";
+"checkForUpdates" = "Buscar actualizaciones…";
+"updateChecking" = "Buscando actualizaciones…";
+"updateAvailableTitle" = "Clip %@ está disponible";
+"updateAvailableMessage" = "Tienes la %@. Descarga la nueva versión en GitHub.";
+"updateUpToDateTitle" = "Estás al día";
+"updateUpToDateMessage" = "Clip %@ es la versión más reciente.";
+"updateFailedTitle" = "No se pudo buscar actualizaciones";
+"updateDownload" = "Abrir página de la versión";
+"updateLater" = "Más tarde";
+"updateOpenReleasesPage" = "Abrir página de versiones";
+
+/* Quit confirmation dialog */
+"quitConfirmTitle" = "Salir de Clip";
+"quitConfirmMessage" = "Al salir desaparece el icono de la barra de menús y el atajo de captura deja de funcionar hasta que vuelvas a abrir Clip";
+"quitConfirmAction" = "Salir";
+"quitConfirmCancel" = "Cancelar";
+
+/* File name rules */
+"filenameRuleTitle" = "Nombres de archivo";
+"filenameRuleSubtitle" = "Define el nombre por omisión al guardar imágenes y grabaciones. La extensión se añade sola";
+"filenameRulePresetLabel" = "Plantilla";
+"filenameRulePresetCustom" = "Personalizada";
+"filenameRulePresetShort" = "Corta";
+"filenameRulePresetCompact" = "Mínima";
+"filenameRulePresetUnique" = "Sin duplicados";
+"filenameRulePresetCounter" = "Contador diario";
+"filenameRulePresetRestore" = "Restaurar valor por omisión";
+"filenameRuleImageLabel" = "Imagen";
+"filenameRuleRecordingLabel" = "Grabación";
+"filenameRuleVariablesLabel" = "Variables";
+"filenameRuleVariableDate" = "Fecha";
+"filenameRuleVariableTime" = "Hora";
+"filenameRuleVariableDaily" = "N.º del día";
+"filenameRuleVariableRandom" = "Aleatorio";
+"filenameRuleVariableSize" = "Tamaño";
+"filenameRulePreview" = "%@";
+
+/* Permissions — status label */
+"permissionGranted" = "Concedido";
+"permissionNotGranted" = "No concedido";
+
+/* OCR — result panel */
+"ocrTextHeader" = "Texto reconocido";
+"ocrRecognizing" = "Reconociendo";
+"ocrNoText" = "No se encontró texto";
+"ocrCopy" = "Copiar";
+"ocrCopied" = "Copiado";
+"ocrRetry" = "Reintentar";
+"ocrLineCopied" = "Línea copiada";
+"copyImageTextCopying" = "Copiando";
+"copyImageTextCopied" = "Texto de la imagen copiado";
+"copyImageTextNoText" = "No se encontró texto";
+
+/* Screenshot quality */
+"screenshotQualityTitle" = "Calidad de captura";
+"screenshotQualitySubtitle" = "Las capturas se procesan antes de guardarlas o copiarlas; por omisión, en original";
+"screenshotQualitySaveLabel" = "Guardar en archivo";
+"screenshotQualityClipboardLabel" = "Copiar al portapapeles";
+"screenshotQualityOriginal" = "Original";
+"screenshotQualityOriginalHint" = "PNG a tamaño completo y sin pérdida; el archivo más grande";
+"screenshotQualityCompressed" = "Comprimida";
+"screenshotQualityCompressedHint" = "Mantiene las dimensiones originales y comprime el PNG en local";
+"screenshotQualityCompressingSave" = "Comprimiendo antes de guardar";
+"screenshotQualityCompressingClipboard" = "Comprimiendo antes de copiar";
+"screenshotCompressionFailed" = "Error al comprimir la imagen";
+
+/* Save paths */
+"savePathTitle" = "Ubicaciones";
+"savePathSubtitle" = "Dónde se guardan por omisión las capturas y grabaciones";
+"askSaveLocationLabel" = "Preguntar dónde guardar";
+"askSaveLocationHint" = "Muestra un diálogo al guardar capturas y grabaciones; desactívalo para guardar directamente en las carpetas de abajo";
+"autoRevealSavedFilesLabel" = "Mostrar en el Finder al guardar";
+"autoRevealSavedFilesHint" = "Selecciona en el Finder la captura o grabación guardada";
+"recordingSavePathLabel" = "Carpeta de grabaciones";
+"recordingSaveFormatSettingLabel" = "Formato de grabación";
+"screenshotSavePathLabel" = "Carpeta de capturas";
+"savePathChoose" = "Elegir";
+"savePathChooseButton" = "Elegir…";
+"savePathReveal" = "Abrir";
+"chooseRecordingSavePathTitle" = "Elegir carpeta de grabaciones";
+"chooseScreenshotSavePathTitle" = "Elegir carpeta de capturas";
+
+/* Magnifier lens panel */
+"magnifierLensPanelCoordinatesLabel" = "Coordenadas";
+"magnifierLensPanelColorValueLabel" = "Color";
+"magnifierLensPanelRgbString" = "rgb(%d, %d, %d)";
+"magnifierLensPanelCopyHint" = "Copiar color (C)";
+"magnifierLensPanelFormatHint" = "Formato de color (F)";
+"magnifierLensPanelAspectFree" = "Libre";
+"magnifierLensPanelAspectHint" = "Proporción (R)";
+
+/* General settings categories */
+"settingsGeneralCapture" = "Captura y fijado";
+"settingsGeneralRecording" = "Grabación";
+"settingsGeneralFiles" = "Archivos y salida";
+
+"windowCapturePreparing" = "Preparando la captura";
+
+// Configurable OCR providers
+"settingsTabOCR" = "OCR";
+"ocrSettingsSaved" = "Los ajustes se guardan solos y se aplican en el próximo reconocimiento";
+
+
+"lastSelectionHint" = "Última selección (L)";
+"lastSelectionUnavailable" = "La pantalla de la última selección no está conectada";
+
+"pinClipboardShortcutHeader" = "Fijar imagen del portapapeles";
+"pinClipboardShortcutDefaultDisplay" = "Sin definir";
+"pinClipboardNoImage" = "No hay ninguna imagen en el portapapeles";
+"shortcutConflictPinClipboard" = "Esta combinación ya la usa el atajo «Fijar imagen del portapapeles». Elige otra";
+"pinRestoreMouse" = "Restaurar ratón en las fijadas";
+"pinMenuOpacity" = "Opacidad";
+"pinMenuClickThrough" = "Clics a través";
+"pinClickThroughOn" = "Clics a través activado. Desactívalo desde el icono de Clip en la barra de menús.";
+"recordingShowsInput" = "Mostrar teclas y clics";
+"recordingShowsInputHint" = "Dibuja en la grabación los clics del ratón y los atajos. Lo que escribes nunca se muestra";
+"mcpEnabledTitle" = "Permitir clientes de IA (MCP)";
+"mcpEnabledHint" = "Claude Code y otros pueden hacer capturas, listar ventanas y reconocer texto. Solo en este Mac, sin red";
+"mcpCopyConfig" = "Copiar configuración MCP";
+"mcpConfigCopied" = "Configuración MCP copiada";
+"mcpReadUITitle" = "Dejar que la IA lea la estructura de ventanas";
+"mcpReadUIHint" = "La IA puede leer los botones, campos y textos de una ventana con más precisión que en una captura. Los campos de contraseña nunca se leen";
+"mcpFrameForAI" = "Tu IA te pide que encuadres algo: selecciónalo y pulsa ⌘ dos veces para enviarlo, o Esc para cancelar";
+"mcpSentToAI" = "Enviado a tu IA";

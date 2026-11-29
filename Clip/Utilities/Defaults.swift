@@ -7,13 +7,20 @@ import Foundation
 enum AppLanguage: String, CaseIterable {
     case zh
     case en
+    case zhHant = "zh-Hant"
+    case ja
+    case ko
+    case de
+    case fr
+    case es
 
     /// Folder name (without extension) of the matching `.lproj` bundle inside
     /// `Clip.app/Contents/Resources/`.
     var lprojName: String {
         switch self {
         case .zh: return "zh-Hans"
-        case .en: return "en"
+        case .zhHant: return "zh-Hant"
+        default: return rawValue
         }
     }
 
@@ -22,6 +29,12 @@ enum AppLanguage: String, CaseIterable {
         switch self {
         case .zh: return "简体中文"
         case .en: return "English"
+        case .zhHant: return "繁體中文"
+        case .ja: return "日本語"
+        case .ko: return "한국어"
+        case .de: return "Deutsch"
+        case .fr: return "Français"
+        case .es: return "Español"
         }
     }
 
@@ -30,8 +43,13 @@ enum AppLanguage: String, CaseIterable {
     static var systemDefault: AppLanguage {
         for code in Locale.preferredLanguages {
             let lower = code.lowercased()
-            if lower.hasPrefix("zh") { return .zh }
-            if lower.hasPrefix("en") { return .en }
+            if lower.hasPrefix("zh") {
+                let traditional = lower.contains("hant") || lower.hasSuffix("-tw") || lower.hasSuffix("-hk") || lower.hasSuffix("-mo")
+                return traditional ? .zhHant : .zh
+            }
+            for lang in [AppLanguage.en, .ja, .ko, .de, .fr, .es] where lower.hasPrefix(lang.rawValue) {
+                return lang
+            }
         }
         return .en
     }
