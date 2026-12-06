@@ -22,7 +22,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/chengffei/clip/releases/latest/download/Clip-0.12.0.dmg"><b>下載</b></a> ·
+  <a href="https://github.com/chengffei/clip/releases/latest/download/Clip-0.12.1.dmg"><b>下載</b></a> ·
   <a href="https://chengffei.github.io/clip/zh/">官網與線上示範</a> ·
   <a href="#從原始碼建置">從原始碼建置</a>
 </p>
@@ -74,7 +74,7 @@ claude mcp add clip -- /Applications/Clip.app/Contents/MacOS/Clip mcp
 
 ## 安裝
 
-1. 下載 [Clip-0.12.0.dmg](https://github.com/chengffei/clip/releases/latest/download/Clip-0.12.0.dmg)，把 Clip 拖進「應用程式」。
+1. 下載 [Clip-0.12.1.dmg](https://github.com/chengffei/clip/releases/latest/download/Clip-0.12.1.dmg)，把 Clip 拖進「應用程式」。
 2. Clip 已簽署但未經 Apple 公證，首次開啟會被 macOS 擋下。先開啟一次並關閉提示，再到「系統設定 › 隱私權與安全性」按「強制打開」。也可以在「終端機」裡執行一次：
 
    ```sh

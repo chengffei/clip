@@ -22,7 +22,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/chengffei/clip/releases/latest/download/Clip-0.12.0.dmg"><b>Download</b></a> ·
+  <a href="https://github.com/chengffei/clip/releases/latest/download/Clip-0.12.1.dmg"><b>Download</b></a> ·
   <a href="https://chengffei.github.io/clip/">Website and live demos</a> ·
   <a href="#build-from-source">Build from source</a>
 </p>
@@ -74,7 +74,7 @@ A screenshot can catch anything: a private message, a bank balance, an email you
 
 ## Install
 
-1. Download [Clip-0.12.0.dmg](https://github.com/chengffei/clip/releases/latest/download/Clip-0.12.0.dmg) and drag Clip into Applications.
+1. Download [Clip-0.12.1.dmg](https://github.com/chengffei/clip/releases/latest/download/Clip-0.12.1.dmg) and drag Clip into Applications.
 2. Clip is signed but not notarized, so macOS blocks the first launch. Open it, close the warning, then click **Open Anyway** in *System Settings › Privacy & Security*. Or run this once in Terminal:
 
    ```sh

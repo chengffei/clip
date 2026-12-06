@@ -22,7 +22,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/chengffei/clip/releases/latest/download/Clip-0.12.0.dmg"><b>ダウンロード</b></a> ·
+  <a href="https://github.com/chengffei/clip/releases/latest/download/Clip-0.12.1.dmg"><b>ダウンロード</b></a> ·
   <a href="https://chengffei.github.io/clip/">ウェブサイトとデモ</a> ·
   <a href="#ソースからビルド">ソースからビルド</a>
 </p>
@@ -74,7 +74,7 @@ claude mcp add clip -- /Applications/Clip.app/Contents/MacOS/Clip mcp
 
 ## インストール
 
-1. [Clip-0.12.0.dmg](https://github.com/chengffei/clip/releases/latest/download/Clip-0.12.0.dmg)をダウンロードし、Clipを「アプリケーション」にドラッグします。
+1. [Clip-0.12.1.dmg](https://github.com/chengffei/clip/releases/latest/download/Clip-0.12.1.dmg)をダウンロードし、Clipを「アプリケーション」にドラッグします。
 2. Clipは署名済みですがAppleの公証を受けていないため、初回起動時にmacOSにブロックされます。一度開いて警告を閉じたあと、「システム設定 › プライバシーとセキュリティ」で「このまま開く」をクリックしてください。または「ターミナル」で次のコマンドを一度実行します。
 
    ```sh
