@@ -306,6 +306,10 @@ enum L10n {
     static var windowCapturePreparing: String { s("windowCapturePreparing") }
     static var tipCancel: String { s("tipCancel") }
     static var tipConfirm: String { s("tipConfirm") }
+    static var tileMoveSelection: String { s("tileMoveSelection") }
+    static var tileSave: String { s("tileSave") }
+    static var tilePin: String { s("tilePin") }
+    static var tileConfirm: String { s("tileConfirm") }
     static var copyQRCodeContent: String { s("copyQRCodeContent") }
 
     static var beautifyPresetTransparent: String { s("beautifyPresetTransparent") }

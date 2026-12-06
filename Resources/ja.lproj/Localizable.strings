@@ -159,6 +159,10 @@
 "tipRecord" = "収録";
 "tipCancel" = "キャンセル";
 "tipConfirm" = "クリップボードにコピー";
+"tileMoveSelection" = "選択移動";
+"tileSave" = "保存";
+"tilePin" = "ピン留め";
+"tileConfirm" = "コピー";
 "copyQRCodeContent" = "QR コードの内容をコピー";
 
 /* Beautify */

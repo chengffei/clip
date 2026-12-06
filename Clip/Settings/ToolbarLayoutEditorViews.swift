@@ -145,16 +145,16 @@ final class ToolbarItemTile: NSView {
         body.lineWidth = isRecordingShortcut ? 2 : 1
         body.stroke()
 
-        let shortcutDisplay = isRecordingShortcut
-            ? "…"
-            : itemID.isDivider || itemID == .more
-                ? itemID.localizedTitle
-                : itemID.supportsEditorShortcut
-                    ? EditorShortcutRegistry.badgeString(for: .toolbar(itemID)) ?? ""
-                    : ""
+        // The tile names the tool; the shortcut is secondary and sits in the
+        // top-right corner (12-06: a shortcut under the icon read as a name).
+        let shortcut: String = {
+            if isRecordingShortcut { return "…" }
+            guard itemID.supportsEditorShortcut else { return "" }
+            return EditorShortcutRegistry.badgeString(for: .toolbar(itemID)) ?? ""
+        }()
         if let icon = tintedToolbarIcon(itemID, pointSize: 15, color: iconColor) {
             let size = icon.size
-            let centerY = bounds.maxY - 13.5
+            let centerY = bounds.maxY - 19
             icon.draw(in: NSRect(
                 x: bounds.midX - size.width / 2,
                 y: centerY - size.height / 2,
@@ -163,41 +163,43 @@ final class ToolbarItemTile: NSView {
             ))
         }
 
-        // A tool without a shortcut keeps the empty badge so the row stays
-        // aligned; printing "N/A" under half the grid read as an error.
-        drawShortcutBadge(shortcutDisplay)
+        drawLabel(
+            itemID.tileTitle,
+            font: Self.nameFont,
+            color: Brand.text.withAlphaComponent(0.8),
+            alignment: .center,
+            in: NSRect(x: 3, y: 5, width: bounds.width - 6, height: 13)
+        )
+        if !shortcut.isEmpty {
+            drawLabel(
+                shortcut,
+                font: Self.shortcutFont,
+                color: isRecordingShortcut ? toolbarAccent : Brand.text.withAlphaComponent(0.5),
+                alignment: .right,
+                in: NSRect(x: bounds.midX, y: bounds.maxY - 13, width: bounds.width / 2 - 5, height: 10)
+            )
+        }
     }
 
-    private func drawShortcutBadge(_ display: String) {
-        let badgeRect = NSRect(x: 3, y: 3, width: bounds.width - 6, height: 13)
-        let badge = NSBezierPath(roundedRect: badgeRect, xRadius: 4.5, yRadius: 4.5)
-        (isRecordingShortcut ? toolbarAccent.withAlphaComponent(0.18) : Brand.subtleFill).setFill()
-        badge.fill()
-        guard !display.isEmpty else { return }
-
+    private func drawLabel(
+        _ text: String,
+        font: NSFont,
+        color: NSColor,
+        alignment: NSTextAlignment,
+        in rect: NSRect
+    ) {
         let paragraph = NSMutableParagraphStyle()
-        paragraph.alignment = .center
+        paragraph.alignment = alignment
         paragraph.lineBreakMode = .byClipping
-        let font = Self.badgeFont
         let attributes: [NSAttributedString.Key: Any] = [
             .font: font,
-            .foregroundColor: Brand.text.withAlphaComponent(0.8),
+            .foregroundColor: color,
             .paragraphStyle: paragraph,
         ]
-        let textRect = badgeRect.insetBy(dx: 2, dy: 0)
-        let fittedDisplay = Self.fittedShortcutDisplay(
-            display,
-            maximumWidth: textRect.width,
-            font: font
-        )
-        let textHeight = ceil((fittedDisplay as NSString).size(withAttributes: attributes).height)
-        (fittedDisplay as NSString).draw(
-            in: NSRect(
-                x: textRect.minX,
-                y: badgeRect.midY - textHeight / 2,
-                width: textRect.width,
-                height: textHeight
-            ),
+        let fitted = Self.fittedShortcutDisplay(text, maximumWidth: rect.width, font: font)
+        let textHeight = ceil((fitted as NSString).size(withAttributes: attributes).height)
+        (fitted as NSString).draw(
+            in: NSRect(x: rect.minX, y: rect.midY - textHeight / 2, width: rect.width, height: textHeight),
             withAttributes: attributes
         )
     }
@@ -205,7 +207,8 @@ final class ToolbarItemTile: NSView {
     /// Built once: 2026-10-26 a tile redraw mid-drag aborted inside CoreText
     /// while measuring with a freshly made font (nil font attribute). Reusing
     /// one font and memoizing the fitted labels keeps drags off that path.
-    private static let badgeFont = NSFont.monospacedSystemFont(ofSize: 8, weight: .semibold)
+    private static let nameFont = NSFont.systemFont(ofSize: 10, weight: .regular)
+    private static let shortcutFont = NSFont.monospacedSystemFont(ofSize: 8, weight: .medium)
     private static var fittedCache: [String: String] = [:]
 
     private static func fittedShortcutDisplay(
@@ -213,7 +216,7 @@ final class ToolbarItemTile: NSView {
         maximumWidth: CGFloat,
         font: NSFont
     ) -> String {
-        let key = "\(maximumWidth)|\(display)"
+        let key = "\(font.pointSize)|\(maximumWidth)|\(display)"
         if let hit = fittedCache[key] { return hit }
         let fitted = measureFitted(display, maximumWidth: maximumWidth, font: font)
         fittedCache[key] = fitted
@@ -255,8 +258,8 @@ final class ToolbarSlotGridView: NSView {
     /// tile must stay a tile drag.
     override var mouseDownCanMoveWindow: Bool { false }
 
-    static let tileWidth: CGFloat = 34
-    static let tileHeight: CGFloat = 44
+    static let tileWidth: CGFloat = 60
+    static let tileHeight: CGFloat = 52
     static let gap: CGFloat = 8
 
     let section: ToolbarSection

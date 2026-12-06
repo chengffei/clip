@@ -159,6 +159,10 @@
 "tipRecord" = "Record";
 "tipCancel" = "Cancel";
 "tipConfirm" = "Copy to Clipboard";
+"tileMoveSelection" = "Move";
+"tileSave" = "Save";
+"tilePin" = "Pin";
+"tileConfirm" = "Copy";
 "copyQRCodeContent" = "Copy QR code content";
 
 /* Beautify */

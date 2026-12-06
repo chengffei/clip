@@ -159,6 +159,10 @@
 "tipRecord" = "Grabar";
 "tipCancel" = "Cancelar";
 "tipConfirm" = "Copiar al portapapeles";
+"tileMoveSelection" = "Mover";
+"tileSave" = "Guardar";
+"tilePin" = "Fijar";
+"tileConfirm" = "Copiar";
 "copyQRCodeContent" = "Copiar contenido del código QR";
 
 /* Beautify */

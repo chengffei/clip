@@ -159,6 +159,10 @@
 "tipRecord" = "錄影";
 "tipCancel" = "取消";
 "tipConfirm" = "拷貝到剪貼簿";
+"tileMoveSelection" = "移動選區";
+"tileSave" = "儲存";
+"tilePin" = "釘選";
+"tileConfirm" = "拷貝";
 "copyQRCodeContent" = "拷貝 QR Code 內容";
 
 /* Beautify */

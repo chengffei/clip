@@ -159,6 +159,10 @@
 "tipRecord" = "录制";
 "tipCancel" = "取消";
 "tipConfirm" = "复制到剪贴板";
+"tileMoveSelection" = "移动选区";
+"tileSave" = "保存";
+"tilePin" = "钉图";
+"tileConfirm" = "复制";
 "copyQRCodeContent" = "复制二维码内容";
 
 /* Beautify */

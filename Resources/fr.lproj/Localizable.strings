@@ -159,6 +159,10 @@
 "tipRecord" = "Enregistrer l’écran";
 "tipCancel" = "Annuler";
 "tipConfirm" = "Copier dans le presse-papiers";
+"tileMoveSelection" = "Déplacer";
+"tileSave" = "Enregistrer";
+"tilePin" = "Épingler";
+"tileConfirm" = "Copier";
 "copyQRCodeContent" = "Copier le contenu du QR code";
 
 /* Beautify */

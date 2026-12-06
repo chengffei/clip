@@ -159,6 +159,10 @@
 "tipRecord" = "녹화";
 "tipCancel" = "취소";
 "tipConfirm" = "클립보드에 복사";
+"tileMoveSelection" = "선택 이동";
+"tileSave" = "저장";
+"tilePin" = "고정";
+"tileConfirm" = "복사";
 "copyQRCodeContent" = "QR 코드 내용 복사";
 
 /* Beautify */

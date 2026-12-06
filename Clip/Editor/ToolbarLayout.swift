@@ -231,6 +231,18 @@ extension ToolbarItemID {
         }
     }
 
+    /// Name under the icon in the toolbar settings grid. Tooltips with a
+    /// sentence of explanation get a short form so the tile can name them.
+    var tileTitle: String {
+        switch self {
+        case .moveSelection: return L10n.tileMoveSelection
+        case .save:          return L10n.tileSave
+        case .pin:           return L10n.tilePin
+        case .confirm:       return L10n.tileConfirm
+        default:             return localizedTitle
+        }
+    }
+
     /// Localized hover-tooltip text with the current configured shortcut.
     var tooltip: String {
         guard let shortcut = editorShortcutDisplay else { return localizedTitle }
