@@ -149,7 +149,9 @@ final class ToolbarItemTile: NSView {
             ? "…"
             : itemID.isDivider || itemID == .more
                 ? itemID.localizedTitle
-                : itemID.editorShortcutDisplay ?? ""
+                : itemID.supportsEditorShortcut
+                    ? EditorShortcutRegistry.badgeString(for: .toolbar(itemID)) ?? ""
+                    : ""
         if let icon = tintedToolbarIcon(itemID, pointSize: 15, color: iconColor) {
             let size = icon.size
             let centerY = bounds.maxY - 13.5

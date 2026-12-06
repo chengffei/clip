@@ -186,6 +186,16 @@ enum EditorShortcutRegistry {
         return binding(for: action)?.displayString
     }
 
+    /// Short form for the settings tile badge, which fits about four
+    /// characters: the double-tap default becomes "⌘⌘" instead of a phrase
+    /// that truncated to "双..". Tooltips keep the full wording.
+    static func badgeString(for action: EditorShortcutAction) -> String? {
+        if action == .toolbar(.confirm), binding(for: action) == nil {
+            return "⌘⌘"
+        }
+        return displayString(for: action)
+    }
+
     static func action(matching event: NSEvent) -> EditorShortcutAction? {
         EditorShortcutAction.allCases.first { action in
             if case .toolbar(let item) = action,
