@@ -149,7 +149,7 @@ final class ToolbarItemTile: NSView {
             ? "…"
             : itemID.isDivider || itemID == .more
                 ? itemID.localizedTitle
-                : itemID.editorShortcutDisplay ?? L10n.toolbarSettingsShortcutUnavailable
+                : itemID.editorShortcutDisplay ?? ""
         if let icon = tintedToolbarIcon(itemID, pointSize: 15, color: iconColor) {
             let size = icon.size
             let centerY = bounds.maxY - 13.5
@@ -161,6 +161,8 @@ final class ToolbarItemTile: NSView {
             ))
         }
 
+        // A tool without a shortcut keeps the empty badge so the row stays
+        // aligned; printing "N/A" under half the grid read as an error.
         drawShortcutBadge(shortcutDisplay)
     }
 
@@ -169,6 +171,7 @@ final class ToolbarItemTile: NSView {
         let badge = NSBezierPath(roundedRect: badgeRect, xRadius: 4.5, yRadius: 4.5)
         (isRecordingShortcut ? toolbarAccent.withAlphaComponent(0.18) : Brand.subtleFill).setFill()
         badge.fill()
+        guard !display.isEmpty else { return }
 
         let paragraph = NSMutableParagraphStyle()
         paragraph.alignment = .center
