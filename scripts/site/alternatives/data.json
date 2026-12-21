@@ -1,0 +1,468 @@
+{
+ "app": "Clip",
+ "repo": "clip",
+ "checked": "2026-12-21",
+ "pages": [
+  {
+   "slug": "cleanshot-x",
+   "name": "CleanShot X",
+   "names": [
+    "CleanShot X"
+   ],
+   "sources": [
+    {
+     "label": [
+      "CleanShot pricing",
+      "CleanShot 定价页"
+     ],
+     "url": "https://cleanshot.com/pricing"
+    },
+    {
+     "label": [
+      "the CleanShot features page",
+      "CleanShot 功能页"
+     ],
+     "url": "https://cleanshot.com/features"
+    }
+   ],
+   "meta_title": [
+    "Clip — A Free, Open-Source Alternative to CleanShot X for Mac",
+    "Clip — 免费开源的 CleanShot X 替代品，适用于 Mac"
+   ],
+   "description": [
+    "Clip is a free, open-source screenshot tool for Mac with annotations, scrolling capture, MP4 and GIF recording and on-device OCR. No account, no uploads. See where CleanShot X does more.",
+    "Clip 是免费开源的 Mac 截图工具，有标注、长截图、MP4 与 GIF 录屏和本机文字识别。不用账号，不上传。也写明了 CleanShot X 强在哪里。"
+   ],
+   "title": [
+    "A free, open-source alternative to CleanShot X for Mac",
+    "免费开源的 CleanShot X 替代品，适用于 Mac"
+   ],
+   "lead": [
+    "Clip covers the everyday part: screenshots, annotations, scrolling capture, recording and text recognition. CleanShot X does more, for $35.",
+    "Clip 管日常那部分：截图、标注、长截图、录屏、文字识别。CleanShot X 功能更多，售价 35 美元。"
+   ],
+   "who": [
+    "This page is for people who want region screenshots with annotations, scrolling capture, screen recording and text recognition on a Mac without paying for them, and who don’t need cloud sharing. CleanShot X does more than Clip. If you share captures by link, record your camera or sound, or edit your recordings, it is worth its price.",
+    "如果你想在 Mac 上截图加标注、截长图、录屏、识别文字，又不想为此付费，也用不到云分享，这一页就是写给你的。CleanShot X 的功能比 Clip 多。如果你要用链接分享截图、录摄像头或声音，或者剪辑录屏，它值这个价。"
+   ],
+   "table": [
+    [
+     [
+      "Price",
+      "价格"
+     ],
+     [
+      "Free",
+      "免费"
+     ],
+     [
+      "$35 once with a year of updates, or $10 per user a month, billed annually, for Pro",
+      "一次 35 美元，含一年更新；Pro 每用户每月 10 美元，按年付"
+     ]
+    ],
+    [
+     [
+      "Open source",
+      "开源"
+     ],
+     [
+      "Yes, GPL-3.0",
+      "是，GPL-3.0"
+     ],
+     [
+      "No",
+      "否"
+     ]
+    ],
+    [
+     [
+      "Goes online",
+      "联网"
+     ],
+     [
+      "Only when you check for updates",
+      "只在检查更新时"
+     ],
+     [
+      "Optional cloud uploads",
+      "可选云上传"
+     ]
+    ],
+    [
+     [
+      "Screen recording",
+      "录屏"
+     ],
+     [
+      "A region, to MP4 or GIF",
+      "录选定区域，存 MP4 或 GIF"
+     ],
+     [
+      "MP4 or GIF, with microphone, computer audio and camera",
+      "MP4 或 GIF，可录麦克风、电脑声音和摄像头"
+     ]
+    ],
+    [
+     [
+      "Scrolling capture",
+      "长截图"
+     ],
+     [
+      "Yes",
+      "支持"
+     ],
+     [
+      "Yes",
+      "支持"
+     ]
+    ],
+    [
+     [
+      "Text recognition",
+      "文字识别"
+     ],
+     [
+      "On device: Vision, plus a built-in model",
+      "本机：Vision 加内置模型"
+     ],
+     [
+      "On device",
+      "本机"
+     ]
+    ],
+    [
+     [
+      "Trial",
+      "试用"
+     ],
+     [
+      "Not needed",
+      "不需要"
+     ],
+     [
+      "None; 30-day money-back guarantee",
+      "没有试用，30 天内可退款"
+     ]
+    ],
+    [
+     [
+      "Requires",
+      "系统要求"
+     ],
+     [
+      "macOS 14 or later",
+      "macOS 14 或更高"
+     ],
+     [
+      "macOS 13 or later",
+      "macOS 13 或更高"
+     ]
+    ]
+   ],
+   "points": [
+    [
+     [
+      "One gesture starts everything",
+      "一个手势开始一切"
+     ],
+     [
+      "Double-tap ⌘ anywhere, drag a region or click a window, annotate, then double-tap ⌘ again to copy. Recording, scrolling capture and text recognition start from the same bar.",
+      "在任何地方按两下 ⌘，拖出区域或点一个窗口，标注，再按两下 ⌘ 复制。录屏、长截图、文字识别都从同一条工具栏开始。"
+     ]
+    ],
+    [
+     [
+      "It stays on your Mac",
+      "全程留在你的 Mac 上"
+     ],
+     [
+      "Clip has no upload, no account and no telemetry. It goes online only when you choose Check for Updates, and text recognition runs on your Mac.",
+      "Clip 不上传，不用账号，不收集数据。只有你点「检查更新」时才联网，文字识别在本机完成。"
+     ]
+    ],
+    [
+     [
+      "Your AI tools can see the screen",
+      "让 AI 工具看到屏幕"
+     ],
+     [
+      "Clip has a built-in MCP server for Claude Code and other MCP clients. It is off until you turn it on in Settings, and it talks over a local socket only.",
+      "Clip 内置 MCP 服务，Claude Code 等 MCP 客户端可以接入。它默认关闭，要在设置里打开，并且只走本机的 socket。"
+     ]
+    ]
+   ],
+   "better": [
+    [
+     "You share captures by link. CleanShot Cloud uploads in one click and gives you a link, with password protection and expiry. Clip has no upload at all.",
+     "你要用链接分享截图。CleanShot Cloud 一键上传并给出链接，可设密码和有效期。Clip 完全没有上传功能。"
+    ],
+    [
+     "You record with sound or your camera, or edit recordings afterwards. CleanShot X lists microphone, computer audio and camera recording, and a video editor.",
+     "你录屏要带声音或摄像头，或者录完还要剪辑。CleanShot X 列出了麦克风、电脑声音、摄像头录制和视频编辑器。"
+    ],
+    [
+     "You want backgrounds behind screenshots, a capture history or a self-timer. CleanShot X lists all three.",
+     "你想给截图加背景，或需要截图历史、延时拍摄。这三样 CleanShot X 都列了。"
+    ],
+    [
+     "Your Mac runs macOS 13. CleanShot X supports it; Clip needs macOS 14.",
+     "你的 Mac 是 macOS 13。CleanShot X 支持，Clip 需要 macOS 14。"
+    ]
+   ],
+   "faq": [
+    [
+     [
+      "Is Clip really free?",
+      "Clip 真的免费吗？"
+     ],
+     [
+      "Yes. Clip is free and its source code is public under the GPL-3.0. There is no paid tier, no account and no trial period.",
+      "是的。Clip 免费，源代码以 GPL-3.0 公开。没有付费档，不用账号，也没有试用期。"
+     ]
+    ],
+    [
+     [
+      "Does Clip have cloud sharing like CleanShot Cloud?",
+      "Clip 有 CleanShot Cloud 那样的云分享吗？"
+     ],
+     [
+      "No. Clip has no upload at all. Captures go to your clipboard or to a folder you choose.",
+      "没有。Clip 完全不上传。截图进剪贴板，或存到你选的文件夹。"
+     ]
+    ],
+    [
+     [
+      "Can Clip take scrolling screenshots and record the screen?",
+      "Clip 能截长图和录屏吗？"
+     ],
+     [
+      "Yes. Clip has scrolling capture, and it records a selected region to MP4 or GIF with a pause and stop control. The saved file is copied to the clipboard.",
+      "能。Clip 支持长截图，也能把选定区域录成 MP4 或 GIF，带暂停和停止控制。存好的文件会复制到剪贴板。"
+     ]
+    ]
+   ],
+   "note": [
+    "Whether it is open source was checked on 30 October 2026.",
+    "是否开源一项于 2026 年 10 月 30 日核对。"
+   ]
+  },
+  {
+   "slug": "shottr",
+   "name": "Shottr",
+   "names": [
+    "Shottr"
+   ],
+   "sources": [
+    {
+     "label": [
+      "shottr.cc",
+      "shottr.cc"
+     ],
+     "url": "https://shottr.cc/"
+    }
+   ],
+   "meta_title": [
+    "Clip — A Free, Open-Source Alternative to Shottr for Mac",
+    "Clip — 免费开源的 Shottr 替代品，适用于 Mac"
+   ],
+   "description": [
+    "Clip is a free, open-source screenshot tool for Mac that also records the screen to MP4 or GIF and sends no telemetry. Shottr is smaller and has a screen ruler; see which fits.",
+    "Clip 是免费开源的 Mac 截图工具，还能把屏幕录成 MP4 或 GIF，不收集统计数据。Shottr 更小，还有屏幕标尺，看看哪个适合你。"
+   ],
+   "title": [
+    "A free, open-source alternative to Shottr for Mac",
+    "免费开源的 Shottr 替代品，适用于 Mac"
+   ],
+   "lead": [
+    "Clip takes screenshots the way Shottr does, and also records the screen. It is open source and sends no telemetry. Shottr is smaller.",
+    "Clip 和 Shottr 一样能截图，另外还能录屏。它开源，不收集统计数据。Shottr 体积更小。"
+   ],
+   "who": [
+    "This page is for people who like a small, quick screenshot tool and also want screen recording, open source code, or an app that sends nothing home. Shottr is smaller than Clip and has a screen ruler. If you only take screenshots and are happy with it, there is no need to move.",
+    "如果你喜欢小巧顺手的截图工具，又想要录屏、开源，或者不往外发任何数据，这一页就是写给你的。Shottr 比 Clip 小，还有屏幕标尺。如果你只截图，并且用着满意，就不必换。"
+   ],
+   "table": [
+    [
+     [
+      "Price",
+      "价格"
+     ],
+     [
+      "Free",
+      "免费"
+     ],
+     [
+      "Free to use; asks now and then that you buy it, at a price you name",
+      "可一直免费用；不时提示购买，价格自定"
+     ]
+    ],
+    [
+     [
+      "Open source",
+      "开源"
+     ],
+     [
+      "Yes, GPL-3.0",
+      "是，GPL-3.0"
+     ],
+     [
+      "No",
+      "否"
+     ]
+    ],
+    [
+     [
+      "Goes online",
+      "联网"
+     ],
+     [
+      "Only when you check for updates",
+      "只在检查更新时"
+     ],
+     [
+      "Update check, license activation, and telemetry you can turn off",
+      "检查更新、激活许可，以及可关闭的统计"
+     ]
+    ],
+    [
+     [
+      "Screen recording",
+      "录屏"
+     ],
+     [
+      "A region, to MP4 or GIF",
+      "录选定区域，存 MP4 或 GIF"
+     ],
+     [
+      "Not among the features on its site",
+      "官网的功能里没有这一项"
+     ]
+    ],
+    [
+     [
+      "Scrolling capture",
+      "长截图"
+     ],
+     [
+      "Yes",
+      "支持"
+     ],
+     [
+      "Yes",
+      "支持"
+     ]
+    ],
+    [
+     [
+      "Text recognition",
+      "文字识别"
+     ],
+     [
+      "On device: Vision, plus a built-in model",
+      "本机：Vision 加内置模型"
+     ],
+     [
+      "Yes, and QR codes",
+      "支持，还能识别二维码"
+     ]
+    ],
+    [
+     [
+      "Download",
+      "安装包"
+     ],
+     [
+      "About 15 MB",
+      "约 15 MB"
+     ],
+     [
+      "2.5 MB",
+      "2.5 MB"
+     ]
+    ]
+   ],
+   "points": [
+    [
+     [
+      "It records too",
+      "还能录屏"
+     ],
+     [
+      "Clip records a selected region to MP4 or GIF, with a pause and stop control. The saved file is copied to the clipboard.",
+      "Clip 能把选定区域录成 MP4 或 GIF，带暂停和停止控制。存好的文件会复制到剪贴板。"
+     ]
+    ],
+    [
+     [
+      "It stays on your Mac",
+      "全程留在你的 Mac 上"
+     ],
+     [
+      "Clip has no upload, no account and no telemetry. It goes online only when you choose Check for Updates, and text recognition runs on your Mac.",
+      "Clip 不上传，不用账号，不收集数据。只有你点「检查更新」时才联网，文字识别在本机完成。"
+     ]
+    ],
+    [
+     [
+      "Your AI tools can see the screen",
+      "让 AI 工具看到屏幕"
+     ],
+     [
+      "Clip has a built-in MCP server for Claude Code and other MCP clients. It is off until you turn it on in Settings, and it talks over a local socket only.",
+      "Clip 内置 MCP 服务，Claude Code 等 MCP 客户端可以接入。它默认关闭，要在设置里打开，并且只走本机的 socket。"
+     ]
+    ]
+   ],
+   "better": [
+    [
+     "You want the smallest tool. Shottr’s download is 2.5 MB; Clip’s is about 15 MB, most of it the built-in text recognition model.",
+     "你想要最小的工具。Shottr 的安装包是 2.5 MB；Clip 约 15 MB，大部分是内置的文字识别模型。"
+    ],
+    [
+     "You measure things on screen. Shottr works as a screen ruler, which is not on Clip’s feature list.",
+     "你要在屏幕上量尺寸。Shottr 可以当屏幕标尺用，Clip 的功能里没有这一项。"
+    ],
+    [
+     "You want gradient backgrounds, shadows and rounded corners around screenshots, or uploads to S3-compatible storage. Shottr lists both; Clip has neither.",
+     "你想给截图加渐变背景、阴影和圆角，或上传到兼容 S3 的存储。这两样 Shottr 都列了，Clip 都没有。"
+    ]
+   ],
+   "faq": [
+    [
+     [
+      "Can Shottr record the screen?",
+      "Shottr 能录屏吗？"
+     ],
+     [
+      "Screen recording is not among the features listed on shottr.cc. Clip records a selected region to MP4 or GIF.",
+      "shottr.cc 列出的功能里没有录屏。Clip 能把选定区域录成 MP4 或 GIF。"
+     ]
+    ],
+    [
+     [
+      "Does Clip collect telemetry?",
+      "Clip 会收集统计数据吗？"
+     ],
+     [
+      "No. Clip has no upload, no account and no telemetry. Its only network request is the update check you start yourself.",
+      "不会。Clip 不上传，不用账号，不收集数据。唯一的联网请求是你自己点的检查更新。"
+     ]
+    ],
+    [
+     [
+      "Is Clip really free?",
+      "Clip 真的免费吗？"
+     ],
+     [
+      "Yes. Clip is free and its source code is public under the GPL-3.0. There is no paid tier, no account and no trial period.",
+      "是的。Clip 免费，源代码以 GPL-3.0 公开。没有付费档，不用账号，也没有试用期。"
+     ]
+    ]
+   ],
+   "note": [
+    "Whether it is open source was checked on 30 October 2026.",
+    "是否开源一项于 2026 年 10 月 30 日核对。"
+   ]
+  }
+ ]
+}

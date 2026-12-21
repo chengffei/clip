@@ -276,6 +276,9 @@ def main():
     lastmod = re.search(r'<time datetime="([^"]*)"', (DOCS / "index.html").read_text()).group(1)
     (DOCS / "sitemap.xml").write_text(sitemap(lastmod))
     print("sitemap: docs/sitemap.xml")
+    sys.dont_write_bytecode = True
+    import alternatives  # the unlinked “alternative to X” pages; see alternatives.py
+    alternatives.build()
 
 
 if __name__ == "__main__":
