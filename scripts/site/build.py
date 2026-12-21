@@ -18,6 +18,10 @@ import re
 import sys
 from pathlib import Path
 
+# 语言按钮图标（和 Leaf、Nib 官网一致）
+GLOBE_SVG = '<svg class="globe" viewBox="0 0 16 16" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="8" cy="8" r="6.4"/><ellipse cx="8" cy="8" rx="2.8" ry="6.4"/><path d="M1.6 8h12.8M2.6 4.8h10.8M2.6 11.2h10.8"/></g></svg>'
+CHEVRON_SVG = '<svg class="chevron" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.8l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+
 ROOT = Path(__file__).resolve().parents[2]
 HERE = Path(__file__).parent
 DOCS = ROOT / "docs"
@@ -225,7 +229,7 @@ def menu(lang):
         href = ("../" if LANGS[lang]["dir"] else "") + p["dir"] or "./"
         links.append(f'<a href="{href}" hreflang="{p["html"]}" lang="{p["html"]}">{p["name"]}</a>')
     return ('<details class="langs"><summary class="lang-toggle" aria-label="Language">'
-            f'{LANGS[lang]["name"]}</summary><div class="langs-menu">' + "".join(links) + "</div></details>")
+            f'{GLOBE_SVG}<span>{LANGS[lang]["name"]}</span>{CHEVRON_SVG}</summary><div class="langs-menu">' + "".join(links) + "</div></details>")
 
 
 def head_links(page, lang):

@@ -298,3 +298,77 @@ footer.site { border-top: 1px solid var(--line); padding: 56px 0 40px; font-size
 .band.alt .step pre { background: var(--paper); }
 .closing { border-top: 1px solid var(--line); }
 .band:not(.alt) table { background: var(--paper); }
+
+/* glass:start 玻璃质感层，和 Leaf 官网同一配方（2026-12-21）。改这里不如改生成脚本 apply.py */
+:root {
+  --paper: #f4f6f8;
+  --glass: rgba(255, 255, 255, .42);
+  --glass-strong: rgba(255, 255, 255, .72);
+  --glass-blur: blur(28px) saturate(180%);
+  --glass-edge: rgba(255, 255, 255, .75);
+  --glass-shadow: inset 0 1px 0 rgba(255,255,255,.95), inset 0 -1px 0 rgba(255,255,255,.3), 0 10px 36px rgba(20, 40, 60, .08), 0 1px 2px rgba(20, 40, 60, .05);
+  --accent-rgb: 0,122,255;
+}
+html, body { background: var(--paper) !important; }
+body { min-height: 100vh; }
+/* 环境光：固定在视口后面的淡色光团，玻璃面板靠它显出颜色 */
+body::before {
+  content: ""; position: fixed; inset: -20vmax; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(42vmax 34vmax at 12% 18%, rgba(120,175,250, .46), transparent 68%),
+    radial-gradient(38vmax 32vmax at 90% 10%, rgba(110,210,200, .38), transparent 68%),
+    radial-gradient(36vmax 30vmax at 55% 55%, rgba(120,175,250, .18), transparent 70%),
+    radial-gradient(44vmax 36vmax at 85% 85%, rgba(120,175,250, .34), transparent 68%),
+    radial-gradient(34vmax 30vmax at 8% 88%, rgba(170,150,245, .28), transparent 68%);
+  filter: blur(8px);
+}
+.band, .band.alt, section.alt { background: transparent !important; }
+nav, nav.top {
+  background: rgba(255, 255, 255, .42) !important;
+  -webkit-backdrop-filter: var(--glass-blur) !important; backdrop-filter: var(--glass-blur) !important;
+  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, .6);
+}
+.card, .step, .faq details, table, .langs-menu, .btn-secondary {
+  background: var(--glass) !important;
+  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-edge) !important;
+  box-shadow: var(--glass-shadow) !important;
+}
+.card, .step { border-radius: 22px !important; }
+.faq details { border-radius: 18px !important; }
+table { border-collapse: separate !important; border-spacing: 0; border-radius: 22px !important; overflow: hidden; }
+.langs-menu { background: var(--glass-strong) !important; border-radius: 16px !important; animation: glass-in .14s ease-out; }
+@keyframes glass-in { from { opacity: 0; transform: translateY(-4px); } }
+.langs-menu a:hover { background: rgba(0, 0, 0, .05) !important; }
+.btn { transition: transform .15s ease, box-shadow .2s ease, background-color .2s ease; }
+.btn:active { transform: scale(.97); }
+.btn-primary {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, .2), rgba(0, 0, 0, .1)) !important;
+  border: 1px solid rgba(255, 255, 255, .25) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.45), inset 0 -1px 0 rgba(0,0,0,.12), 0 8px 24px rgba(var(--accent-rgb), .28) !important;
+}
+.btn-primary:hover { box-shadow: inset 0 1px 0 rgba(255,255,255,.5), inset 0 -1px 0 rgba(0,0,0,.12), 0 10px 30px rgba(var(--accent-rgb), .36) !important; }
+.btn-secondary:hover { background: var(--glass-strong) !important; }
+.shot { box-shadow: 0 40px 100px rgba(20, 40, 60, .18), 0 0 0 1px rgba(255,255,255,.7), 0 0 0 9px rgba(255,255,255,.28) !important; }
+kbd { background: rgba(255, 255, 255, .7) !important; }
+/* 语言按钮：和导航文字同色同号，地球图标加细箭头，不加边框 */
+.lang-toggle {
+  display: inline-flex !important; align-items: center; gap: 5px;
+  color: var(--ink, #1d1d1f) !important; font-size: 15px !important;
+  border: 0 !important; background: none !important; border-radius: 8px !important;
+  padding: 4px 6px !important; margin: 0 -6px; text-decoration: none !important; cursor: pointer;
+}
+.lang-toggle:hover, .langs[open] .lang-toggle { color: rgb(var(--accent-rgb)) !important; }
+.langs summary::after { content: none !important; }
+.lang-toggle svg { flex: none; }
+.lang-toggle .globe { width: 15px; height: 15px; }
+.lang-toggle .chevron { width: 9px; height: 9px; opacity: .55; transition: transform .2s ease; }
+.langs[open] .chevron { transform: rotate(180deg); }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .card, .step, .faq details, table, .langs-menu, .btn-secondary { background: rgba(255, 255, 255, .9) !important; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  body::before { display: none; }
+  .card, .step, .faq details, table, .langs-menu, .btn-secondary, nav, nav.top { background: #fff !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+}
+/* glass:end */
