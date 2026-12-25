@@ -114,7 +114,6 @@
 "recordingFormatChoiceTitle" = "选择录制格式";
 "recordingFormatChoiceMessage" = "录制会保存到设置里的录制保存路径";
 "screenshotSaved" = "截图已保存到 %@";
-"screenshotSaveFailed" = "截图保存失败: %@";
 "recordingStop" = "停止录制";
 "recordingPause" = "暂停";
 "recordingResume" = "继续";
@@ -400,3 +399,11 @@
 "cornerAutomatic" = "自动";
 "cornerSquare" = "直角";
 "cornerFollowWindow" = "跟随窗口";
+"recordingDiscard" = "放弃录制";
+"recordingDiscarded" = "已放弃录制，文件在废纸篓";
+"recordingSavedElsewhere" = "存不进原来的位置，录制已改存到 %@";
+"recordingInterrupted" = "录制中断，已录部分保存到 %@";
+"recordingRecovered" = "找回了上次没保存的录制，在 %@";
+"screenshotSaveFailedCopied" = "截图保存失败，已改为复制到剪贴板：%@";
+"editDiscardedToast" = "已放弃编辑，下次截图时按 ⌘Z 可找回";
+"restoreDiscardedEdit" = "找回放弃的编辑";

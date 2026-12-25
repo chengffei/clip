@@ -1,4 +1,5 @@
 import AppKit
+import AVFoundation
 import UniformTypeIdentifiers
 
 class AppDelegate: NSObject, NSApplicationDelegate {
@@ -16,9 +17,13 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     private var recordingShape: WindowShapeMask?
     private var recordingScreenRect: NSRect = .zero
     private var recordingScreen: NSScreen?
-    private var recordingCancelLocalMonitor: Any?
-    private var recordingCancelGlobalMonitor: Any?
-    private var recordingCancelRequested = false
+    private var recordingDiscardRequested = false
+    /// A finished take that is not in its final place yet (save panel open or
+    /// GIF export running). Quitting saves it instead of losing it.
+    private var pendingTake: URL?
+    private var quitAfterRecording = false
+    private var discardedEditDraft: OverlayWindowController.SuspendedEditDraft?
+    private var discardedEditExpiry: DispatchWorkItem?
     private var appInitialized = false
     private var suspendedEditDraft: OverlayWindowController.SuspendedEditDraft?
     private var pendingReopenSettingsWorkItem: DispatchWorkItem?
@@ -106,7 +111,9 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             onOpenSettings: { [weak self] in self?.openSettings() }
         )
         statusBarController.setMenuBarVisible(Defaults.showMenuBar)
+        statusBarController.onRestoreDiscardedEdit = { [weak self] in self?.restoreDiscardedEdit() }
         OCRService.warmUp()
+        recoverUnsavedRecordings()
 
         keyMonitor = KeyMonitor(
             onTrigger: { [weak self] context in
@@ -330,24 +337,38 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     /// Select a screen region and pin it immediately after capture.
-    func handlePinnedImageEditRequest(_ image: NSImage, beforePresent: () -> Void) -> Bool {
+    /// `afterEdit` gets true when the user left without a result.
+    @discardableResult
+    func handlePinnedImageEditRequest(
+        _ image: NSImage,
+        beforePresent: () -> Void,
+        afterEdit: @escaping (_ cancelled: Bool) -> Void
+    ) -> Bool {
         guard overlayController == nil, recordingEngine == nil else { return false }
         beforePresent()
 
+        var cancelled = false
         guard let controller = ImageEditLauncher.launch(
             generatedImage: image,
             source: .pin,
             keepsEditorAcrossSpaces: Defaults.pinAcrossSpaces,
             onSuspend: { [weak self] draft in
+                afterEdit(false)
                 self?.handleEditSuspension(draft)
             },
             onComplete: { [weak self] finalImage in
+                afterEdit(cancelled)
                 self?.handleEditCompletion(finalImage)
             }
         ) else {
+            afterEdit(true)
             return false
         }
 
+        controller.onCancel = { [weak self] draft in
+            cancelled = true
+            self?.keepDiscardedEdit(draft)
+        }
         overlayController = controller
         applyHotkeyState()
         return true
@@ -433,6 +454,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             return
         }
 
+        controller.onCancel = { [weak self] in self?.keepDiscardedEdit($0) }
         overlayController = controller
         applyHotkeyState()
     }
@@ -472,6 +494,10 @@ class AppDelegate: NSObject, NSApplicationDelegate {
                 self?.handleEditCompletion(finalImage)
             }
         )
+        overlayController?.onCancel = { [weak self] in self?.keepDiscardedEdit($0) }
+        if discardedEditDraft != nil, mcpInteractive == nil {
+            overlayController?.onRestoreDiscardedEdit = { [weak self] in self?.restoreDiscardedEdit() }
+        }
         if let pending = mcpInteractive {
             overlayController?.cursorChipOverride = pending.scrolling ? L10n.mcpScrollForAI : L10n.mcpFrameForAI
             overlayController?.startsScrollCapture = pending.scrolling
@@ -562,8 +588,42 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         )
     }
 
+    /// Leaving an edit drops it at once and the next trigger takes a new
+    /// screenshot, as always. The dropped work stays recoverable for a while
+    /// (⌘Z in the next capture, or the menu) instead of asking every time.
+    private func keepDiscardedEdit(_ draft: OverlayWindowController.SuspendedEditDraft?) {
+        guard let draft else { return }
+        setDiscardedEdit(draft)
+        ToastWindow.show(message: L10n.editDiscardedToast, on: screen(for: draft), duration: 2.5)
+    }
+
+    private func setDiscardedEdit(_ draft: OverlayWindowController.SuspendedEditDraft?) {
+        discardedEditExpiry?.cancel()
+        discardedEditExpiry = nil
+        discardedEditDraft = draft
+        statusBarController?.canRestoreDiscardedEdit = draft != nil
+        guard draft != nil else { return }
+        // A draft holds a full-screen image, so it is not kept forever.
+        let expiry = DispatchWorkItem { [weak self] in self?.setDiscardedEdit(nil) }
+        discardedEditExpiry = expiry
+        DispatchQueue.main.asyncAfter(deadline: .now() + 600, execute: expiry)
+    }
+
+    private func restoreDiscardedEdit() {
+        guard overlayController == nil, recordingEngine == nil, mcpInteractive == nil,
+              let draft = discardedEditDraft else { return }
+        setDiscardedEdit(nil)
+        resume(draft)
+    }
+
     private func resumeSuspendedEditIfAvailable() -> Bool {
         guard let draft = suspendedEditDraft else { return false }
+        suspendedEditDraft = nil
+        resume(draft)
+        return true
+    }
+
+    private func resume(_ draft: OverlayWindowController.SuspendedEditDraft) {
         let focusRestorer = SourceAppFocusRestorer.captureFrontmostApplication()
         let controller = OverlayWindowController(
             suspendedDraft: draft,
@@ -580,11 +640,10 @@ class AppDelegate: NSObject, NSApplicationDelegate {
                 self?.handleEditCompletion(finalImage)
             }
         )
-        suspendedEditDraft = nil
+        controller.onCancel = { [weak self] in self?.keepDiscardedEdit($0) }
         overlayController = controller
         controller.activate()
         applyHotkeyState()
-        return true
     }
 
     private func screen(for draft: OverlayWindowController.SuspendedEditDraft) -> NSScreen? {
@@ -602,7 +661,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
         recordingScreenRect = rect
         recordingScreen = screen
-        recordingCancelRequested = false
+        recordingDiscardRequested = false
         recordingShape = windowImage.flatMap(WindowShapeMask.init(windowImage:))
 
         let borderPanel = RecordingBorderPanel(screen: screen)
@@ -621,6 +680,10 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         }
         hudPanel.onResumeRecording = { [weak self] in
             self?.recordingEngine?.resumeRecording()
+        }
+        hudPanel.onDiscardRecording = { [weak self] in
+            self?.recordingDiscardRequested = true
+            self?.stopRecordingAndSave()
         }
         hudPanel.orderFrontRegardless()
         recordingHUDPanel = hudPanel
@@ -642,7 +705,6 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             self?.finishRecording(url: url, error: error)
         }
         recordingEngine = engine
-        installRecordingCancelMonitors()
         applyHotkeyState()
 
         let excludedWindows = [
@@ -665,33 +727,127 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func finishRecording(url: URL?, error: Error?) {
-        let wasCancelled = recordingCancelRequested
-        recordingCancelRequested = false
+        let wasDiscarded = recordingDiscardRequested
+        recordingDiscardRequested = false
         stopRecordingUI()
 
-        if wasCancelled {
+        if quitAfterRecording {
             if let url {
-                try? FileManager.default.removeItem(at: url)
+                if wasDiscarded { discardTake(url) } else { placeTake(url) }
             }
-            ToastWindow.show(message: L10n.recordingCancelled)
+            NSApp.reply(toApplicationShouldTerminate: true)
             return
         }
-
-        if let error {
+        if wasDiscarded {
+            if let url { discardTake(url) } else { ToastWindow.show(message: L10n.recordingCancelled) }
+            return
+        }
+        guard let url else {
+            let error = error ?? RecordingEngine.RecordingError.noFrames
+            FileLog.write("recording failed: \(error)")
             ToastWindow.show(message: L10n.recordingFailed(error.localizedDescription), duration: 3.5)
             return
         }
-
-        guard let url else {
-            ToastWindow.show(message: L10n.recordingFailed(RecordingEngine.RecordingError.noFrames.localizedDescription), duration: 3.5)
+        if let error {
+            FileLog.write("recording interrupted: \(error)")
+            Task { @MainActor in
+                if await Self.isPlayable(url) {
+                    self.placeTake(url, message: L10n.recordingInterrupted)
+                } else {
+                    try? FileManager.default.removeItem(at: url)
+                    ToastWindow.show(message: L10n.recordingFailed(error.localizedDescription), duration: 3.5)
+                }
+            }
             return
         }
 
         promptToSaveRecording(tmpURL: url)
     }
 
+    // MARK: - Keeping takes
+
+    private func discardTake(_ url: URL) {
+        pendingTake = nil
+        do {
+            try FileManager.default.trashItem(at: url, resultingItemURL: nil)
+            ToastWindow.show(message: L10n.recordingDiscarded, duration: 2.5)
+        } catch {
+            try? FileManager.default.removeItem(at: url)
+            ToastWindow.show(message: L10n.recordingCancelled)
+        }
+    }
+
+    /// Puts a take in the recording folder as MP4 without asking anything. If
+    /// that folder cannot be used it goes to Downloads, and if even that
+    /// fails Finder shows it where it is. A take is never deleted here.
+    private func placeTake(_ tmpURL: URL, message: ((String) -> String)? = nil) {
+        pendingTake = nil
+        let folders = [Defaults.recordingSaveDirectory] + FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask)
+        if let saved = Self.move(tmpURL, intoFirstUsable: folders) {
+            let folder = saved.deletingLastPathComponent()
+            let usedFallback = folder.standardizedFileURL != folders[0].standardizedFileURL
+            let text = (message ?? (usedFallback ? L10n.recordingSavedElsewhere : L10n.recordingSaved(to:)))
+            ToastWindow.show(message: text(SaveDestination.displayPath(folder)), duration: 4)
+        } else {
+            ToastWindow.show(message: L10n.recordingSavedElsewhere(SaveDestination.displayPath(tmpURL)), duration: 6)
+            NSWorkspace.shared.activateFileViewerSelecting([tmpURL])
+        }
+    }
+
+    static func move(_ tmpURL: URL, intoFirstUsable folders: [URL]) -> URL? {
+        for folder in folders {
+            do {
+                let name = FilenameTemplate.recordingFileName(fileExtension: tmpURL.pathExtension)
+                let destination = try SaveDestination.uniqueFile(in: folder, fileName: name)
+                try SaveDestination.move(tmpURL, to: destination)
+                return destination
+            } catch {
+                FileLog.write("recording could not be saved to \(folder.path): \(error)")
+            }
+        }
+        return nil
+    }
+
+    static func isPlayable(_ url: URL) async -> Bool {
+        let asset = AVURLAsset(url: url)
+        guard let duration = try? await asset.load(.duration).seconds, duration > 0,
+              let tracks = try? await asset.loadTracks(withMediaType: .video) else { return false }
+        return !tracks.isEmpty
+    }
+
+    /// Takes left behind by a crash, a forced quit or a power cut.
+    private func recoverUnsavedRecordings() {
+        let files = (try? FileManager.default.contentsOfDirectory(
+            at: FileManager.default.temporaryDirectory, includingPropertiesForKeys: nil
+        )) ?? []
+        let takes = files.filter {
+            $0.lastPathComponent.hasPrefix(RecordingEngine.temporaryFilePrefix) && $0.pathExtension == "mp4"
+        }
+        guard !takes.isEmpty else { return }
+        Task { @MainActor in
+            for take in takes where await Self.isPlayable(take) {
+                FileLog.write("recovered recording \(take.lastPathComponent)")
+                self.placeTake(take, message: L10n.recordingRecovered)
+            }
+        }
+    }
+
+    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        if let pendingTake {
+            placeTake(pendingTake)
+            return .terminateNow
+        }
+        guard let recordingEngine else { return .terminateNow }
+        quitAfterRecording = true
+        recordingEngine.stopRecording()
+        // Never hold up a logout for good; the next launch recovers the file.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 10) {
+            NSApp.reply(toApplicationShouldTerminate: true)
+        }
+        return .terminateLater
+    }
+
     private func stopRecordingUI() {
-        removeRecordingCancelMonitors()
         recordingHUDPanel?.close()
         recordingHUDPanel = nil
         recordingBorderPanel?.close()
@@ -709,51 +865,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         recordingEngine.stopRecording()
     }
 
-    private func cancelRecordingFromKeyboard() {
-        guard let recordingEngine, !recordingCancelRequested else { return }
-        switch recordingEngine.state {
-        case .recording, .paused:
-            break
-        case .idle, .stopping:
-            return
-        }
-        recordingCancelRequested = true
-        recordingEngine.cancelRecording()
-    }
-
-    private func installRecordingCancelMonitors() {
-        removeRecordingCancelMonitors()
-        recordingCancelLocalMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
-            if Self.isPlainEscape(event) {
-                self?.cancelRecordingFromKeyboard()
-                return nil
-            }
-            return event
-        }
-        recordingCancelGlobalMonitor = NSEvent.addGlobalMonitorForEvents(matching: .keyDown) { [weak self] event in
-            if Self.isPlainEscape(event) {
-                self?.cancelRecordingFromKeyboard()
-            }
-        }
-    }
-
-    private func removeRecordingCancelMonitors() {
-        if let monitor = recordingCancelLocalMonitor {
-            NSEvent.removeMonitor(monitor)
-            recordingCancelLocalMonitor = nil
-        }
-        if let monitor = recordingCancelGlobalMonitor {
-            NSEvent.removeMonitor(monitor)
-            recordingCancelGlobalMonitor = nil
-        }
-    }
-
-    private static func isPlainEscape(_ event: NSEvent) -> Bool {
-        let activeModifiers = event.modifierFlags.intersection([.command, .shift, .option, .control])
-        return event.keyCode == 53 && activeModifiers.isEmpty
-    }
-
     private func promptToSaveRecording(tmpURL: URL) {
+        pendingTake = tmpURL
         if Defaults.askSaveLocation {
             promptForRecordingSaveLocation(tmpURL: tmpURL)
             return
@@ -779,8 +892,10 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         }
 
         NSApp.activate(ignoringOtherApps: true)
-        guard alert.runModal() == .alertFirstButtonReturn else {
-            try? FileManager.default.removeItem(at: tmpURL)
+        // Anything but the Cancel button (a new screenshot closes this alert
+        // from outside) still keeps the take.
+        if alert.runModal() == .alertSecondButtonReturn {
+            discardTake(tmpURL)
             return
         }
 
@@ -824,8 +939,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             let destination = try SaveDestination.uniqueFile(in: Defaults.recordingSaveDirectory, fileName: filename)
             saveRecording(tmpURL: tmpURL, destination: destination, format: format)
         } catch {
-            try? FileManager.default.removeItem(at: tmpURL)
-            ToastWindow.show(message: L10n.recordingFailed(error.localizedDescription), duration: 3.5)
+            FileLog.write("recording folder unavailable: \(error)")
+            placeTake(tmpURL)
         }
     }
 
@@ -833,23 +948,28 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         switch format {
         case .mp4:
             do {
-                try? FileManager.default.removeItem(at: destination)
-                try FileManager.default.moveItem(at: tmpURL, to: destination)
+                try SaveDestination.move(tmpURL, to: destination)
+                pendingTake = nil
                 showSavedRecording(destination)
             } catch {
-                ToastWindow.show(message: L10n.recordingFailed(error.localizedDescription), duration: 3.5)
+                FileLog.write("recording could not be saved: \(error)")
+                placeTake(tmpURL)
             }
         case .gif:
             ToastWindow.show(message: L10n.recordingExportingGIF, duration: 600)
-            RecordingExporter.exportGIF(from: tmpURL, to: destination, shape: recordingShape) { result in
+            let gifURL = tmpURL.deletingPathExtension().appendingPathExtension("gif")
+            RecordingExporter.exportGIF(from: tmpURL, to: gifURL, shape: recordingShape) { [self] result in
                 ToastWindow.dismiss()
-                switch result {
-                case .success:
+                do {
+                    try result.get()
+                    try SaveDestination.move(gifURL, to: destination)
                     try? FileManager.default.removeItem(at: tmpURL)
-                    self.showSavedRecording(destination)
-                case .failure(let error):
-                    ToastWindow.show(message: L10n.recordingFailed(error.localizedDescription), duration: 3.5)
-                    NSWorkspace.shared.activateFileViewerSelecting([tmpURL])
+                    if pendingTake == tmpURL { pendingTake = nil }
+                    showSavedRecording(destination)
+                } catch {
+                    FileLog.write("GIF export failed: \(error)")
+                    try? FileManager.default.removeItem(at: gifURL)
+                    placeTake(tmpURL)
                 }
             }
         }

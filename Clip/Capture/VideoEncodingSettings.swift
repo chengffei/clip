@@ -38,6 +38,9 @@ enum VideoEncodingSettings {
                 AVVideoAverageBitRateKey: bitrate,
                 AVVideoExpectedSourceFrameRateKey: fps,
                 AVVideoMaxKeyFrameIntervalKey: max(fps, 1),
+                // With B-frames, uneven frame gaps make a fragmented file
+                // fail with -16341 (macOS 27.3); see RecordingWriter.
+                AVVideoAllowFrameReorderingKey: false,
                 AVVideoProfileLevelKey: AVVideoProfileLevelH264HighAutoLevel,
                 AVVideoH264EntropyModeKey: AVVideoH264EntropyModeCABAC,
             ],

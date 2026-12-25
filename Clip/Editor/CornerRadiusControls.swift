@@ -256,6 +256,12 @@ final class CornerRadiusPanel: NSView, NSTextFieldDelegate {
         onChoose?(.custom(min(maximum, CGFloat(number))))
     }
 
+    /// Applies a number still being typed, for actions that do not take the
+    /// focus away from the field (toolbar buttons, double-tap ⌘).
+    func commitPendingValue() {
+        if isEditingValue { commitField() }
+    }
+
     private var currentChoice: CornerChoice { followButton.isOn ? .automatic : .custom(shown) }
 
     func controlTextDidEndEditing(_ notification: Notification) { commitField() }

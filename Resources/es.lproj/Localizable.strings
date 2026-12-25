@@ -114,7 +114,6 @@
 "recordingFormatChoiceTitle" = "Elige el formato de grabación";
 "recordingFormatChoiceMessage" = "La grabación se guardará en la carpeta de grabaciones configurada";
 "screenshotSaved" = "Captura guardada en %@";
-"screenshotSaveFailed" = "Error al guardar la captura: %@";
 "recordingStop" = "Detener grabación";
 "recordingPause" = "Pausa";
 "recordingResume" = "Reanudar";
@@ -400,3 +399,11 @@
 "cornerAutomatic" = "Auto";
 "cornerSquare" = "Rectas";
 "cornerFollowWindow" = "Según la ventana";
+"recordingDiscard" = "Descartar grabación";
+"recordingDiscarded" = "Grabación descartada. El archivo está en la papelera";
+"recordingSavedElsewhere" = "No se pudo usar la carpeta elegida. Grabación guardada en %@";
+"recordingInterrupted" = "Grabación interrumpida. La parte grabada está en %@";
+"recordingRecovered" = "Grabación sin guardar recuperada en %@";
+"screenshotSaveFailedCopied" = "No se pudo guardar; la captura se copió al portapapeles: %@";
+"editDiscardedToast" = "Edición descartada. Pulsa ⌘Z en la próxima captura para recuperarla";
+"restoreDiscardedEdit" = "Recuperar edición descartada";

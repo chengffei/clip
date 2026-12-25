@@ -4,6 +4,7 @@ final class RecordingHUDPanel: NSPanel {
     var onStopRecording: (() -> Void)?
     var onPauseRecording: (() -> Void)?
     var onResumeRecording: (() -> Void)?
+    var onDiscardRecording: (() -> Void)?
 
     private let containerView = RecordingHUDContainerView()
     /// Liquid Glass capsule; every control lives in `glass.contentView`.
@@ -162,7 +163,9 @@ final class RecordingHUDPanel: NSPanel {
         }
     }
 
-    /// Right-click on the HUD: every HUD control is also a menu command.
+    /// Right-click on the HUD: every HUD control is also a menu command, plus
+    /// discarding the take. Esc does not discard: people press it in the app
+    /// they are recording.
     func makeContextMenu() -> NSMenu {
         let menu = NSMenu()
         let pause = NSMenuItem(
@@ -175,8 +178,14 @@ final class RecordingHUDPanel: NSPanel {
         let stop = NSMenuItem(title: L10n.recordingStop, action: #selector(stopClicked), keyEquivalent: "")
         stop.target = self
         menu.addItem(stop)
+        menu.addItem(.separator())
+        let discard = NSMenuItem(title: L10n.recordingDiscard, action: #selector(discardClicked), keyEquivalent: "")
+        discard.target = self
+        menu.addItem(discard)
         return menu
     }
+
+    @objc private func discardClicked() { onDiscardRecording?() }
 }
 
 private final class RecordingHUDContainerView: NSView {

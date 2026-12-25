@@ -139,10 +139,7 @@ class SettingsWindowController: NSWindowController {
 extension SettingsWindowController: NSWindowDelegate {
     func windowWillClose(_ notification: Notification) {
         settingsView.cancelToolbarShortcutRecording()
-        settingsView.cancelShortcutRecording()
-        settingsView.cancelQuickPinShortcutRecording()
-        settingsView.cancelClipboardShortcutRecording()
-        settingsView.cancelFileSaveShortcutRecording()
+        settingsView.cancelShortcutRecordings()
         settingsView.closePermissionFlowPanel()
         guard isStartup else { return }
         // The startup dialog is a gate. Closing it without pressing Launch

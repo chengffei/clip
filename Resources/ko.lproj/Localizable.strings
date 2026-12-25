@@ -114,7 +114,6 @@
 "recordingFormatChoiceTitle" = "녹화 포맷 선택";
 "recordingFormatChoiceMessage" = "녹화는 설정한 녹화 폴더에 저장됩니다";
 "screenshotSaved" = "스크린샷을 %@에 저장했습니다";
-"screenshotSaveFailed" = "스크린샷 저장 실패: %@";
 "recordingStop" = "녹화 중지";
 "recordingPause" = "일시 정지";
 "recordingResume" = "계속";
@@ -400,3 +399,11 @@
 "cornerAutomatic" = "자동";
 "cornerSquare" = "직각";
 "cornerFollowWindow" = "윈도우에 맞춤";
+"recordingDiscard" = "녹화 폐기";
+"recordingDiscarded" = "녹화를 폐기했습니다. 파일은 휴지통에 있습니다";
+"recordingSavedElsewhere" = "지정한 위치에 저장할 수 없어 %@에 저장했습니다";
+"recordingInterrupted" = "녹화가 중단되었습니다. 녹화된 부분을 %@에 저장했습니다";
+"recordingRecovered" = "저장되지 않은 녹화를 %@에 복구했습니다";
+"screenshotSaveFailedCopied" = "스크린샷을 저장하지 못해 클립보드에 복사했습니다: %@";
+"editDiscardedToast" = "편집을 취소했습니다. 다음 스크린샷 중 ⌘Z로 되돌릴 수 있습니다";
+"restoreDiscardedEdit" = "취소한 편집 복원";

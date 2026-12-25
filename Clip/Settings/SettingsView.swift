@@ -411,6 +411,7 @@ class SettingsView: NSView {
         if selectedTab == .toolbar && tab != .toolbar {
             toolbarPane?.cancelShortcutRecording()
         }
+        if tab != .shortcuts { cancelShortcutRecordings() }
         window?.makeFirstResponder(nil)
         selectedTab = tab
         detailTitleLabel?.stringValue = tab.title
@@ -2132,7 +2133,9 @@ class SettingsView: NSView {
         }
     }
 
-    private func cancelShortcutRecordings(except slot: HotkeyManager.HotkeySlot) {
+    /// While a shortcut is being recorded every global trigger is off, so
+    /// anything that hides these rows must call this.
+    func cancelShortcutRecordings(except slot: HotkeyManager.HotkeySlot? = nil) {
         if slot != .screenshot, shortcutRecordingMonitor != nil {
             cancelShortcutRecording()
         }

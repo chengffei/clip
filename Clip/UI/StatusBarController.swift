@@ -48,6 +48,12 @@ class StatusBarController: NSObject {
         }
     }
 
+    var onRestoreDiscardedEdit: (() -> Void)?
+    var canRestoreDiscardedEdit = false {
+        didSet { if canRestoreDiscardedEdit != oldValue { setupMenu() } }
+    }
+    @objc private func restoreDiscardedEdit() { onRestoreDiscardedEdit?() }
+
     private func setupMenu() {
         let menu = NSMenu()
 
@@ -91,6 +97,13 @@ class StatusBarController: NSObject {
             let restoreItem = NSMenuItem(title: L10n.pinRestoreMouse, action: #selector(restorePinMouse), keyEquivalent: "")
             restoreItem.target = self
             restoreItem.image = Self.menuIcon(systemName: "cursorarrow.click")
+            menu.addItem(restoreItem)
+        }
+
+        if canRestoreDiscardedEdit {
+            let restoreItem = NSMenuItem(title: L10n.restoreDiscardedEdit, action: #selector(restoreDiscardedEdit), keyEquivalent: "")
+            restoreItem.target = self
+            restoreItem.image = Self.menuIcon(systemName: "arrow.uturn.backward")
             menu.addItem(restoreItem)
         }
 

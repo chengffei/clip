@@ -114,7 +114,6 @@
 "recordingFormatChoiceTitle" = "Aufnahmeformat wählen";
 "recordingFormatChoiceMessage" = "Die Aufnahme wird im eingestellten Aufnahmeordner gesichert";
 "screenshotSaved" = "Screenshot gesichert in %@";
-"screenshotSaveFailed" = "Screenshot konnte nicht gesichert werden: %@";
 "recordingStop" = "Aufnahme beenden";
 "recordingPause" = "Pause";
 "recordingResume" = "Fortsetzen";
@@ -400,3 +399,11 @@
 "cornerAutomatic" = "Auto";
 "cornerSquare" = "Eckig";
 "cornerFollowWindow" = "Wie Fenster";
+"recordingDiscard" = "Aufnahme verwerfen";
+"recordingDiscarded" = "Aufnahme verworfen. Die Datei liegt im Papierkorb";
+"recordingSavedElsewhere" = "Zielordner nicht verfügbar. Aufnahme in %@ gesichert";
+"recordingInterrupted" = "Aufnahme unterbrochen. Der bisherige Teil liegt in %@";
+"recordingRecovered" = "Nicht gesicherte Aufnahme in %@ wiederhergestellt";
+"screenshotSaveFailedCopied" = "Sichern fehlgeschlagen, stattdessen in die Zwischenablage kopiert: %@";
+"editDiscardedToast" = "Bearbeitung verworfen. Mit ⌘Z beim nächsten Screenshot zurückholen";
+"restoreDiscardedEdit" = "Verworfene Bearbeitung zurückholen";

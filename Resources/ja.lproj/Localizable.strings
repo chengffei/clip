@@ -114,7 +114,6 @@
 "recordingFormatChoiceTitle" = "収録のフォーマットを選択";
 "recordingFormatChoiceMessage" = "収録は設定した収録フォルダに保存されます";
 "screenshotSaved" = "スクリーンショットを %@ に保存しました";
-"screenshotSaveFailed" = "スクリーンショットを保存できませんでした：%@";
 "recordingStop" = "収録を停止";
 "recordingPause" = "一時停止";
 "recordingResume" = "再開";
@@ -400,3 +399,11 @@
 "cornerAutomatic" = "自動";
 "cornerSquare" = "直角";
 "cornerFollowWindow" = "ウインドウに合わせる";
+"recordingDiscard" = "収録を破棄";
+"recordingDiscarded" = "収録を破棄しました。ファイルはゴミ箱にあります";
+"recordingSavedElsewhere" = "指定の場所に保存できないため、%@ に保存しました";
+"recordingInterrupted" = "収録が中断されました。途中までを %@ に保存しました";
+"recordingRecovered" = "保存されなかった収録を %@ に復元しました";
+"screenshotSaveFailedCopied" = "保存できなかったため、クリップボードにコピーしました：%@";
+"editDiscardedToast" = "編集を破棄しました。次のスクリーンショット中に ⌘Z で戻せます";
+"restoreDiscardedEdit" = "破棄した編集を戻す";

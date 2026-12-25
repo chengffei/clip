@@ -114,7 +114,6 @@
 "recordingFormatChoiceTitle" = "Choose Recording Format";
 "recordingFormatChoiceMessage" = "The recording will be saved to the configured recording folder";
 "screenshotSaved" = "Screenshot saved to %@";
-"screenshotSaveFailed" = "Screenshot save failed: %@";
 "recordingStop" = "Stop Recording";
 "recordingPause" = "Pause";
 "recordingResume" = "Resume";
@@ -400,3 +399,11 @@
 "cornerAutomatic" = "Auto";
 "cornerSquare" = "Square";
 "cornerFollowWindow" = "Match Window";
+"recordingDiscard" = "Discard Recording";
+"recordingDiscarded" = "Recording discarded. The file is in the Trash";
+"recordingSavedElsewhere" = "Could not use the chosen folder. Recording saved to %@";
+"recordingInterrupted" = "Recording was interrupted. The part so far is in %@";
+"recordingRecovered" = "Recovered an unsaved recording to %@";
+"screenshotSaveFailedCopied" = "Screenshot save failed, copied to the clipboard instead: %@";
+"editDiscardedToast" = "Edit discarded. Press ⌘Z in your next screenshot to get it back";
+"restoreDiscardedEdit" = "Restore Discarded Edit";

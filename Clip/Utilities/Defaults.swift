@@ -245,6 +245,14 @@ enum L10n {
         String(format: s("recordingSavedAndCopied"), path)
     }
     static var recordingCancelled: String { s("recordingCancelled") }
+    static var recordingDiscard: String { s("recordingDiscard") }
+    static var recordingDiscarded: String { s("recordingDiscarded") }
+    static func recordingSavedElsewhere(_ value: String) -> String { String(format: s("recordingSavedElsewhere"), value) }
+    static func recordingInterrupted(_ value: String) -> String { String(format: s("recordingInterrupted"), value) }
+    static func recordingRecovered(_ value: String) -> String { String(format: s("recordingRecovered"), value) }
+    static func screenshotSaveFailedCopied(_ value: String) -> String { String(format: s("screenshotSaveFailedCopied"), value) }
+    static var editDiscardedToast: String { s("editDiscardedToast") }
+    static var restoreDiscardedEdit: String { s("restoreDiscardedEdit") }
     static var recordingExportingGIF: String { s("recordingExportingGIF") }
     static var saveRecordingPrompt: String { s("saveRecordingPrompt") }
     static var recordingFormatLabel: String { s("recordingFormatLabel") }
@@ -262,9 +270,6 @@ enum L10n {
     static var recordingResume: String { s("recordingResume") }
     static func recordingFailed(_ message: String) -> String {
         String(format: s("recordingFailed"), message)
-    }
-    static func screenshotSaveFailed(_ message: String) -> String {
-        String(format: s("screenshotSaveFailed"), message)
     }
     static func colorCopied(_ hex: String) -> String {
         String(format: s("colorCopied"), hex)

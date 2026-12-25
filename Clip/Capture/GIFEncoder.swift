@@ -4,15 +4,19 @@ import Foundation
 import ImageIO
 import UniformTypeIdentifiers
 
+/// Recordings have a variable frame rate (a still screen sends no frames), so
+/// each GIF frame lasts until the next one instead of a fixed interval.
 final class GIFEncoder {
-    private let url: URL
-    private let targetFPS: Int
-    private let sourceEstimatedFPS: Int
-    private let keepEvery: Int
-    private let frameProperties: [CFString: Any]
+    private let slotsPerSecond: Double
     private let gifProperties: [CFString: Any]
     private var destination: CGImageDestination?
-    private var inputFrameCount = 0
+    /// The newest frame of the current time slot, written once the next slot
+    /// starts and its duration is known.
+    private var pending: (buffer: CVPixelBuffer, slot: Int)?
+    private var firstSlot = 0
+    /// Centiseconds already written. GIF delays are whole centiseconds;
+    /// rounding against the total keeps the error from adding up.
+    private var writtenCentiseconds = 0
     private var frameCount = 0
     private let lock = NSLock()
     private let shape: WindowShapeMask?
@@ -20,25 +24,9 @@ final class GIFEncoder {
     /// Longest side of an exported GIF frame, in pixels.
     static let maxLongEdge = 1600
 
-    init(url: URL, fps: Int, sourceFPS: Int, shape: WindowShapeMask? = nil) {
+    init(url: URL, fps: Int, shape: WindowShapeMask? = nil) {
         self.shape = shape
-        self.url = url
-        self.targetFPS = min(max(fps, 1), 15)
-        self.sourceEstimatedFPS = max(sourceFPS, self.targetFPS)
-        self.keepEvery = max(1, self.sourceEstimatedFPS / self.targetFPS)
-
-        // Each retained frame represents `keepEvery` source frames, so its delay
-        // is the span those frames cover (`keepEvery / sourceEstimatedFPS`),
-        // not a flat `1 / targetFPS`. The flat value only holds when the source
-        // rate is a clean multiple of the target; otherwise the GIF plays in slow
-        // motion because every retained frame is stretched to 1/targetFPS.
-        let delayTime = Float(self.keepEvery) / Float(self.sourceEstimatedFPS)
-        frameProperties = [
-            kCGImagePropertyGIFDictionary: [
-                kCGImagePropertyGIFDelayTime: delayTime,
-                kCGImagePropertyGIFLoopCount: 0,
-            ] as [CFString: Any]
-        ]
+        slotsPerSecond = Double(min(max(fps, 1), 15))
         gifProperties = [
             kCGImagePropertyGIFDictionary: [
                 kCGImagePropertyGIFLoopCount: 0,
@@ -56,13 +44,27 @@ final class GIFEncoder {
         }
     }
 
-    func addFrame(_ pixelBuffer: CVPixelBuffer) {
+    /// `time` is the frame's position in the recording, in seconds.
+    func addFrame(_ pixelBuffer: CVPixelBuffer, at time: Double) {
         lock.lock()
         defer { lock.unlock() }
 
-        inputFrameCount += 1
-        guard (inputFrameCount - 1) % keepEvery == 0 else { return }
+        let slot = Int((time * slotsPerSecond + 0.01).rounded(.down))
+        if let pending, slot > pending.slot {
+            write(pending.buffer, until: Double(slot))
+        } else if pending == nil {
+            firstSlot = slot
+        }
+        // Within a slot the newest frame wins, so the picture that stays on
+        // screen before a still stretch is never the one dropped.
+        pending = (pixelBuffer, max(slot, pending?.slot ?? slot))
+    }
+
+    private func write(_ pixelBuffer: CVPixelBuffer, until endSlot: Double) {
         guard let destination else { return }
+        let end = Int(((endSlot - Double(firstSlot)) / slotsPerSecond * 100).rounded())
+        let delay = max(2, end - writtenCentiseconds)
+        writtenCentiseconds += delay
 
         CVPixelBufferLockBaseAddress(pixelBuffer, .readOnly)
         defer { CVPixelBufferUnlockBaseAddress(pixelBuffer, .readOnly) }
@@ -110,7 +112,11 @@ final class GIFEncoder {
         clearOutsideShape(in: ownedContext)
         guard let ownedImage = ownedContext.makeImage() else { return }
 
-        CGImageDestinationAddImage(destination, ownedImage, frameProperties as CFDictionary)
+        CGImageDestinationAddImage(destination, ownedImage, [
+            kCGImagePropertyGIFDictionary: [
+                kCGImagePropertyGIFDelayTime: Double(delay) / 100,
+            ] as [CFString: Any]
+        ] as CFDictionary)
         frameCount += 1
     }
 
@@ -128,9 +134,14 @@ final class GIFEncoder {
         }
     }
 
-    func finish() -> Bool {
+    /// `end` is the length of the recording in seconds.
+    func finish(at end: Double) -> Bool {
         lock.lock()
         defer { lock.unlock() }
+        if let pending {
+            write(pending.buffer, until: max(end * slotsPerSecond, Double(pending.slot) + 1))
+            self.pending = nil
+        }
 
         guard let destination, frameCount > 0 else { return false }
         let ok = CGImageDestinationFinalize(destination)

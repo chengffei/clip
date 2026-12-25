@@ -13,6 +13,27 @@ enum SaveDestination {
         return path
     }
 
+    /// Moves `source` to `destination`. A file already there is replaced only
+    /// once the new one is complete next to it, so a full disk loses neither.
+    static func move(_ source: URL, to destination: URL) throws {
+        let files = FileManager.default
+        try files.createDirectory(at: destination.deletingLastPathComponent(), withIntermediateDirectories: true)
+        guard files.fileExists(atPath: destination.path) else {
+            try files.moveItem(at: source, to: destination)
+            return
+        }
+        let staged = destination.deletingLastPathComponent()
+            .appendingPathComponent(".clip-\(UUID().uuidString).\(destination.pathExtension)")
+        do {
+            try files.copyItem(at: source, to: staged)
+            _ = try files.replaceItemAt(destination, withItemAt: staged)
+        } catch {
+            try? files.removeItem(at: staged)
+            throw error
+        }
+        try? files.removeItem(at: source)
+    }
+
     static func uniqueFile(in directory: URL, fileName: String) throws -> URL {
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
 

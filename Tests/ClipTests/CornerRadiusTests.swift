@@ -171,6 +171,22 @@ final class CornerRadiusTests: XCTestCase {
         editor.controller.tearDown()
     }
 
+    /// Toolbar buttons and double-tap ⌘ leave the focus in the number field.
+    func testATypedRadiusCountsWithoutPressingReturn() throws {
+        for finish in ["action", "close"] {
+            let editor = try makeEditor(window: false)
+            let bar = try XCTUnwrap(editor.controller.selectionInfoBarForTesting)
+            bar.onToggle?()
+            let panel = try XCTUnwrap(editor.controller.cornerRadiusPanelForTesting)
+            let field = try XCTUnwrap(textField(in: panel))
+            XCTAssertTrue(editor.window.makeFirstResponder(field))
+            try XCTUnwrap(field.currentEditor()).string = "24"
+            if finish == "action" { editor.controller.commitPendingInput() } else { bar.onToggle?() }
+            XCTAssertEqual(editor.controller.cornerChoiceForTesting, .custom(24), finish)
+            editor.controller.tearDown()
+        }
+    }
+
     func testPlacementKeepsControlsOnScreenAndApart() {
         let bounds = NSRect(x: 0, y: 0, width: 1512, height: 982)
         let barSize = NSSize(width: 190, height: 22), panelSize = NSSize(width: 400, height: 36)

@@ -47,6 +47,87 @@ final class OverlayPresentationTests: XCTestCase {
         }
     }
 
+    /// One Esc always leaves, but work goes to `onCancel` so it can be brought back.
+    func testEscapeHandsOverAnnotatedWorkAndNothingElse() throws {
+        for annotated in [false, true] {
+            var events: [String] = []
+            var draft: OverlayWindowController.SuspendedEditDraft?
+            let (controller, view) = try makeEditingSession(onComplete: { events.append($0 == nil ? "none" : "image") })
+            controller.onCancel = { draft = $0; events.append("cancel") }
+            let editor = try XCTUnwrap(controller.editControllerForTesting)
+            if annotated { editor.rotateForTesting() }
+            XCTAssertEqual(editor.hasWorkToLose, annotated)
+            try pressKey(53, "\u{1B}", in: view)
+            XCTAssertTrue(controller.isCaptureSessionEnded)
+            XCTAssertEqual(events, ["cancel", "none"])
+            XCTAssertEqual(draft != nil, annotated)
+            guard let draft else { continue }
+
+            var again: OverlayWindowController.SuspendedEditDraft?
+            let resumed = OverlayWindowController(suspendedDraft: draft, onComplete: { _ in })
+            resumed.onCancel = { again = $0 }
+            resumed.activate()
+            XCTAssertEqual(resumed.editControllerForTesting?.hasWorkToLose, true)
+            resumed.cancel()
+            XCTAssertNotNil(again)
+        }
+    }
+
+    func testEscapeClosesTheCornerPanelBeforeLeaving() throws {
+        let (controller, view) = try makeEditingSession()
+        defer { controller.cancel() }
+        let editor = try XCTUnwrap(controller.editControllerForTesting)
+        editor.selectionInfoBarForTesting?.onToggle?()
+        XCTAssertNotNil(editor.cornerRadiusPanelForTesting)
+        try pressKey(53, "\u{1B}", in: view)
+        XCTAssertNil(editor.cornerRadiusPanelForTesting)
+        XCTAssertFalse(controller.isCaptureSessionEnded)
+        try pressKey(53, "\u{1B}", in: view)
+        XCTAssertTrue(controller.isCaptureSessionEnded)
+    }
+
+    func testCommandZBeforeSelectingBringsBackTheDiscardedEdit() throws {
+        let provider = ControlledScreenSnapshotProvider()
+        let controller = OverlayWindowController(snapshotProvider: provider, onComplete: { _ in })
+        defer { controller.cancel() }
+        var restored = 0
+        controller.onRestoreDiscardedEdit = { restored += 1 }
+        controller.activate()
+        let view = try XCTUnwrap(controller.activeSelectionViews.first)
+        try pressKey(6, "z", modifiers: .command, in: view)
+        drainMainRunLoop()
+        XCTAssertEqual(restored, 1)
+        XCTAssertTrue(controller.isCaptureSessionEnded)
+    }
+
+    private func makeEditingSession(
+        onComplete: @escaping (NSImage?) -> Void = { _ in }
+    ) throws -> (OverlayWindowController, SelectionView) {
+        _ = NSApplication.shared
+        let provider = ControlledScreenSnapshotProvider()
+        let controller = OverlayWindowController(snapshotProvider: provider, onComplete: onComplete)
+        controller.activate()
+        let view = try XCTUnwrap(controller.activeSelectionViews.first)
+        let displayID = try XCTUnwrap(
+            view.window?.screen?.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? CGDirectDisplayID
+        )
+        provider.emit(.image(displayID: displayID, image: makeImage()))
+        drainMainRunLoop()
+        controller.selectionDidComplete(rect: selectionRect(in: view), inView: view, isWindowSelection: false, windowID: nil)
+        return (controller, view)
+    }
+
+    private func pressKey(
+        _ code: UInt16, _ characters: String, modifiers: NSEvent.ModifierFlags = [], in view: NSView
+    ) throws {
+        NSApp.sendEvent(try XCTUnwrap(NSEvent.keyEvent(
+            with: .keyDown, location: .zero, modifierFlags: modifiers,
+            timestamp: ProcessInfo.processInfo.systemUptime,
+            windowNumber: try XCTUnwrap(view.window).windowNumber, context: nil,
+            characters: characters, charactersIgnoringModifiers: characters, isARepeat: false, keyCode: code
+        )))
+    }
+
     override func setUp() {
         super.setUp()
         // Most tests check focus right after activate(); the snapshot wait

@@ -30,6 +30,22 @@ final class ShortcutRecordingTests: XCTestCase {
         return result
     }
 
+    /// Every global trigger is off while recording, so no way out may leave it on.
+    func testLeavingTheShortcutsPaneEndsEveryRecording() {
+        let view = SettingsView(frame: NSRect(x: 0, y: 0, width: 680, height: 600), isStartup: false)
+        for name in ["shortcut", "fullScreenScreenshotShortcut", "colorPickerShortcut", "pinClipboardShortcut",
+                     "quickPinShortcut", "textRecognitionShortcut", "copyImageTextShortcut", "recordShortcut",
+                     "clipboardShortcut", "fileSaveShortcut"] {
+            for leave in [{ view.cancelShortcutRecordings() }, { view.selectTab(.general) }] {
+                view.selectTab(.shortcuts)
+                view.perform(NSSelectorFromString(name + "SetClicked"))
+                XCTAssertTrue(HotkeyManager.shared.isRecording, name)
+                leave()
+                XCTAssertFalse(HotkeyManager.shared.isRecording, name)
+            }
+        }
+    }
+
     func testRecordsCommandLetter() {
         let (code, mods) = record([.command, .shift])
         XCTAssertEqual(code, kVK_ANSI_K)

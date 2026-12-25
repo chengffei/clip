@@ -79,6 +79,7 @@ final class HUDPinSnapshotTests: XCTestCase {
         XCTAssertEqual(titles, [
             L10n.recordingPause,
             L10n.recordingStop,
+            L10n.recordingDiscard,
         ])
         XCTAssertTrue(menu.items.allSatisfy { $0.keyEquivalent.isEmpty }, "context menus don't show shortcuts")
 

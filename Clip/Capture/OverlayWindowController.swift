@@ -100,6 +100,12 @@ class OverlayWindowController {
     private let onRequestFocusReturn: (() -> Void)?
     private let onRecordingSelection: ((NSRect, NSScreen, NSImage?) -> Void)?
     private let onSuspend: ((SuspendedEditDraft) -> Void)?
+    /// The user left without an outcome (Esc, right-click, close button).
+    /// Called before `onComplete(nil)`, which also follows Save, Pin and OCR.
+    /// Carries the edit when there was work in it.
+    var onCancel: ((SuspendedEditDraft?) -> Void)?
+    /// ⌘Z before anything is selected brings back the last discarded edit.
+    var onRestoreDiscardedEdit: (() -> Void)?
     private let postCaptureAction: PostCaptureAction
 
     /// Image-edit mode: when set, `activate()` skips the user's drag-to-select
@@ -731,7 +737,11 @@ class OverlayWindowController {
                 if self?.colorSamplerActiveProvider() == true {
                     return event
                 }
+                if self?.editController?.closeTopmostPopup() == true { return nil }
                 self?.cancel()
+                return nil
+            }
+            if self?.restoreDiscardedEditFromKeyboard(for: event) == true {
                 return nil
             }
             if self?.recallLastSelectionFromKeyboard(for: event) == true {
@@ -1233,11 +1243,29 @@ class OverlayWindowController {
         guard !sessionEnded else { return }
         triggerContext?.finish(.cancelled)
         triggerContext?.trace.noteSessionCancelled(hadSelection: editController != nil || activeSelectionView != nil)
+        editController?.commitPendingInput()
+        let hasWork = editController?.hasWorkToLose == true || suspendedDraft != nil
+        let draft = hasWork ? makeSuspendedEditDraft() : nil
         editController?.tearDown()
         editController = nil
         tearDown()
+        onCancel?(draft)
         onComplete(nil)
         onRequestFocusReturn?()
+    }
+
+    var editControllerForTesting: EditWindowController? { editController }
+
+    private func restoreDiscardedEditFromKeyboard(for event: NSEvent) -> Bool {
+        guard let onRestoreDiscardedEdit, editController == nil, !sessionEnded, pendingSelection == nil,
+              presetImage == nil, suspendedDraft == nil,
+              event.charactersIgnoringModifiers?.lowercased() == "z",
+              event.modifierFlags.intersection([.command, .option, .control, .shift]) == .command
+        else { return false }
+        cancel()
+        // After the focus return that `cancel` queued.
+        DispatchQueue.main.async(execute: onRestoreDiscardedEdit)
+        return true
     }
 
     private func suspendCurrentEditFromMask() {
@@ -1927,6 +1955,7 @@ extension OverlayWindowController: SelectionViewDelegate {
             self?.tearDown()
             self?.onComplete(finalImage)
         }
+        editController?.onCloseRequested = { [weak self] in self?.cancel() }
         editController?.show()
         if startsScrollCapture {
             editController?.beginScrollCaptureSoon()

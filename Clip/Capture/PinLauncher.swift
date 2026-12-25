@@ -751,9 +751,18 @@ final class PinContentView: NSView, NSDraggingSource {
         }
 
         let imageForEditing = image.copy() as? NSImage ?? image
-        appDelegate.handlePinnedImageEditRequest(imageForEditing) {
-            pinWindow.dismiss()
-        }
+        // Out of the way while editing; leaving without a result puts it back.
+        appDelegate.handlePinnedImageEditRequest(
+            imageForEditing,
+            beforePresent: { pinWindow.orderOut(nil) },
+            afterEdit: { cancelled in
+                if cancelled {
+                    pinWindow.orderFrontRegardless()
+                } else {
+                    pinWindow.dismiss()
+                }
+            }
+        )
     }
 
     private func prepareInteractivePreview(for image: NSImage?) {

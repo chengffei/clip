@@ -1470,8 +1470,7 @@ class EditWindowController {
         guard let hostSelectionView, cornersAreAdjustable else { return }
         canvasView?.commitActiveTextEditing()
         if cornerRadiusPanel != nil {
-            removeCornerPanel()
-            bringEditorToFront()
+            closeCornerPanel()
         } else {
             let panel = CornerRadiusPanel(allowsAutomatic: isWindowCapture)
             panel.onChoose = { [weak self] in self?.setCorners($0) }
@@ -1481,6 +1480,43 @@ class EditWindowController {
             cornerRadiusPanel = panel
         }
         refreshCorners()
+    }
+
+    private func closeCornerPanel() {
+        cornerRadiusPanel?.commitPendingValue()
+        removeCornerPanel()
+        bringEditorToFront()
+    }
+
+    /// Text and numbers being typed count as entered once an action runs.
+    func commitPendingInput() {
+        canvasView?.commitActiveTextEditing()
+        cornerRadiusPanel?.commitPendingValue()
+    }
+
+    /// Esc first closes whatever floats above the editor. Returns false when
+    /// there is nothing to close, so Esc then leaves the capture. A selected
+    /// mark or tool is not a step of its own: having to press Esc twice to
+    /// leave annoys more than it protects, and leaving can be undone.
+    func closeTopmostPopup() -> Bool {
+        if qrCodeOverlayView != nil {
+            dismissQRCodeOverlay()
+        } else if emojiPopover?.isShown == true {
+            dismissEmojiPopover()
+        } else if beautifyPresetPopover?.isShown == true {
+            dismissBeautifyPresetPopover()
+        } else if cornerRadiusPanel != nil {
+            closeCornerPanel()
+            refreshCorners()
+        } else {
+            return false
+        }
+        return true
+    }
+
+    /// Something was drawn, rotated or stitched that a new screenshot would not bring back.
+    var hasWorkToLose: Bool {
+        canvasView?.canUndo == true || canvasView?.hasPreviewImage == true
     }
 
     private func removeCornerPanel() {
@@ -2356,7 +2392,7 @@ class EditWindowController {
 
     private func save() {
         guard !deferUntilWindowCaptureReady(.save) else { return }
-        canvasView?.commitActiveTextEditing()
+        commitPendingInput()
         guard let finalImage = currentCompositeImage() else { return }
         let quality = Defaults.screenshotSaveQuality
 
@@ -2404,7 +2440,13 @@ class EditWindowController {
             var shouldReturnFocus = true
             switch result {
             case .failure:
-                ToastWindow.show(message: L10n.screenshotCompressionFailed, on: targetScreen, duration: 3.0)
+                // The editor is gone by now, so the clipboard is the only copy.
+                ClipboardManager.copyToClipboard(image: finalImage)
+                ToastWindow.show(
+                    message: L10n.screenshotSaveFailedCopied(L10n.screenshotCompressionFailed),
+                    on: targetScreen,
+                    duration: 4
+                )
             case .success(let output):
                 do {
                     let destination: URL
@@ -2433,10 +2475,11 @@ class EditWindowController {
                         shouldReturnFocus = false
                     }
                 } catch {
+                    ClipboardManager.copyToClipboard(image: finalImage)
                     ToastWindow.show(
-                        message: L10n.screenshotSaveFailed(error.localizedDescription),
+                        message: L10n.screenshotSaveFailedCopied(error.localizedDescription),
                         on: targetScreen,
-                        duration: 3.5
+                        duration: 4
                     )
                 }
             }
@@ -2612,7 +2655,7 @@ class EditWindowController {
 
     private func pin() {
         guard !deferUntilWindowCaptureReady(.pin) else { return }
-        canvasView?.commitActiveTextEditing()
+        commitPendingInput()
         guard let finalImage = currentCompositeImage() else { return }
 
         LatestCapture.record(finalImage, source: "pin")
@@ -2624,7 +2667,7 @@ class EditWindowController {
 
     private func record() {
         guard let onRecordingSelection else { return }
-        canvasView?.commitActiveTextEditing()
+        commitPendingInput()
         let rect = selectionRect
         let targetScreen = screen
         let shapeImage = customCornerRadius.map {
@@ -2635,7 +2678,11 @@ class EditWindowController {
         onRecordingSelection(rect, targetScreen, shapeImage)
     }
 
+    /// Set by the overlay so the close button leaves the same way Esc does.
+    var onCloseRequested: (() -> Void)?
+
     private func close() {
+        if let onCloseRequested { return onCloseRequested() }
         tearDown()
         onComplete(nil)
         requestFocusReturn()
@@ -3009,7 +3056,7 @@ class EditWindowController {
 
     private func confirm() {
         guard !deferUntilWindowCaptureReady(.confirm) else { return }
-        canvasView?.commitActiveTextEditing()
+        commitPendingInput()
         guard let finalImage = currentCompositeImage() else {
             tearDown()
             onComplete(nil)

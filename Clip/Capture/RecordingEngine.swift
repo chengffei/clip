@@ -42,6 +42,7 @@ enum RecordingSavePreference: String, CaseIterable {
 }
 
 typealias RecordingProgressCallback = (_ seconds: Int) -> Void
+/// Both are set when recording broke off but the part before it was kept.
 typealias RecordingCompletionCallback = (_ url: URL?, _ error: Error?) -> Void
 
 final class RecordingEngine: NSObject {
@@ -59,20 +60,16 @@ final class RecordingEngine: NSObject {
 
     private var sourceRect: CGRect = .zero
     private var shape: WindowShapeMask?
-    private var shapeRenderer: WindowShapeFrameRenderer?
     private var stream: SCStream?
     private var streamOutput: RecordingStreamOutput?
-    private var outputURL: URL?
-
-    private var assetWriter: AVAssetWriter?
-    private var videoInput: AVAssetWriterInput?
-    private var adaptor: AVAssetWriterInputPixelBufferAdaptor?
-    private var sessionStarted = false
+    private var writer: RecordingWriter?
+    /// The newest picture that arrived during a pause. Touched only on
+    /// `recordingQueue`.
+    private var pausedFrame: CVPixelBuffer?
+    private var stopTime = CMTime.invalid
     private let captureActive = LockedFlag()
     private let capturePaused = LockedFlag()
     private let pausedDuration = LockedTimeInterval()
-
-    private var hasWrittenFrame = false
 
     private var progressTimer: Timer?
     private var elapsedSeconds = 0
@@ -102,7 +99,6 @@ final class RecordingEngine: NSObject {
         self.state = .recording
         self.totalPausedDuration = 0
         self.pauseStartTime = nil
-        self.hasWrittenFrame = false
         self.captureActive.set(true)
         self.capturePaused.set(false)
         self.pausedDuration.set(0)
@@ -144,6 +140,14 @@ final class RecordingEngine: NSObject {
         }
         state = .recording
         capturePaused.set(false)
+        // Whatever changed during the pause must show now, even if the
+        // screen stays still from here on.
+        let resumeTime = adjustedTime(Self.now)
+        recordingQueue.async { [weak self] in
+            guard let self, self.captureActive.get(), let frame = self.pausedFrame else { return }
+            self.pausedFrame = nil
+            self.keep(self.writer?.append(frame, at: resumeTime))
+        }
         DispatchQueue.main.async { [weak self] in
             self?.startProgressTimer()
             self?.onPauseChanged?(false)
@@ -153,6 +157,8 @@ final class RecordingEngine: NSObject {
     func stopRecording() {
         guard state == .recording || state == .paused else { return }
         state = .stopping
+        let currentPause = pauseStartTime.map { Date().timeIntervalSince($0) } ?? 0
+        stopTime = adjustedTime(Self.now) - CMTime(seconds: currentPause, preferredTimescale: 1_000_000)
         captureActive.set(false)
         capturePaused.set(false)
         DispatchQueue.main.async { [weak self] in
@@ -161,20 +167,6 @@ final class RecordingEngine: NSObject {
         }
         Task { @MainActor [weak self] in
             await self?.finalizeCapture()
-        }
-    }
-
-    func cancelRecording() {
-        guard state == .recording || state == .paused else { return }
-        state = .stopping
-        captureActive.set(false)
-        capturePaused.set(false)
-        DispatchQueue.main.async { [weak self] in
-            self?.progressTimer?.invalidate()
-            self?.progressTimer = nil
-        }
-        Task { @MainActor [weak self] in
-            await self?.cancelCapture()
         }
     }
 
@@ -220,15 +212,12 @@ final class RecordingEngine: NSObject {
                 config.colorSpaceName = CGColorSpace.sRGB
             }
 
-            let outputURL = Self.makeOutputURL()
-            self.outputURL = outputURL
-            shapeRenderer = shape.map {
-                WindowShapeFrameRenderer(shape: $0, width: pixelWidth, height: pixelHeight)
-            }
-            try prepareWriter(
-                url: outputURL,
+            writer = try RecordingWriter(
+                url: Self.makeOutputURL(),
                 width: pixelWidth,
-                height: pixelHeight
+                height: pixelHeight,
+                fps: fps,
+                shape: shape
             )
             guard captureActive.get() else {
                 cleanupTemporaryOutput()
@@ -251,6 +240,11 @@ final class RecordingEngine: NSObject {
                 return
             }
             try await stream.startCapture()
+            guard captureActive.get() else {
+                // Stopped while the stream was starting; nobody else holds it.
+                try? await stream.stopCapture()
+                return
+            }
             self.stream = stream
             DispatchQueue.main.async { [weak self] in
                 self?.elapsedSeconds = 0
@@ -262,69 +256,23 @@ final class RecordingEngine: NSObject {
         }
     }
 
-    private func prepareWriter(
-        url: URL,
-        width: Int,
-        height: Int
-    ) throws {
-        let writer = try AVAssetWriter(outputURL: url, fileType: .mp4)
-        let input = AVAssetWriterInput(
-            mediaType: .video,
-            outputSettings: VideoEncodingSettings.outputSettings(width: width, height: height, fps: fps)
-        )
-        input.expectsMediaDataInRealTime = true
-
-        let sourceAttributes: [String: Any] = [
-            kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA,
-            kCVPixelBufferWidthKey as String: width,
-            kCVPixelBufferHeightKey as String: height,
-        ]
-        let adaptor = AVAssetWriterInputPixelBufferAdaptor(
-            assetWriterInput: input,
-            sourcePixelBufferAttributes: sourceAttributes
-        )
-
-        guard writer.canAdd(input) else { throw RecordingError.writerSetupFailed }
-        writer.add(input)
-        writer.startWriting()
-
-        self.assetWriter = writer
-        self.videoInput = input
-        self.adaptor = adaptor
-        self.sessionStarted = false
-    }
+    /// ScreenCaptureKit stamps frames with the host clock.
+    private static var now: CMTime { CMClockGetTime(CMClockGetHostTimeClock()) }
 
     private func handleFrame(pixelBuffer: CVPixelBuffer, presentationTime: CMTime) {
-        guard captureActive.get(), !capturePaused.get() else { return }
-        writeMP4Frame(pixelBuffer: pixelBuffer, presentationTime: adjustedTime(presentationTime))
-    }
-
-    private func writeMP4Frame(pixelBuffer: CVPixelBuffer, presentationTime: CMTime) {
-        guard let input = videoInput,
-              let adaptor = adaptor,
-              input.isReadyForMoreMediaData
-        else { return }
-
-        if !sessionStarted {
-            startWriterSession(at: presentationTime)
-        }
-
-        var frame = pixelBuffer
-        if let shapeRenderer {
-            // Drop a frame rather than let one with the background through.
-            guard let pool = adaptor.pixelBufferPool,
-                  let shaped = shapeRenderer.render(pixelBuffer, pool: pool) else { return }
-            frame = shaped
-        }
-        if adaptor.append(frame, withPresentationTime: presentationTime) {
-            hasWrittenFrame = true
+        guard captureActive.get() else { return }
+        if capturePaused.get() {
+            pausedFrame = pixelBuffer
+        } else {
+            keep(writer?.append(pixelBuffer, at: adjustedTime(presentationTime)))
         }
     }
 
-    private func startWriterSession(at time: CMTime) {
-        guard let writer = assetWriter, !sessionStarted else { return }
-        writer.startSession(atSourceTime: time)
-        sessionStarted = true
+    private func keep(_ stillWriting: Bool?) {
+        guard stillWriting == false else { return }
+        // Disk full or encoder failure: stop now and keep what was written,
+        // instead of counting on and failing at the end.
+        DispatchQueue.main.async { [weak self] in self?.stopRecording() }
     }
 
     private func adjustedTime(_ time: CMTime) -> CMTime {
@@ -345,47 +293,19 @@ final class RecordingEngine: NSObject {
         streamOutput = nil
         recordingQueue.sync {}
 
-        await finalizeMP4()
-    }
-
-    @MainActor
-    private func cancelCapture() async {
-        if let stream {
-            try? await stream.stopCapture()
-            self.stream = nil
-        }
-        streamOutput = nil
-        recordingQueue.sync {}
-        cleanupTemporaryOutput()
-
-        DispatchQueue.main.async { [weak self] in
-            guard let self else { return }
-            self.state = .idle
-            self.onCompletion?(nil, nil)
-        }
-    }
-
-    @MainActor
-    private func finalizeMP4() async {
-        guard let writer = assetWriter, let input = videoInput else {
-            fail(RecordingError.writerSetupFailed)
+        guard let writer else {
+            fail(RecordingError.noFrames)
             return
         }
-
-        input.markAsFinished()
-        await writer.finishWriting()
-
-        assetWriter = nil
-        videoInput = nil
-        adaptor = nil
-
-        if let error = writer.error {
-            fail(error)
-        } else if !hasWrittenFrame {
-            fail(RecordingError.noFrames)
-        } else {
-            succeed()
+        let error = await writer.finish(at: stopTime)
+        pausedFrame = nil
+        guard writer.hasFrames else {
+            fail(error ?? RecordingError.noFrames)
+            return
         }
+        self.writer = nil
+        state = .idle
+        onCompletion?(writer.url, error)
     }
 
     private func startProgressTimer() {
@@ -398,17 +318,6 @@ final class RecordingEngine: NSObject {
         }
         RunLoop.main.add(timer, forMode: .common)
         progressTimer = timer
-    }
-
-    private func succeed() {
-        let url = outputURL
-        DispatchQueue.main.async { [weak self] in
-            guard let self else { return }
-            self.captureActive.set(false)
-            self.capturePaused.set(false)
-            self.state = .idle
-            self.onCompletion?(url, nil)
-        }
     }
 
     private func fail(_ error: Error) {
@@ -426,16 +335,12 @@ final class RecordingEngine: NSObject {
     }
 
     private func cleanupTemporaryOutput() {
-        let url = outputURL
-        assetWriter?.cancelWriting()
-        assetWriter = nil
-        videoInput = nil
-        adaptor = nil
-        outputURL = nil
-        if let url {
-            try? FileManager.default.removeItem(at: url)
-        }
+        writer?.discard()
+        writer = nil
+        pausedFrame = nil
     }
+
+    static let temporaryFilePrefix = "clip-recording-"
 
     private static func makeOutputURL() -> URL {
         let formatter = DateFormatter()
@@ -445,7 +350,7 @@ final class RecordingEngine: NSObject {
         let token = ProcessInfo.processInfo.globallyUniqueString
             .replacingOccurrences(of: "/", with: "-")
         return FileManager.default.temporaryDirectory
-            .appendingPathComponent("clip-recording-\(date)-\(token).mp4")
+            .appendingPathComponent("\(temporaryFilePrefix)\(date)-\(token).mp4")
     }
 
     enum RecordingError: LocalizedError {

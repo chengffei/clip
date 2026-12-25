@@ -114,7 +114,6 @@
 "recordingFormatChoiceTitle" = "選擇錄影格式";
 "recordingFormatChoiceMessage" = "錄影會儲存到設定中的錄影儲存位置";
 "screenshotSaved" = "截圖已儲存到 %@";
-"screenshotSaveFailed" = "截圖儲存失敗：%@";
 "recordingStop" = "停止錄影";
 "recordingPause" = "暫停";
 "recordingResume" = "繼續";
@@ -400,3 +399,11 @@
 "cornerAutomatic" = "自動";
 "cornerSquare" = "直角";
 "cornerFollowWindow" = "跟隨視窗";
+"recordingDiscard" = "放棄錄影";
+"recordingDiscarded" = "已放棄錄影，檔案在垃圾桶";
+"recordingSavedElsewhere" = "無法存到原本的位置，錄影已改存到 %@";
+"recordingInterrupted" = "錄影中斷，已錄部分儲存到 %@";
+"recordingRecovered" = "找回了上次沒儲存的錄影，在 %@";
+"screenshotSaveFailedCopied" = "截圖儲存失敗，已改為拷貝到剪貼簿：%@";
+"editDiscardedToast" = "已放棄編輯，下次截圖時按 ⌘Z 可找回";
+"restoreDiscardedEdit" = "找回放棄的編輯";

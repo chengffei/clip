@@ -36,7 +36,7 @@ enum RecordingExporter {
             guard let videoTrack = try await VideoAssetMetadata.loadFirstVideoTrack(in: asset) else {
                 throw ExportError.missingVideoTrack
             }
-            let nominalFrameRate = try await videoTrack.load(.nominalFrameRate)
+            let length = try await asset.load(.duration).seconds
 
             let reader = try AVAssetReader(asset: asset)
             let output = AVAssetReaderTrackOutput(
@@ -52,8 +52,7 @@ enum RecordingExporter {
             }
             reader.add(output)
 
-            let sourceFPS = normalizedSourceFPS(nominalFrameRate)
-            let encoder = GIFEncoder(url: destinationURL, fps: fps, sourceFPS: sourceFPS, shape: shape)
+            let encoder = GIFEncoder(url: destinationURL, fps: fps, shape: shape)
 
             guard reader.startReading() else {
                 throw reader.error ?? ExportError.readerFailed
@@ -63,7 +62,7 @@ enum RecordingExporter {
             while reader.status == .reading {
                 guard let sampleBuffer = output.copyNextSampleBuffer() else { break }
                 guard let pixelBuffer = CMSampleBufferGetImageBuffer(sampleBuffer) else { continue }
-                encoder.addFrame(pixelBuffer)
+                encoder.addFrame(pixelBuffer, at: CMSampleBufferGetPresentationTimeStamp(sampleBuffer).seconds)
                 frameCount += 1
             }
 
@@ -73,18 +72,13 @@ enum RecordingExporter {
             guard frameCount > 0 else {
                 throw ExportError.noFrames
             }
-            guard encoder.finish() else {
+            guard encoder.finish(at: length) else {
                 throw ExportError.gifFinalizeFailed
             }
         } catch {
             try? FileManager.default.removeItem(at: destinationURL)
             throw error
         }
-    }
-
-    private static func normalizedSourceFPS(_ nominalFrameRate: Float) -> Int {
-        let rounded = Int(nominalFrameRate.rounded())
-        return rounded > 0 ? rounded : 30
     }
 
     enum ExportError: LocalizedError {

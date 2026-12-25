@@ -114,7 +114,6 @@
 "recordingFormatChoiceTitle" = "Choisir le format d’enregistrement";
 "recordingFormatChoiceMessage" = "L’enregistrement sera sauvegardé dans le dossier d’enregistrement configuré";
 "screenshotSaved" = "Capture sauvegardée dans %@";
-"screenshotSaveFailed" = "Échec de la sauvegarde de la capture : %@";
 "recordingStop" = "Arrêter l’enregistrement";
 "recordingPause" = "Pause";
 "recordingResume" = "Reprendre";
@@ -400,3 +399,11 @@
 "cornerAutomatic" = "Auto";
 "cornerSquare" = "Angles droits";
 "cornerFollowWindow" = "Suivre la fenêtre";
+"recordingDiscard" = "Abandonner l’enregistrement";
+"recordingDiscarded" = "Enregistrement abandonné. Le fichier est dans la corbeille";
+"recordingSavedElsewhere" = "Dossier choisi indisponible. Enregistrement placé dans %@";
+"recordingInterrupted" = "Enregistrement interrompu. La partie déjà filmée est dans %@";
+"recordingRecovered" = "Enregistrement non sauvegardé récupéré dans %@";
+"screenshotSaveFailedCopied" = "Échec de la sauvegarde, capture copiée dans le presse-papiers : %@";
+"editDiscardedToast" = "Modification abandonnée. ⌘Z lors de la prochaine capture pour la retrouver";
+"restoreDiscardedEdit" = "Récupérer la modification abandonnée";

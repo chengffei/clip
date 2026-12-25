@@ -47,10 +47,10 @@ final class WindowShapeMaskTests: XCTestCase {
         let shape = try XCTUnwrap(WindowShapeMask(windowImage: topLeftCutImage()))
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString).gif")
         defer { try? FileManager.default.removeItem(at: url) }
-        let encoder = GIFEncoder(url: url, fps: 15, sourceFPS: 15, shape: shape)
+        let encoder = GIFEncoder(url: url, fps: 15, shape: shape)
         let pool = try makePool()
-        for index in 0..<3 { encoder.addFrame(try makeBuffer(pool, red: UInt8(200 - index * 60))) }
-        XCTAssertTrue(encoder.finish())
+        for index in 0..<3 { encoder.addFrame(try makeBuffer(pool, red: UInt8(200 - index * 60)), at: Double(index) / 15) }
+        XCTAssertTrue(encoder.finish(at: 0.2))
         let source = try XCTUnwrap(CGImageSourceCreateWithURL(url as CFURL, nil))
         XCTAssertEqual(CGImageSourceGetCount(source), 3)
         for index in 0..<3 {
@@ -130,10 +130,10 @@ final class WindowShapeMaskTests: XCTestCase {
         let cg = try XCTUnwrap(CIContext().createCGImage(result, from: result.extent))
         try NSBitmapImageRep(cgImage: cg).representation(using: .png, properties: [:])?
             .write(to: URL(fileURLWithPath: out + "/frame-mp4.png"))
-        let encoder = GIFEncoder(url: URL(fileURLWithPath: out + "/frame.gif"), fps: 15, sourceFPS: 15, shape: shape)
-        encoder.addFrame(try XCTUnwrap(shaped))
-        encoder.addFrame(try XCTUnwrap(shaped))
-        XCTAssertTrue(encoder.finish())
+        let encoder = GIFEncoder(url: URL(fileURLWithPath: out + "/frame.gif"), fps: 15, shape: shape)
+        encoder.addFrame(try XCTUnwrap(shaped), at: 0)
+        encoder.addFrame(try XCTUnwrap(shaped), at: 0.1)
+        XCTAssertTrue(encoder.finish(at: 0.2))
     }
 
     private func addPhone(to context: CGContext) {
