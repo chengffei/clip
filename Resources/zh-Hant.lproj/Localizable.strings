@@ -329,7 +329,7 @@
 "screenshotQualityOriginal" = "原圖";
 "screenshotQualityOriginalHint" = "PNG 原尺寸無損畫質，檔案最大";
 "screenshotQualityCompressed" = "壓縮";
-"screenshotQualityCompressedHint" = "保留原尺寸，在本機做 PNG 壓縮";
+"screenshotQualityCompressedHint" = "保留原尺寸，顏色會減少，檔案更小";
 "screenshotQualityCompressingSave" = "正在壓縮後儲存";
 "screenshotQualityCompressingClipboard" = "正在壓縮後拷貝";
 "screenshotCompressionFailed" = "圖片壓縮失敗";

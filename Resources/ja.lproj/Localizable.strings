@@ -329,7 +329,7 @@
 "screenshotQualityOriginal" = "オリジナル";
 "screenshotQualityOriginalHint" = "原寸・ロスレスの PNG。ファイルサイズは最大です";
 "screenshotQualityCompressed" = "圧縮";
-"screenshotQualityCompressedHint" = "元のサイズのまま、ローカルで PNG を圧縮します";
+"screenshotQualityCompressedHint" = "元のサイズのまま色数を減らし、ファイルを小さくします";
 "screenshotQualityCompressingSave" = "保存前に圧縮中";
 "screenshotQualityCompressingClipboard" = "コピー前に圧縮中";
 "screenshotCompressionFailed" = "画像を圧縮できませんでした";

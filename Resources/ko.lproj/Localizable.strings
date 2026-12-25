@@ -329,7 +329,7 @@
 "screenshotQualityOriginal" = "원본";
 "screenshotQualityOriginalHint" = "원래 크기, 무손실 품질의 PNG. 파일이 가장 큽니다";
 "screenshotQualityCompressed" = "압축";
-"screenshotQualityCompressedHint" = "원래 크기를 유지하고 로컬 PNG 압축을 사용합니다";
+"screenshotQualityCompressedHint" = "원래 크기를 유지하지만 색상 수를 줄여 파일이 작아집니다";
 "screenshotQualityCompressingSave" = "저장 전 압축 중";
 "screenshotQualityCompressingClipboard" = "복사 전 압축 중";
 "screenshotCompressionFailed" = "이미지 압축 실패";

@@ -29,6 +29,36 @@ final class WindowEffectsTests: XCTestCase {
         XCTAssertEqual(try alpha(at: CGPoint(x: 90, y: 50), in: result), 255)
     }
 
+    func testShadowKeepsWideGamutColors() throws {
+        let p3 = try XCTUnwrap(CGColorSpace(name: CGColorSpace.displayP3))
+        func context(_ width: Int, _ height: Int) throws -> CGContext {
+            try XCTUnwrap(CGContext(
+                data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width * 4,
+                space: p3, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+            ))
+        }
+        let source = try context(40, 40)
+        source.setFillColor(try XCTUnwrap(CGColor(colorSpace: p3, components: [1, 0, 0, 1])))
+        source.fill(CGRect(x: 0, y: 0, width: 40, height: 40))
+        let image = NSImage(cgImage: try XCTUnwrap(source.makeImage()), size: NSSize(width: 40, height: 40))
+
+        let shadowed = WindowEffects.withShadow(image, size: 12)
+        let output = try XCTUnwrap(shadowed.cgImagePreservingBacking())
+        XCTAssertGreaterThan(output.width, 40)
+        XCTAssertEqual(output.colorSpace?.name, CGColorSpace.displayP3)
+        // Sample the middle of the window: sRGB would read about 234, 51, 35.
+        let padding = WindowEffects.shadowPadding(forSize: 12)
+        let sample = try context(1, 1)
+        sample.draw(output, in: CGRect(
+            x: -padding.left - 20, y: -padding.bottom - 20,
+            width: CGFloat(output.width), height: CGFloat(output.height)
+        ))
+        let pixel = try XCTUnwrap(sample.data).bindMemory(to: UInt8.self, capacity: 4)
+        XCTAssertGreaterThanOrEqual(pixel[0], 253)
+        XCTAssertLessThanOrEqual(pixel[1], 3)
+        XCTAssertLessThanOrEqual(pixel[2], 3)
+    }
+
     func testNearlyDisplayFillingWindowUsesSnapshotSilhouette() throws {
         let snapshot = makeOpaqueImage(width: 100, height: 100)
         let directWindow = makeImage(width: 100, height: 100) { context in

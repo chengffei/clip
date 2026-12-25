@@ -329,7 +329,7 @@
 "screenshotQualityOriginal" = "Original";
 "screenshotQualityOriginalHint" = "PNG in voller Größe und verlustfrei, größte Datei";
 "screenshotQualityCompressed" = "Komprimiert";
-"screenshotQualityCompressedHint" = "Behält die Originalmaße und nutzt lokale PNG-Kompression";
+"screenshotQualityCompressedHint" = "Behält die Originalmaße, reduziert aber die Farben. Kleinste Datei";
 "screenshotQualityCompressingSave" = "Wird vor dem Sichern komprimiert";
 "screenshotQualityCompressingClipboard" = "Wird vor dem Kopieren komprimiert";
 "screenshotCompressionFailed" = "Bildkompression fehlgeschlagen";

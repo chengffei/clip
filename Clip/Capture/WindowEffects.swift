@@ -541,7 +541,7 @@ enum WindowEffects {
         let pixelH = Int((canvasSize.height * pxScale).rounded())
         guard pixelW > 0, pixelH > 0 else { return image }
 
-        guard let rep = NSBitmapImageRep(
+        guard let canvas = NSBitmapImageRep(
             bitmapDataPlanes: nil,
             pixelsWide: pixelW,
             pixelsHigh: pixelH,
@@ -555,6 +555,10 @@ enum WindowEffects {
         ) else {
             return image
         }
+        // Keep the screenshot's own color space, as annotated exports do:
+        // device RGB clipped Display P3 colors.
+        let rep = NSColorSpace(cgColorSpace: shadowSource.outputRGBColorSpace)
+            .flatMap { canvas.retagging(with: $0) } ?? canvas
         rep.size = canvasSize
 
         guard let context = NSGraphicsContext(bitmapImageRep: rep) else { return image }
