@@ -96,6 +96,10 @@ enum L10n {
     static var windowShadowToggleLabel: String { s("windowShadowToggleLabel") }
     static var windowShadowToggleHint: String { s("windowShadowToggleHint") }
     static var shadowSizeLabel: String { s("shadowSizeLabel") }
+    static var cornerRadius: String { s("cornerRadius") }
+    static var cornerAutomatic: String { s("cornerAutomatic") }
+    static var cornerSquare: String { s("cornerSquare") }
+    static var cornerFollowWindow: String { s("cornerFollowWindow") }
     static var windowShadowSizeHint: String { s("windowShadowSizeHint") }
     static var savePathTitle: String { s("savePathTitle") }
     static var savePathSubtitle: String { s("savePathSubtitle") }
@@ -1341,6 +1345,12 @@ struct Defaults {
     static var ocrLanguageSet: OCRLanguageSet {
         get { OCRLanguageSet(rawValue: defaults.string(forKey: "ocr.languageSet") ?? "") ?? .chineseEnglish }
         set { defaults.set(newValue.rawValue, forKey: "ocr.languageSet") }
+    }
+
+    /// Last radius the user picked; double-clicking the corner cell applies it.
+    static var lastCornerRadius: Double {
+        get { defaults.object(forKey: "lastCornerRadius") == nil ? 12 : max(1, defaults.double(forKey: "lastCornerRadius")) }
+        set { defaults.set(newValue, forKey: "lastCornerRadius") }
     }
 
     static var lastBeautifyPresetID: String? {

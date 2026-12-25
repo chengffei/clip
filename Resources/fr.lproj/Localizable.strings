@@ -396,3 +396,7 @@
 "mcpScrollArmedForAI" = "Votre IA demande une capture longue : ouvrez la page, puis appuyez deux fois sur ⌘ pour commencer";
 "mcpFrameArmedForAI" = "Votre IA demande une capture : ouvrez ce dont elle a besoin, puis appuyez deux fois sur ⌘ pour commencer";
 "mcpSentToAI" = "Envoyé à votre IA";
+"cornerRadius" = "Rayon des angles";
+"cornerAutomatic" = "Auto";
+"cornerSquare" = "Angles droits";
+"cornerFollowWindow" = "Suivre la fenêtre";

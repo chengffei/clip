@@ -107,6 +107,20 @@ class SelectionView: NSView {
         didSet { needsDisplay = true }
     }
 
+    /// Corner radius of the frame and the bright cutout, in view points.
+    var cornerRadius: CGFloat = 0 {
+        didSet { if oldValue != cornerRadius { needsDisplay = true } }
+    }
+    /// A clicked window's image: its transparent corners are dimmed exactly
+    /// instead of by `cornerRadius`.
+    var cornerSilhouette: NSImage? {
+        didSet { if oldValue !== cornerSilhouette { needsDisplay = true } }
+    }
+    /// The editor shows the size in its own bar.
+    var hidesSizeLabel = false {
+        didSet { if oldValue != hidesSizeLabel { needsDisplay = true } }
+    }
+
     /// Set by OverlayWindowController after it has claimed focus for the
     /// session. Until then pointer motion must not activate Clip.
     var mayActivateOnMouseMove = false
@@ -825,10 +839,17 @@ class SelectionView: NSView {
         let path = CGMutablePath()
         path.addRect(bounds)
         let cutoutRect = scrollCaptureActive ? rect.insetBy(dx: -0.5, dy: -0.5) : rect
-        path.addRect(cutoutRect)
+        path.addPath(WindowEffects.cornerPath(
+            in: cutoutRect,
+            radius: scrollCaptureActive || cornerSilhouette != nil ? 0 : cornerRadius
+        ))
         context.setFillColor(NSColor.black.withAlphaComponent(emphasizesSelection ? 0.62 : dimmingOverlayAlpha).cgColor)
         context.addPath(path)
         context.fillPath(using: .evenOdd)
+
+        if let cornerSilhouette, !scrollCaptureActive {
+            dimCorners(outside: cornerSilhouette, in: rect, context: context)
+        }
 
         if emphasizesSelection {
             // The fill sits under the canvas; only its shadow shows.
@@ -853,15 +874,36 @@ class SelectionView: NSView {
             context.setLineWidth(strokeWidth)
             context.stroke(rect.insetBy(dx: outerInset, dy: outerInset))
         } else {
-            SelectionView.drawFrame(context: context, rect: rect, color: accentColor)
+            SelectionView.drawFrame(context: context, rect: rect, color: accentColor, cornerRadius: cornerRadius)
         }
 
         if state == .selected && selectionInteractionEnabled {
             SelectionView.drawHandles(context: context, rect: rect, color: accentColor)
-            SelectionView.drawSizeLabel(context: context, rect: rect, origin: topLeftOrigin(of: rect))
-        } else if state == .selected, let selectionSizeLabelOverride {
+            if !hidesSizeLabel {
+                SelectionView.drawSizeLabel(context: context, rect: rect, origin: topLeftOrigin(of: rect))
+            }
+        } else if state == .selected, !hidesSizeLabel, let selectionSizeLabelOverride {
             SelectionView.drawSizeLabel(context: context, rect: rect, text: selectionSizeLabelOverride)
         }
+    }
+
+    /// Only the corner areas are touched, so the window's own translucent
+    /// parts stay as they are.
+    private func dimCorners(outside silhouette: NSImage, in rect: NSRect, context: CGContext) {
+        let side = min(120, rect.width / 2, rect.height / 2)
+        context.saveGState()
+        context.clip(to: [
+            CGRect(x: rect.minX, y: rect.minY, width: side, height: side),
+            CGRect(x: rect.maxX - side, y: rect.minY, width: side, height: side),
+            CGRect(x: rect.minX, y: rect.maxY - side, width: side, height: side),
+            CGRect(x: rect.maxX - side, y: rect.maxY - side, width: side, height: side)
+        ])
+        context.beginTransparencyLayer(auxiliaryInfo: nil)
+        context.setFillColor(NSColor.black.withAlphaComponent(dimmingOverlayAlpha).cgColor)
+        context.fill(rect)
+        silhouette.draw(in: rect, from: .zero, operation: .destinationOut, fraction: 1)
+        context.endTransparencyLayer()
+        context.restoreGState()
     }
 
     private func reportFirstDrawIfNeeded() {
@@ -901,9 +943,11 @@ class SelectionView: NSView {
     /// Dashed hairline drawn just outside the captured rect so no stroke
     /// pixel bleeds into the image: a white base line with accent dashes on
     /// top, so the frame reads on any content without looking heavy.
-    static func drawFrame(context: CGContext, rect: NSRect, color: NSColor) {
+    static func drawFrame(context: CGContext, rect: NSRect, color: NSColor, cornerRadius: CGFloat = 0) {
         let w = Brand.selectionStroke
-        let path = CGPath(rect: rect.insetBy(dx: -w / 2, dy: -w / 2), transform: nil)
+        let path = WindowEffects.cornerPath(
+            in: rect.insetBy(dx: -w / 2, dy: -w / 2), radius: cornerRadius > 0 ? cornerRadius + w / 2 : 0
+        )
         context.saveGState()
         context.setLineWidth(w)
         context.setStrokeColor(NSColor.white.withAlphaComponent(0.9).cgColor)
@@ -931,7 +975,7 @@ class SelectionView: NSView {
         }
     }
 
-    static func drawSizeLabel(context: CGContext, rect: NSRect, text: String? = nil, origin: NSPoint? = nil) {
+    static func sizeLabel(rect: NSRect, text: String? = nil, origin: NSPoint? = nil) -> NSAttributedString {
         let size = text ?? "\(Int(rect.width)) × \(Int(rect.height))"
         // System font with tabular digits: the numbers stop jittering while
         // the selection is dragged, and "×" matches system typography.
@@ -947,6 +991,12 @@ class SelectionView: NSView {
             if index > 0 { attributed.append(NSAttributedString(string: "  ", attributes: [.font: font])) }
             attributed.append(NSAttributedString(string: part.0, attributes: [.font: font, .foregroundColor: part.1]))
         }
+        return attributed
+    }
+
+    static func drawSizeLabel(context: CGContext, rect: NSRect, text: String? = nil, origin: NSPoint? = nil) {
+        let attributed = sizeLabel(rect: rect, text: text, origin: origin)
+        let highContrast = NSWorkspace.shared.accessibilityDisplayShouldIncreaseContrast
         let textSize = attributed.size()
         let padX: CGFloat = 8, padY: CGFloat = 3
         let labelRect = NSRect(

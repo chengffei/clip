@@ -139,7 +139,22 @@ class EditWindowController {
     /// drag). Drives the rounded-corner + drop-shadow effect on the final
     /// output. Cleared by OverlayWindowController if the user resizes the
     /// selection, since the rect no longer matches the window.
-    var isWindowCapture: Bool = false
+    var isWindowCapture: Bool = false {
+        didSet {
+            guard oldValue != isWindowCapture else { return }
+            // The window's outline no longer fits a changed selection. A radius
+            // the user picked still does.
+            if !isWindowCapture, cornerChoice == .automatic { cornerChoice = .custom(0) }
+            refreshCorners()
+        }
+    }
+
+    private var cornerChoice: CornerChoice = .custom(0)
+    private var selectionInfoBar: SelectionInfoBar?
+    private var cornerRadiusPanel: CornerRadiusPanel?
+    /// The window as it sits on screen, corners not cut. Kept once rotation
+    /// has turned the capture into a fixed image.
+    private var rotatedSquareImage: NSImage?
 
     // Pre-captured screen snapshot (preserves transient menus/popups)
     private let preSnapshot: CGImage?
@@ -154,7 +169,10 @@ class EditWindowController {
     /// Single-window capture with the WindowServer's real alpha silhouette.
     /// Used as the base image and annotation clip mask for clicked-window
     /// captures so the final corners match the system window exactly.
-    private var windowBaseImage: NSImage?
+    private var windowBaseImage: NSImage? {
+        didSet { if oldValue !== windowBaseImage { measuredWindowRadius = nil } }
+    }
+    private var measuredWindowRadius: CGFloat?
     private var windowCapturePreparation: WindowCapturePreparation?
     private var windowCaptureObserver: UUID?
     private var pendingWindowCaptureAction: ToolbarItemID?
@@ -222,6 +240,7 @@ class EditWindowController {
         let captureRect: CGRect
         let selectionAdjustmentBounds: NSRect?
         var windowCapturePreparation: WindowCapturePreparation? = nil
+        var cornerChoice: CornerChoice? = nil
     }
 
     struct BeautifyState {
@@ -262,7 +281,7 @@ class EditWindowController {
     private var pickedColorSwatch: NSColor?
 
     var isTextEditing: Bool {
-        canvasView?.isTextEditing == true
+        canvasView?.isTextEditing == true || cornerRadiusPanel?.isEditingValue == true
     }
 
     init(
@@ -298,6 +317,7 @@ class EditWindowController {
         self.windowBaseImage = windowBaseImage
         self.keepsHostWindowAcrossSpaces = keepsHostWindowAcrossSpaces
         self.isWindowCapture = isWindowCapture
+        self.cornerChoice = isWindowCapture ? .automatic : .custom(0)
         self.onRecordingSelection = onRecordingSelection
         self.onRequestFocusReturn = onRequestFocusReturn
         self.onComplete = onComplete
@@ -327,7 +347,7 @@ class EditWindowController {
         guard let canvasView else { return }
         // Rotation turns the frozen capture into a fixed-image document. Keep
         // its source coordinates and crop, replacing only that source's alpha.
-        if overrideBaseImage != nil {
+        if overrideBaseImage != nil, cornerChoice == .automatic || !isWindowCapture {
             overrideBaseImage = image
             croppedOverrideBaseImage = overrideBaseImageCropRect.flatMap {
                 FixedImageCropRenderer.crop(image, to: $0)
@@ -341,6 +361,7 @@ class EditWindowController {
         if isBeautifyActive, canvasView.previewImage == nil {
             canvasView.externalBaseImage = effectiveOverrideBaseImage ?? image
         }
+        refreshCorners()
         canvasView.needsDisplay = true
         // No show(), restoreState(), focus change, or undo mutation here: an
         // annotation gesture may be in progress while the worker completes.
@@ -1310,7 +1331,178 @@ class EditWindowController {
             rect: selectionViewRect,
             active: isVisible
         )
+        refreshCorners()
     }
+
+    // MARK: - Corners
+
+    /// Long screenshots, scroll capture and beautify handle corners themselves.
+    private var cornersAreAdjustable: Bool {
+        shouldShowSelectionChrome && !isBeautifyActive
+    }
+
+    /// Size of the image as it will be exported, in points.
+    private var outputSize: NSSize {
+        guard let image = effectiveOverrideBaseImage else { return captureRect.size }
+        return (canvasView?.imageRotation ?? .none).orientedSize(image.size)
+    }
+
+    private var maximumCornerRadius: CGFloat {
+        floor(max(0, min(outputSize.width, outputSize.height) / 2))
+    }
+
+    /// The picked radius, or nil when the window's own outline applies.
+    private var customCornerRadius: CGFloat? {
+        guard cornersAreAdjustable, case .custom(let radius) = cornerChoice else { return nil }
+        return min(radius, maximumCornerRadius)
+    }
+
+    private var windowCornerRadius: CGFloat {
+        if let measuredWindowRadius { return measuredWindowRadius }
+        let radius = windowBaseImage.map(WindowEffects.estimatedCornerRadius(of:)) ?? 0
+        measuredWindowRadius = radius
+        return radius
+    }
+
+    /// The clicked window with its corners uncut. A window reaching off the
+    /// display is not fully in the snapshot; its own image has to do.
+    private var squareWindowImage: NSImage? {
+        guard let preSnapshot,
+              let displayID = screen.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? CGDirectDisplayID,
+              CGDisplayBounds(displayID).contains(captureRect)
+        else { return windowBaseImage }
+        return ScreenCapturer.crop(from: preSnapshot, captureRect: captureRect, screen: screen) ?? windowBaseImage
+    }
+
+    private func setCorners(_ choice: CornerChoice) {
+        if case .custom(let radius) = choice, radius > 0 { Defaults.lastCornerRadius = Double(radius) }
+        let previous = cornerChoice
+        cornerChoice = choice
+        if (previous == .automatic) != (choice == .automatic) { applyCornerSource() }
+        refreshCorners()
+    }
+
+    /// Following the window uses its silhouette; a custom radius cuts the
+    /// screen's own pixels, so a smaller radius has something to show.
+    private func applyCornerSource() {
+        guard isWindowCapture, let canvasView else { return }
+        let followsWindow = cornerChoice == .automatic
+        if overrideBaseImage != nil {
+            guard let rotatedSquareImage, let windowBaseImage else { return }
+            let source = followsWindow ? windowBaseImage : rotatedSquareImage
+            overrideBaseImage = source
+            croppedOverrideBaseImage = overrideBaseImageCropRect.flatMap {
+                FixedImageCropRenderer.crop(source, to: $0)
+            } ?? source
+            canvasView.overrideBaseImage = effectiveOverrideBaseImage
+        }
+        canvasView.windowBaseImage = followsWindow ? windowBaseImage : squareWindowImage
+        canvasView.needsDisplay = true
+    }
+
+    /// Pushes the current corner setting to everything that previews it.
+    private func refreshCorners() {
+        guard let hostSelectionView, let canvasView else { return }
+        let adjustable = cornersAreAdjustable
+        let radius = customCornerRadius ?? (adjustable ? windowCornerRadius : 0)
+        let size = outputSize
+        let viewScale = size.width > 0 ? selectionViewRect.width / size.width : 1
+        // A tall fixed image scrolls inside the frame, so the frame's corners
+        // are not the image's; the canvas still shows the real ones.
+        let showsWholeImage = canvasView.orientedDisplaySize.height <= selectionViewRect.height + 1
+        let frameRadius = showsWholeImage ? radius * viewScale : 0
+
+        let unrotatedWidth = effectiveOverrideBaseImage?.size.width ?? captureRect.width
+        canvasView.outputCornerRadius = unrotatedWidth > 0
+            ? (customCornerRadius ?? 0) * canvasView.bounds.width / unrotatedWidth : 0
+        hostSelectionView.cornerRadius = frameRadius
+        hostSelectionView.cornerSilhouette = adjustable && isWindowCapture && cornerChoice == .automatic
+            && overrideBaseImage == nil ? windowBaseImage : nil
+        hostSelectionView.hidesSizeLabel = adjustable
+        selectionChromeOverlay?.setCorners(radius: frameRadius, hidesSizeLabel: adjustable)
+
+        guard adjustable else {
+            dismissCornerControls()
+            return
+        }
+        layoutCornerControls(radius: radius)
+    }
+
+    private func layoutCornerControls(radius: CGFloat) {
+        guard let hostSelectionView else { return }
+        let bar = selectionInfoBar ?? {
+            let bar = SelectionInfoBar()
+            bar.onToggle = { [weak self] in self?.toggleCornerPanel() }
+            bar.onApplyLast = { [weak self] in
+                guard let self else { return }
+                if self.cornerRadiusPanel == nil { self.toggleCornerPanel() }
+                self.setCorners(.custom(CGFloat(Defaults.lastCornerRadius)))
+            }
+            hostSelectionView.addSubview(bar)
+            selectionInfoBar = bar
+            return bar
+        }()
+        let shownChoice: CornerChoice = customCornerRadius.map { .custom($0) } ?? .automatic
+        let bounds = hostSelectionView.bounds
+        let topInset = screen.safeAreaInsets.top
+        let obstacles = [toolbarView?.frame, sideToolbarView?.frame, subToolbarView?.frame].compactMap { $0 }
+        bar.update(
+            label: SelectionView.sizeLabel(
+                rect: selectionViewRect,
+                text: hostSelectionView.selectionSizeLabelOverride,
+                origin: NSPoint(x: selectionViewRect.minX, y: bounds.maxY - selectionViewRect.maxY)
+            ),
+            choice: shownChoice, isOpen: cornerRadiusPanel != nil
+        )
+        bar.frame = CornerControlPlacement.infoBar(
+            size: bar.preferredSize, selection: selectionViewRect, bounds: bounds,
+            topInset: topInset, avoiding: obstacles
+        )
+        bar.updateTrackingAreas()
+        guard let panel = cornerRadiusPanel else { return }
+        panel.update(choice: shownChoice, radius: radius, maximum: maximumCornerRadius)
+        panel.frame = CornerControlPlacement.panel(
+            size: panel.frame.size, bar: bar.frame, bounds: bounds, topInset: topInset, avoiding: obstacles
+        )
+    }
+
+    private func toggleCornerPanel() {
+        guard let hostSelectionView, cornersAreAdjustable else { return }
+        canvasView?.commitActiveTextEditing()
+        if cornerRadiusPanel != nil {
+            removeCornerPanel()
+            bringEditorToFront()
+        } else {
+            let panel = CornerRadiusPanel(allowsAutomatic: isWindowCapture)
+            panel.onChoose = { [weak self] in self?.setCorners($0) }
+            panel.onReleaseFocus = { [weak self] in self?.bringEditorToFront() }
+            styleFloatingHUD(panel)
+            hostSelectionView.addSubview(panel)
+            cornerRadiusPanel = panel
+        }
+        refreshCorners()
+    }
+
+    private func removeCornerPanel() {
+        guard let panel = cornerRadiusPanel else { return }
+        cornerRadiusPanel = nil
+        panel.onChoose = nil
+        panel.onReleaseFocus = nil
+        panel.removeFromSuperview()
+    }
+
+    private func dismissCornerControls() {
+        removeCornerPanel()
+        selectionInfoBar?.removeFromSuperview()
+        selectionInfoBar = nil
+    }
+
+    var selectionInfoBarForTesting: SelectionInfoBar? { selectionInfoBar }
+    var cornerRadiusPanelForTesting: CornerRadiusPanel? { cornerRadiusPanel }
+    var cornerChoiceForTesting: CornerChoice { cornerChoice }
+    func setCornersForTesting(_ choice: CornerChoice) { setCorners(choice) }
+    func rotateForTesting() { rotateImage(clockwise: true) }
+    func compositeImageForTesting() -> NSImage? { currentCompositeImage() }
 
     // MARK: - Move-selection drag handle
 
@@ -1375,6 +1567,7 @@ class EditWindowController {
         guard !isScrollCaptureBusy, let canvasView else { return }
         canvasView.commitActiveTextEditing()
         dismissQRCodeOverlay()
+        if isWindowCapture, overrideBaseImage == nil { rotatedSquareImage = squareWindowImage }
         // A screen selection becomes a fixed image at the first rotation.
         // Never recapture the desktop underneath the rotated document.
         if overrideBaseImage == nil, !canvasView.hasPreviewImage {
@@ -2434,10 +2627,12 @@ class EditWindowController {
         canvasView?.commitActiveTextEditing()
         let rect = selectionRect
         let targetScreen = screen
-        let windowImage = isWindowCapture ? windowBaseImage : nil
+        let shapeImage = customCornerRadius.map {
+            WindowEffects.cornerShapeImage(size: rect.size, radius: $0, scale: targetScreen.backingScaleFactor)
+        } ?? (isWindowCapture ? windowBaseImage : nil)
         tearDown()
         onComplete(nil)
-        onRecordingSelection(rect, targetScreen, windowImage)
+        onRecordingSelection(rect, targetScreen, shapeImage)
     }
 
     private func close() {
@@ -2876,6 +3071,10 @@ class EditWindowController {
         beautifySubToolbarView?.removeFromSuperview()
         beautifySubToolbarView = nil
         isBeautifyActive = false
+        dismissCornerControls()
+        hostSelectionView?.cornerRadius = 0
+        hostSelectionView?.cornerSilhouette = nil
+        hostSelectionView?.hidesSizeLabel = false
     }
 
     private func bringEditorToFront() {
@@ -2909,7 +3108,8 @@ class EditWindowController {
             selectionViewRect: selectionViewRect,
             captureRect: captureRect,
             selectionAdjustmentBounds: hostSelectionView?.selectionAdjustmentBounds,
-            windowCapturePreparation: windowCapturePreparation
+            windowCapturePreparation: windowCapturePreparation,
+            cornerChoice: cornerChoice
         )
     }
 
@@ -2952,6 +3152,11 @@ class EditWindowController {
         updateEditorInteractionState()
         updateHistoryButtons(canUndo: canvasView?.canUndo == true, canRedo: canvasView?.canRedo == true)
         attachWindowCapturePreparation(state.windowCapturePreparation)
+        if let choice = state.cornerChoice, isWindowCapture || choice != .automatic {
+            cornerChoice = choice
+            applyCornerSource()
+            refreshCorners()
+        }
     }
 
     private func applyBeautifyState(_ state: BeautifyState) {
@@ -2979,24 +3184,25 @@ class EditWindowController {
     }
 
     private func currentCompositeImage() -> NSImage? {
+        let customRadius = customCornerRadius
         var fallbackBaseImage: NSImage?
         if canvasView?.hasPreviewImage == true {
             fallbackBaseImage = nil
         } else if let effectiveOverrideBaseImage {
             fallbackBaseImage = effectiveOverrideBaseImage
         } else if isWindowCapture, let windowBaseImage {
-            fallbackBaseImage = windowBaseImage
+            fallbackBaseImage = customRadius == nil ? windowBaseImage : squareWindowImage
         } else if let snapshot = preSnapshot {
             fallbackBaseImage = ScreenCapturer.crop(from: snapshot, captureRect: captureRect, screen: screen)
         } else {
             fallbackBaseImage = ScreenCapturer.capture(rect: captureRect, screen: screen)
         }
 
-        if canvasView?.hasPreviewImage != true {
+        if canvasView?.hasPreviewImage != true, customRadius == nil {
             fallbackBaseImage = windowShapedBaseImage(from: fallbackBaseImage)
         }
 
-        let annotationClipMask = isWindowCapture && canvasView?.hasPreviewImage != true
+        let annotationClipMask = isWindowCapture && customRadius == nil && canvasView?.hasPreviewImage != true
             ? fallbackBaseImage
             : nil
 
@@ -3008,6 +3214,12 @@ class EditWindowController {
             annotationClipMask: annotationClipMask,
             beautifyInnerClipRadius: isBeautifyActive && isWindowCapture ? nil : BeautifyRenderer.innerCornerRadius
         ) else { return nil }
+
+        if let customRadius {
+            let cut = WindowEffects.cuttingCorners(of: composite, radius: customRadius)
+            guard isWindowCapture, Defaults.windowShadowEnabled else { return cut }
+            return WindowEffects.withShadow(cut, size: CGFloat(Defaults.windowShadowSize))
+        }
 
         // Window captures get rounded corners — and, when enabled, a
         // macOS-style drop shadow — mimicking the system's native window
@@ -6910,6 +7122,15 @@ final class SelectionChromeOverlay: NSView {
 
     private(set) var selectionRectInView: NSRect = .zero
     private(set) var isActiveAndVisible: Bool = false
+    private var cornerRadius: CGFloat = 0
+    private var hidesSizeLabel = false
+
+    func setCorners(radius: CGFloat, hidesSizeLabel: Bool) {
+        guard radius != cornerRadius || hidesSizeLabel != self.hidesSizeLabel else { return }
+        cornerRadius = radius
+        self.hidesSizeLabel = hidesSizeLabel
+        needsDisplay = true
+    }
 
     private let accentColor = Brand.accent
     private let handleHitSize: CGFloat = 12
@@ -7061,12 +7282,12 @@ final class SelectionChromeOverlay: NSView {
         context.saveGState()
         defer { context.restoreGState() }
 
-        SelectionView.drawFrame(context: context, rect: rect, color: accentColor)
+        SelectionView.drawFrame(context: context, rect: rect, color: accentColor, cornerRadius: cornerRadius)
         SelectionView.drawHandles(context: context, rect: rect, color: accentColor)
 
         // A long screenshot viewport has no beautify frame over the
         // SelectionView's own label, so drawing it again would overlap.
-        guard viewportResizeHandler == nil else { return }
+        guard viewportResizeHandler == nil, !hidesSizeLabel else { return }
 
         // The SelectionView draws its own size label underneath, but the
         // editor image/beautify frame covers it. Re-draw it here, above the

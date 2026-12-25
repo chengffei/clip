@@ -97,6 +97,10 @@ class EditCanvasView: NSView {
     /// radius. Used by the beautify flow so the canvas content shows with
     /// rounded corners matching the container's frame.
     var beautifyCornerRadius: CGFloat?
+    /// Corners the user cut, in canvas coordinates. Matches the export.
+    var outputCornerRadius: CGFloat = 0 {
+        didSet { if oldValue != outputCornerRadius { needsDisplay = true } }
+    }
     private let beautifyCornerMask = BeautifyRenderer.CornerMask()
 
     /// Fallback base image used during live drawing when `previewImage` is
@@ -1664,12 +1668,19 @@ class EditCanvasView: NSView {
             context.saveGState()
             beautifyCornerMask.clip(context, to: bounds, radius: radius)
             didClip = true
+        } else if outputCornerRadius > 0, previewImage == nil {
+            context.saveGState()
+            context.addPath(WindowEffects.cornerPath(in: bounds, radius: outputCornerRadius))
+            context.clip()
+            didClip = true
         } else {
             didClip = false
         }
 
         if let image = previewImage ?? externalBaseImage ?? overrideBaseImage ?? windowBaseImage {
-            if drawsTransparencyBackdrop, Self.hasAlphaChannel(image) {
+            // A clicked window sits on the frozen screen, whose dimmed pixels
+            // already show what is cut off.
+            if drawsTransparencyBackdrop, image !== windowBaseImage, Self.hasAlphaChannel(image) {
                 BeautifyRenderer.drawCheckerboard(in: bounds)
             }
             image.draw(in: NSRect(origin: .zero, size: bounds.size))

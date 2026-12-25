@@ -1,5 +1,6 @@
 import AppKit
 import QuartzCore
+import SwiftUI
 
 /// Post-processing for window captures: clip the four corners to the rounded
 /// shape of a real macOS window, and add a soft system-style drop shadow.
@@ -54,6 +55,64 @@ enum WindowEffects {
         }
 
         return applyMask(mask, to: image)
+    }
+
+    /// macOS's continuous corner curve. The live preview and the exported image
+    /// both use this path, so they match.
+    static func cornerPath(in rect: CGRect, radius: CGFloat) -> CGPath {
+        let radius = max(0, min(radius, min(rect.width, rect.height) / 2))
+        guard radius > 0 else { return CGPath(rect: rect, transform: nil) }
+        return Path(roundedRect: rect, cornerRadius: radius, style: .continuous).cgPath
+    }
+
+    /// Cut the corners to a radius the user picked, in image points.
+    static func cuttingCorners(of image: NSImage, radius: CGFloat) -> NSImage {
+        guard radius > 0, let cg = image.cgImagePreservingBacking(), image.size.width > 0 else { return image }
+        let colorSpace: CGColorSpace = {
+            if let cs = cg.colorSpace, cs.model == .rgb { return cs }
+            return CGColorSpace(name: CGColorSpace.sRGB) ?? CGColorSpaceCreateDeviceRGB()
+        }()
+        guard let context = CGContext(
+            data: nil, width: cg.width, height: cg.height, bitsPerComponent: 8, bytesPerRow: 0,
+            space: colorSpace, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+        ) else { return image }
+        let rect = CGRect(x: 0, y: 0, width: cg.width, height: cg.height)
+        context.addPath(cornerPath(in: rect, radius: radius * CGFloat(cg.width) / image.size.width))
+        context.clip()
+        context.draw(cg, in: rect)
+        guard let out = context.makeImage() else { return image }
+        return NSImage(cgImage: out, size: image.size)
+    }
+
+    /// A plain rounded shape, for recordings of a region with cut corners.
+    static func cornerShapeImage(size: NSSize, radius: CGFloat, scale: CGFloat) -> NSImage? {
+        guard radius > 0, let context = CGContext(
+            data: nil, width: Int((size.width * scale).rounded()), height: Int((size.height * scale).rounded()),
+            bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpaceCreateDeviceRGB(),
+            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+        ) else { return nil }
+        context.setFillColor(NSColor.white.cgColor)
+        context.addPath(cornerPath(
+            in: CGRect(x: 0, y: 0, width: context.width, height: context.height), radius: radius * scale
+        ))
+        context.fillPath()
+        return context.makeImage().map { NSImage(cgImage: $0, size: size) }
+    }
+
+    /// Radius that matches a window image's top-left corner, from the area cut
+    /// off there (a round corner leaves 1 - pi/4 of its square empty).
+    static func estimatedCornerRadius(of image: NSImage) -> CGFloat {
+        guard let cg = image.cgImagePreservingBacking(), hasAlpha(cg), image.size.width > 0 else { return 0 }
+        let scale = CGFloat(cg.width) / image.size.width
+        let side = Int(120 * scale)
+        guard let corner = cg.cropping(to: CGRect(
+            x: 0, y: 0, width: min(side, cg.width / 2), height: min(side, cg.height / 2)
+        )),
+            let mask = alphaMaskAnalysis(from: corner, width: corner.width, height: corner.height)?.mask,
+            let data = mask.dataProvider?.data as Data?, let first = data.first, first <= 3
+        else { return 0 }
+        let empty = data.reduce(0.0) { $0 + Double(255 - $1) / 255 }
+        return CGFloat((empty / (1 - Double.pi / 4)).squareRoot()) / scale
     }
 
     /// Clip the supplied context to the alpha silhouette of `maskImage`.
