@@ -12,7 +12,20 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     private var recordingBorderPanel: RecordingBorderPanel?
     private var recordingInputOverlay: RecordingInputOverlay?
     /// An AI client asked the user to frame something (MCP capture_interactive).
-    private var mcpInteractive: (completion: (NSImage?) -> Void, generation: Int, scrolling: Bool)?
+    private var mcpInteractive: MCPInteractiveRequest?
+    private struct MCPInteractiveRequest {
+        let completion: (NSImage?) -> Void
+        let generation: Int
+        let scrolling: Bool
+        /// The one overlay opened for this request. Anything else the user
+        /// finishes meanwhile (an older edit, a pin) stays theirs.
+        weak var overlay: OverlayWindowController?
+    }
+    var overlayForTesting: OverlayWindowController? { overlayController }
+    private var overlayIsForAI: Bool {
+        guard let overlay = mcpInteractive?.overlay else { return false }
+        return overlay === overlayController
+    }
     /// Outline of the clicked window, kept until the take is saved.
     private var recordingShape: WindowShapeMask?
     private var recordingScreenRect: NSRect = .zero
@@ -306,7 +319,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             context.finish(.ignored)
             return
         }
-        if resumeSuspendedEditIfAvailable() {
+        // The AI asked for something new; the suspended edit waits its turn.
+        if mcpInteractive == nil, resumeSuspendedEditIfAvailable() {
             context.finish(.rerouted)
             return
         }
@@ -501,6 +515,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         if let pending = mcpInteractive {
             overlayController?.cursorChipOverride = pending.scrolling ? L10n.mcpScrollForAI : L10n.mcpFrameForAI
             overlayController?.startsScrollCapture = pending.scrolling
+            mcpInteractive?.overlay = overlayController
         }
         overlayController?.activate()
         applyHotkeyState()
@@ -514,18 +529,22 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     /// the long screenshot starts as soon as the region is framed.
     func startMCPInteractiveCapture(scrolling: Bool = false, completion: @escaping (NSImage?) -> Void) -> Bool {
         guard overlayController == nil, recordingEngine == nil, mcpInteractive == nil else { return false }
-        mcpInteractive = (completion, LatestCapture.currentGeneration, scrolling)
+        mcpInteractive = MCPInteractiveRequest(
+            completion: completion, generation: LatestCapture.currentGeneration, scrolling: scrolling
+        )
         let top = NSScreen.main.map { NSPoint(x: $0.visibleFrame.midX, y: $0.visibleFrame.maxY) }
         ToastWindow.show(message: scrolling ? L10n.mcpScrollArmedForAI : L10n.mcpFrameArmedForAI,
                          topAnchor: top, duration: 300)
         return true
     }
 
-    /// The AI stopped waiting (timeout): later captures are the user's own again.
+    /// The AI stopped waiting (timeout), or MCP was turned off: later captures
+    /// are the user's own again.
     func abandonMCPInteractive() {
-        guard mcpInteractive != nil else { return }
+        guard let pending = mcpInteractive else { return }
+        pending.overlay?.cursorChipOverride = nil
         mcpInteractive = nil
-        overlayController?.cursorChipOverride = nil
+        pending.completion(nil)
         ToastWindow.dismiss()
     }
 
@@ -547,7 +566,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func handleEditCompletion(_ finalImage: NSImage?) {
-        if mcpInteractive != nil {
+        if overlayIsForAI {
             finishMCPInteractive(finalImage)
             overlayController = nil
             applyHotkeyState()
@@ -577,7 +596,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func handleEditSuspension(_ draft: OverlayWindowController.SuspendedEditDraft) {
-        finishMCPInteractive(nil)
+        if overlayIsForAI { finishMCPInteractive(nil) }
         suspendedEditDraft = draft
         overlayController = nil
         applyHotkeyState()

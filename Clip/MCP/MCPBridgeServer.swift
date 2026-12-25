@@ -19,6 +19,7 @@ final class MCPBridgeServer {
         } else {
             stop()
             LatestCapture.clear()
+            (NSApp.delegate as? AppDelegate)?.abandonMCPInteractive()
         }
     }
 

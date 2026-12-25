@@ -33,7 +33,12 @@ enum OCRActions {
         let hint = DispatchWorkItem {
             ToastWindow.show(message: L10n.ocrWarmingUp, on: screen, centerAnchor: centerAnchor, duration: 60)
         }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 2.5, execute: hint)
+        // A long screenshot takes seconds because it is long, not because
+        // the model is loading.
+        let isTall = image.representations.first.map {
+            TallImagePieces.ranges(width: $0.pixelsWide, height: $0.pixelsHigh).count > 1
+        } ?? false
+        if !isTall { DispatchQueue.main.asyncAfter(deadline: .now() + 2.5, execute: hint) }
         Task { @MainActor in
             let text: String
             do {
@@ -274,29 +279,38 @@ enum OCRService {
             guard let cgImage = image.cgImage(forProposedRect: nil, context: nil, hints: nil) else {
                 return []
             }
-            let request = VNRecognizeTextRequest()
-            request.recognitionLevel = .accurate
-            request.usesLanguageCorrection = true
-            request.recognitionLanguages = OCRService.preferredRecognitionLanguages
-            request.automaticallyDetectsLanguage = false
             let started = Date()
             var outcome = "lines=0"
             defer { FileLog.write(String(format: "OCR vision %dx%d %.2fs %@", cgImage.width, cgImage.height, Date().timeIntervalSince(started), outcome)) }
-
-            lock.lock()
-            guard !cancelled else { lock.unlock(); return [] }
-            self.request = request
-            lock.unlock()
-
             do {
-                try VNImageRequestHandler(cgImage: cgImage, options: [:]).perform([request])
-                let lines = OCRService.assembleLines(request.results ?? [])
+                // Vision answers with nothing at all, and no error, for very
+                // tall images (1600×13480 on macOS 27.3).
+                let pieces = TallImagePieces.ranges(width: cgImage.width, height: cgImage.height)
+                let lines = pieces.count > 1
+                    ? try TallImagePieces.recognize(cgImage, ranges: pieces) { try self.perform(on: $0) }
+                    : try perform(on: cgImage)
                 outcome = "lines=\(lines.count)"
                 return lines
             } catch {
                 outcome = "error=\(error)"
                 return []
             }
+        }
+
+        private func perform(on image: CGImage) throws -> [RecognizedTextLine] {
+            let request = VNRecognizeTextRequest()
+            request.recognitionLevel = .accurate
+            request.usesLanguageCorrection = true
+            request.recognitionLanguages = OCRService.preferredRecognitionLanguages
+            request.automaticallyDetectsLanguage = false
+
+            lock.lock()
+            guard !cancelled else { lock.unlock(); throw CancellationError() }
+            self.request = request
+            lock.unlock()
+
+            try VNImageRequestHandler(cgImage: image, options: [:]).perform([request])
+            return OCRService.assembleLines(request.results ?? [])
         }
 
         func cancel() {

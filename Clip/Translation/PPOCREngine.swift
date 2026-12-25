@@ -82,6 +82,15 @@ final class PPOCREngine: @unchecked Sendable {
     }
 
     private func recognizeInPool(_ image: CGImage) throws -> [RecognizedTextLine] {
+        let pieces = TallImagePieces.ranges(width: image.width, height: image.height)
+        guard pieces.count > 1 else {
+            return OCRService.readingOrderLines(try fragments(in: image), joinsCJK: true)
+        }
+        let whole = try TallImagePieces.recognize(image, ranges: pieces) { try self.fragments(in: $0) }
+        return OCRService.readingOrderLines(whole, joinsCJK: true)
+    }
+
+    private func fragments(in image: CGImage) throws -> [RecognizedTextLine] {
         let (det, rec, characters) = try models()
         guard var source = RGBImage(image) else { throw PPOCRError.image }
         let originalWidth = source.width, originalHeight = source.height
@@ -125,7 +134,7 @@ final class PPOCREngine: @unchecked Sendable {
             )
             fragments.append(RecognizedTextLine(text: trimmed, boundingBox: rect))
         }
-        return OCRService.readingOrderLines(fragments, joinsCJK: true)
+        return fragments
     }
 
     /// DB text detection: probability map → binarize at 0.3 → 2×2 dilation
