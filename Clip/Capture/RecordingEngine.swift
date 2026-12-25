@@ -58,6 +58,8 @@ final class RecordingEngine: NSObject {
     private let recordingQueue = DispatchQueue(label: "clip.recording")
 
     private var sourceRect: CGRect = .zero
+    private var shape: WindowShapeMask?
+    private var shapeRenderer: WindowShapeFrameRenderer?
     private var stream: SCStream?
     private var streamOutput: RecordingStreamOutput?
     private var outputURL: URL?
@@ -88,6 +90,7 @@ final class RecordingEngine: NSObject {
     func startRecording(
         rect: NSRect,
         screen: NSScreen,
+        shape: WindowShapeMask? = nil,
         excludeWindowNumbers: [CGWindowID] = []
     ) {
         guard state == .idle else { return }
@@ -103,6 +106,7 @@ final class RecordingEngine: NSObject {
         self.captureActive.set(true)
         self.capturePaused.set(false)
         self.pausedDuration.set(0)
+        self.shape = shape
 
         sourceRect = CGRect(
             x: rect.minX - screen.frame.minX,
@@ -218,6 +222,9 @@ final class RecordingEngine: NSObject {
 
             let outputURL = Self.makeOutputURL()
             self.outputURL = outputURL
+            shapeRenderer = shape.map {
+                WindowShapeFrameRenderer(shape: $0, width: pixelWidth, height: pixelHeight)
+            }
             try prepareWriter(
                 url: outputURL,
                 width: pixelWidth,
@@ -302,7 +309,14 @@ final class RecordingEngine: NSObject {
             startWriterSession(at: presentationTime)
         }
 
-        if adaptor.append(pixelBuffer, withPresentationTime: presentationTime) {
+        var frame = pixelBuffer
+        if let shapeRenderer {
+            // Drop a frame rather than let one with the background through.
+            guard let pool = adaptor.pixelBufferPool,
+                  let shaped = shapeRenderer.render(pixelBuffer, pool: pool) else { return }
+            frame = shaped
+        }
+        if adaptor.append(frame, withPresentationTime: presentationTime) {
             hasWrittenFrame = true
         }
     }

@@ -15,10 +15,13 @@ final class GIFEncoder {
     private var inputFrameCount = 0
     private var frameCount = 0
     private let lock = NSLock()
+    private let shape: WindowShapeMask?
+    private var shapeCoverage: [UInt8]?
     /// Longest side of an exported GIF frame, in pixels.
     static let maxLongEdge = 1600
 
-    init(url: URL, fps: Int, sourceFPS: Int) {
+    init(url: URL, fps: Int, sourceFPS: Int, shape: WindowShapeMask? = nil) {
+        self.shape = shape
         self.url = url
         self.targetFPS = min(max(fps, 1), 15)
         self.sourceEstimatedFPS = max(sourceFPS, self.targetFPS)
@@ -99,14 +102,30 @@ final class GIFEncoder {
             bitsPerComponent: 8,
             bytesPerRow: outputWidth * 4,
             space: colorSpace,
-            bitmapInfo: bitmapInfo
+            bitmapInfo: shape == nil ? bitmapInfo
+                : CGImageAlphaInfo.premultipliedFirst.rawValue | CGBitmapInfo.byteOrder32Little.rawValue
         ) else { return }
         ownedContext.interpolationQuality = .high
         ownedContext.draw(sourceImage, in: CGRect(x: 0, y: 0, width: outputWidth, height: outputHeight))
+        clearOutsideShape(in: ownedContext)
         guard let ownedImage = ownedContext.makeImage() else { return }
 
         CGImageDestinationAddImage(destination, ownedImage, frameProperties as CFDictionary)
         frameCount += 1
+    }
+
+    /// GIF pixels are either opaque or clear, so cut at half coverage.
+    private func clearOutsideShape(in context: CGContext) {
+        guard let shape, let data = context.data else { return }
+        let count = context.width * context.height
+        if shapeCoverage?.count != count {
+            shapeCoverage = shape.coverage(width: context.width, height: context.height)
+        }
+        guard let shapeCoverage else { return }
+        let pixels = data.bindMemory(to: UInt32.self, capacity: count)
+        for index in 0..<count where shapeCoverage[index] < 128 {
+            pixels[index] = 0
+        }
     }
 
     func finish() -> Bool {

@@ -12,6 +12,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     private var recordingInputOverlay: RecordingInputOverlay?
     /// An AI client asked the user to frame something (MCP capture_interactive).
     private var mcpInteractive: (completion: (NSImage?) -> Void, generation: Int, scrolling: Bool)?
+    /// Outline of the clicked window, kept until the take is saved.
+    private var recordingShape: WindowShapeMask?
     private var recordingScreenRect: NSRect = .zero
     private var recordingScreen: NSScreen?
     private var recordingCancelLocalMonitor: Any?
@@ -313,8 +315,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         let focusRestorer = SourceAppFocusRestorer.captureFrontmostApplication()
         overlayController = OverlayWindowController(
             postCaptureAction: .record,
-            onRecordingSelection: { [weak self] rect, screen in
-                self?.beginRecording(rect: rect, screen: screen)
+            onRecordingSelection: { [weak self] rect, screen, windowImage in
+                self?.beginRecording(rect: rect, screen: screen, windowImage: windowImage)
             },
             onRequestFocusReturn: {
                 focusRestorer.restore()
@@ -457,8 +459,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             postCaptureAction: mcpInteractive != nil ? .edit : postCaptureAction,
             triggerContext: context,
             onFirstFramePresented: onFirstFramePresented,
-            onRecordingSelection: { [weak self] rect, screen in
-                self?.beginRecording(rect: rect, screen: screen)
+            onRecordingSelection: { [weak self] rect, screen, windowImage in
+                self?.beginRecording(rect: rect, screen: screen, windowImage: windowImage)
             },
             onRequestFocusReturn: {
                 focusRestorer.restore()
@@ -565,8 +567,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         let focusRestorer = SourceAppFocusRestorer.captureFrontmostApplication()
         let controller = OverlayWindowController(
             suspendedDraft: draft,
-            onRecordingSelection: { [weak self] rect, screen in
-                self?.beginRecording(rect: rect, screen: screen)
+            onRecordingSelection: { [weak self] rect, screen, windowImage in
+                self?.beginRecording(rect: rect, screen: screen, windowImage: windowImage)
             },
             onRequestFocusReturn: {
                 focusRestorer.restore()
@@ -595,12 +597,13 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         return NSScreen.screens.first(where: { $0.frame == draft.screenFrame }) ?? NSScreen.main
     }
 
-    private func beginRecording(rect: NSRect, screen: NSScreen) {
+    private func beginRecording(rect: NSRect, screen: NSScreen, windowImage: NSImage?) {
         guard recordingEngine == nil else { return }
 
         recordingScreenRect = rect
         recordingScreen = screen
         recordingCancelRequested = false
+        recordingShape = windowImage.flatMap(WindowShapeMask.init(windowImage:))
 
         let borderPanel = RecordingBorderPanel(screen: screen)
         borderPanel.setSelectionRect(rect)
@@ -649,6 +652,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         engine.startRecording(
             rect: rect,
             screen: screen,
+            shape: recordingShape,
             excludeWindowNumbers: excludedWindows
         )
     }
@@ -837,7 +841,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             }
         case .gif:
             ToastWindow.show(message: L10n.recordingExportingGIF, duration: 600)
-            RecordingExporter.exportGIF(from: tmpURL, to: destination) { result in
+            RecordingExporter.exportGIF(from: tmpURL, to: destination, shape: recordingShape) { result in
                 ToastWindow.dismiss()
                 switch result {
                 case .success:

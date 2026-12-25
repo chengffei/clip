@@ -98,7 +98,7 @@ class OverlayWindowController {
     private var pendingSelection: PendingSelection?
     private let onComplete: (NSImage?) -> Void
     private let onRequestFocusReturn: (() -> Void)?
-    private let onRecordingSelection: ((NSRect, NSScreen) -> Void)?
+    private let onRecordingSelection: ((NSRect, NSScreen, NSImage?) -> Void)?
     private let onSuspend: ((SuspendedEditDraft) -> Void)?
     private let postCaptureAction: PostCaptureAction
 
@@ -232,7 +232,7 @@ class OverlayWindowController {
             OverlayWindowController.abortApplicationModalSession(for: window)
         },
         onFirstFramePresented: (() -> Void)? = nil,
-        onRecordingSelection: ((NSRect, NSScreen) -> Void)? = nil,
+        onRecordingSelection: ((NSRect, NSScreen, NSImage?) -> Void)? = nil,
         onRequestFocusReturn: (() -> Void)? = nil,
         onSuspend: ((SuspendedEditDraft) -> Void)? = nil,
         onComplete: @escaping (NSImage?) -> Void
@@ -304,7 +304,7 @@ class OverlayWindowController {
 
     init(
         suspendedDraft: SuspendedEditDraft,
-        onRecordingSelection: ((NSRect, NSScreen) -> Void)? = nil,
+        onRecordingSelection: ((NSRect, NSScreen, NSImage?) -> Void)? = nil,
         onRequestFocusReturn: (() -> Void)? = nil,
         onSuspend: ((SuspendedEditDraft) -> Void)? = nil,
         onComplete: @escaping (NSImage?) -> Void
@@ -1843,7 +1843,7 @@ extension OverlayWindowController: SelectionViewDelegate {
         case .record:
             tearDown()
             onComplete(nil)
-            onRecordingSelection?(request.screenRect, request.screen)
+            onRecordingSelection?(request.screenRect, request.screen, windowBaseImage)
         }
     }
 

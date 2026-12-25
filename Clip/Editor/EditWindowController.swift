@@ -126,7 +126,7 @@ class EditWindowController {
     private var selectionRect: NSRect
     private var selectionViewRect: NSRect
     private let onComplete: (NSImage?) -> Void
-    private let onRecordingSelection: ((NSRect, NSScreen) -> Void)?
+    private let onRecordingSelection: ((NSRect, NSScreen, NSImage?) -> Void)?
     private let onRequestFocusReturn: (() -> Void)?
     private var activeTool: EditTool = .none
     private var beautifySubToolbarView: BeautifySubToolbar?
@@ -275,7 +275,7 @@ class EditWindowController {
         overrideBaseImage: NSImage? = nil,
         windowBaseImage: NSImage? = nil,
         isWindowCapture: Bool = false,
-        onRecordingSelection: ((NSRect, NSScreen) -> Void)? = nil,
+        onRecordingSelection: ((NSRect, NSScreen, NSImage?) -> Void)? = nil,
         onRequestFocusReturn: (() -> Void)? = nil,
         keepsHostWindowAcrossSpaces: Bool = false,
         onComplete: @escaping (NSImage?) -> Void
@@ -2434,9 +2434,10 @@ class EditWindowController {
         canvasView?.commitActiveTextEditing()
         let rect = selectionRect
         let targetScreen = screen
+        let windowImage = isWindowCapture ? windowBaseImage : nil
         tearDown()
         onComplete(nil)
-        onRecordingSelection(rect, targetScreen)
+        onRecordingSelection(rect, targetScreen, windowImage)
     }
 
     private func close() {

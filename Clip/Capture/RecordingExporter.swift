@@ -8,11 +8,12 @@ enum RecordingExporter {
         from videoURL: URL,
         to destinationURL: URL,
         fps: Int = 15,
+        shape: WindowShapeMask? = nil,
         completion: @escaping (Result<Void, Error>) -> Void
     ) {
         Task {
             let exportTask = Task.detached(priority: .userInitiated) {
-                try await exportGIFInBackground(from: videoURL, to: destinationURL, fps: fps)
+                try await exportGIFInBackground(from: videoURL, to: destinationURL, fps: fps, shape: shape)
             }
             let result: Result<Void, Error>
             do {
@@ -27,7 +28,7 @@ enum RecordingExporter {
         }
     }
 
-    private static func exportGIFInBackground(from videoURL: URL, to destinationURL: URL, fps: Int) async throws {
+    private static func exportGIFInBackground(from videoURL: URL, to destinationURL: URL, fps: Int, shape: WindowShapeMask?) async throws {
         do {
             try? FileManager.default.removeItem(at: destinationURL)
 
@@ -52,7 +53,7 @@ enum RecordingExporter {
             reader.add(output)
 
             let sourceFPS = normalizedSourceFPS(nominalFrameRate)
-            let encoder = GIFEncoder(url: destinationURL, fps: fps, sourceFPS: sourceFPS)
+            let encoder = GIFEncoder(url: destinationURL, fps: fps, sourceFPS: sourceFPS, shape: shape)
 
             guard reader.startReading() else {
                 throw reader.error ?? ExportError.readerFailed
