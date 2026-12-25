@@ -78,6 +78,8 @@ enum LatestCapture {
         }
     }
 
+    static func waitForWrites() { queue.sync {} }
+
     /// Waits for pending writes, then returns the file and its metadata.
     static func load(index: Int = 0) -> (url: URL, info: [String: Any])? {
         if index > 0 {
@@ -91,11 +93,10 @@ enum LatestCapture {
         return (imageURL, info)
     }
 
+    /// Deletes everything kept for AI clients: this history and the captures
+    /// they took themselves. The folder holds nothing else.
     static func clear() {
-        queue.async {
-            try? FileManager.default.removeItem(at: imageURL)
-            try? FileManager.default.removeItem(at: infoURL)
-            try? FileManager.default.removeItem(at: historyURL)
-        }
+        let folder = MCPBridge.captureDirectoryURL
+        queue.async { try? FileManager.default.removeItem(at: folder) }
     }
 }

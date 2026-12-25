@@ -49,6 +49,31 @@ final class MCPInteractiveOwnershipTests: XCTestCase {
         XCTAssertEqual(answers.count, 1)
     }
 
+    func testAnImageFinishedAfterTheClientLeftStaysWithTheUser() throws {
+        guard AppPermissions.screenRecordingGranted else { throw XCTSkip("needs Screen Recording") }
+        let app = makeApp()
+        var waiting = true
+        XCTAssertTrue(app.startMCPInteractiveCapture(isWaiting: { waiting }) { self.answers.append($0) })
+        app.handleTrigger()
+        let overlay = try XCTUnwrap(app.overlayForTesting)
+        XCTAssertNotNil(overlay.cursorChipOverride)
+        waiting = false
+        overlay.cancel()
+        XCTAssertEqual(answers.count, 1)
+        XCTAssertNil(answers[0])
+        XCTAssertNil(overlay.cursorChipOverride)
+    }
+
+    func testOnlyTheNamedRequestIsAbandoned() {
+        let app = makeApp()
+        let id = UUID()
+        XCTAssertTrue(app.startMCPInteractiveCapture(id: id) { self.answers.append($0) })
+        app.abandonMCPInteractive(id: UUID())
+        XCTAssertTrue(answers.isEmpty)
+        app.abandonMCPInteractive(id: id)
+        XCTAssertEqual(answers.count, 1)
+    }
+
     private func makeApp() -> AppDelegate {
         _ = NSApplication.shared
         answers = []

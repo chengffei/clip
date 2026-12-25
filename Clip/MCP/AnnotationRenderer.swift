@@ -5,7 +5,16 @@ import AppKit
 /// rect, ellipse, highlight (x, y, width, height), arrow (x1, y1, x2, y2)
 /// and text (x, y, text). Each may carry "color" as #RRGGBB and "label".
 enum AnnotationRenderer {
-    static func render(base: NSImage, marks: [[String: Any]]) -> CGImage? {
+    static let types = ["rect", "ellipse", "highlight", "arrow", "text"]
+
+    struct Output {
+        let image: CGImage
+        let drawn: Int
+        /// Marks left out, as positions in the request with the reason.
+        let skipped: [(index: Int, reason: String)]
+    }
+
+    static func render(base: NSImage, marks: [[String: Any]]) -> Output? {
         guard let cg = base.cgImage(forProposedRect: nil, context: nil, hints: nil) else { return nil }
         let w = CGFloat(cg.width), h = CGFloat(cg.height)
         guard let ctx = CGContext(data: nil, width: cg.width, height: cg.height, bitsPerComponent: 8, bytesPerRow: 0,
@@ -21,24 +30,49 @@ enum AnnotationRenderer {
 
         let line = max(3, (min(w, h) / 220).rounded())
         let fontSize = max(16, (min(w, h) / 34).rounded())
-        for mark in marks {
+        var skipped: [(index: Int, reason: String)] = []
+        let canvas = CGRect(x: 0, y: 0, width: w, height: h)
+        for (index, mark) in marks.enumerated() {
             let color = Self.color(mark["color"] as? String)
             let type = (mark["type"] as? String ?? "rect").lowercased()
+            func skip(_ reason: String) { skipped.append((index, reason)) }
+            let outside = "outside the image, which is \(cg.width) × \(cg.height) pixels"
             switch type {
             case "arrow":
                 guard let x1 = num(mark["x1"]), let y1 = num(mark["y1"]),
-                      let x2 = num(mark["x2"]), let y2 = num(mark["y2"]) else { continue }
+                      let x2 = num(mark["x2"]), let y2 = num(mark["y2"]) else {
+                    skip("arrow needs numbers x1, y1, x2, y2")
+                    continue
+                }
+                guard canvas.contains(CGPoint(x: x1, y: y1)) || canvas.contains(CGPoint(x: x2, y: y2)) else {
+                    skip(outside)
+                    continue
+                }
                 drawArrow(from: CGPoint(x: x1, y: y1), to: CGPoint(x: x2, y: y2), color: color, width: line)
                 if let label = mark["label"] as? String {
                     drawLabel(label, at: CGPoint(x: x1, y: y1), color: color, fontSize: fontSize)
                 }
             case "text":
-                guard let x = num(mark["x"]), let y = num(mark["y"]), let text = mark["text"] as? String else { continue }
+                guard let x = num(mark["x"]), let y = num(mark["y"]), let text = mark["text"] as? String, !text.isEmpty else {
+                    skip("text needs numbers x, y and a non-empty text")
+                    continue
+                }
+                guard canvas.contains(CGPoint(x: x, y: y)) else {
+                    skip(outside)
+                    continue
+                }
                 drawLabel(text, at: CGPoint(x: x, y: y), color: color, fontSize: fontSize)
-            default:
+            case "rect", "ellipse", "highlight":
                 guard let x = num(mark["x"]), let y = num(mark["y"]),
-                      let rw = num(mark["width"]), let rh = num(mark["height"]) else { continue }
+                      let rw = num(mark["width"]), let rh = num(mark["height"]), rw > 0, rh > 0 else {
+                    skip("\(type) needs numbers x, y, width, height, with width and height above 0")
+                    continue
+                }
                 let rect = CGRect(x: x, y: y, width: rw, height: rh)
+                guard canvas.intersects(rect) else {
+                    skip(outside)
+                    continue
+                }
                 if type == "highlight" {
                     (mark["color"] == nil ? NSColor.systemYellow : color).withAlphaComponent(0.35).setFill()
                     NSBezierPath(rect: rect).fill()
@@ -56,9 +90,11 @@ enum AnnotationRenderer {
                     let y = above >= 0 ? above : rect.maxY + line
                     drawLabel(label, at: CGPoint(x: rect.minX, y: y), color: color, fontSize: fontSize)
                 }
+            default:
+                skip("unknown type \"\(type)\"; use \(types.joined(separator: ", "))")
             }
         }
-        return ctx.makeImage()
+        return ctx.makeImage().map { Output(image: $0, drawn: marks.count - skipped.count, skipped: skipped) }
     }
 
     private static func drawArrow(from a: CGPoint, to b: CGPoint, color: NSColor, width: CGFloat) {

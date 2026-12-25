@@ -395,6 +395,7 @@
 "mcpScrollArmedForAI" = "AI가 긴 스크린샷을 요청했습니다. 캡처할 페이지로 이동한 뒤 ⌘를 두 번 눌러 시작하세요";
 "mcpFrameArmedForAI" = "AI가 스크린샷을 요청했습니다. 캡처할 화면으로 이동한 뒤 ⌘를 두 번 눌러 시작하세요";
 "mcpSentToAI" = "AI에 보냄";
+"mcpRequestEnded" = "AI가 더 이상 이 스크린샷을 기다리지 않습니다";
 "cornerRadius" = "모서리 반경";
 "cornerAutomatic" = "자동";
 "cornerSquare" = "직각";

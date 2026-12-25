@@ -395,6 +395,7 @@
 "mcpScrollArmedForAI" = "Deine KI möchte einen langen Screenshot: Öffne die Seite, dann ⌘ zweimal tippen zum Starten";
 "mcpFrameArmedForAI" = "Deine KI möchte einen Screenshot: Öffne, was sie braucht, dann ⌘ zweimal tippen zum Starten";
 "mcpSentToAI" = "An deine KI gesendet";
+"mcpRequestEnded" = "Deine KI wartet nicht mehr auf diesen Screenshot";
 "cornerRadius" = "Eckenradius";
 "cornerAutomatic" = "Auto";
 "cornerSquare" = "Eckig";

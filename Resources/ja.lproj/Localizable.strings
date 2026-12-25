@@ -395,6 +395,7 @@
 "mcpScrollArmedForAI" = "AI が長いスクリーンショットを求めています。撮りたいページを開いてから ⌘ をダブルタップで開始";
 "mcpFrameArmedForAI" = "AI がスクリーンショットを求めています。撮りたい画面を開いてから ⌘ をダブルタップで開始";
 "mcpSentToAI" = "AI に送信しました";
+"mcpRequestEnded" = "AI はこのスクリーンショットの待機を終了しました";
 "cornerRadius" = "角丸";
 "cornerAutomatic" = "自動";
 "cornerSquare" = "直角";

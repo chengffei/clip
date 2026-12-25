@@ -12,11 +12,68 @@ enum MCPStdioServer {
             guard !line.isEmpty,
                   let data = line.data(using: .utf8),
                   let message = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { continue }
-            if let reply = handle(message) {
-                send(reply)
-            }
+            receive(message, reply: send)
         }
+        // The client is gone. Nobody is left for the user to answer, but calls
+        // that end by themselves may still have a reader (a piped script).
+        calls.cancelAll { $0 == "capture_interactive" }
+        calls.waitUntilDone()
         exit(0)
+    }
+
+    /// Tool calls run beside the read loop: capture_interactive waits minutes
+    /// for the user, and a cancellation or ping must get through meanwhile.
+    static func receive(_ message: [String: Any], reply: @escaping ([String: Any]) -> Void) {
+        let params = message["params"] as? [String: Any] ?? [:]
+        switch message["method"] as? String ?? "" {
+        case "notifications/cancelled":
+            if let id = params["requestId"] { calls.cancel(key(id)) }
+        case "tools/call":
+            guard let id = message["id"] else { return }
+            let name = params["name"] as? String ?? ""
+            let arguments = params["arguments"] as? [String: Any] ?? [:]
+            let cancellation = calls.begin(key(id), tool: name)
+            callQueue.async {
+                let answer = callTool(name: name, arguments: arguments, cancellation: cancellation)
+                // A cancelled request gets no reply (MCP 2025-06-18, cancellation).
+                if !cancellation.isCancelled { reply(result(id, answer)) }
+                calls.end(key(id), cancellation)
+            }
+        default:
+            if let answer = handle(message) { reply(answer) }
+        }
+    }
+
+    private static let callQueue = DispatchQueue(label: "com.chengffei.clip.mcp.calls", attributes: .concurrent)
+    private static let calls = CallTable()
+
+    /// JSON-RPC ids are numbers or strings, and 1 is not "1".
+    private static func key(_ id: Any) -> String { id is String ? "s:\(id)" : "n:\(id)" }
+
+    private final class CallTable: @unchecked Sendable {
+        private let lock = NSLock()
+        private let group = DispatchGroup()
+        private var running: [String: (tool: String, cancellation: MCPBridge.Cancellation)] = [:]
+
+        func begin(_ key: String, tool: String) -> MCPBridge.Cancellation {
+            let cancellation = MCPBridge.Cancellation()
+            group.enter()
+            lock.withLock { running[key] = (tool, cancellation) }
+            return cancellation
+        }
+
+        func end(_ key: String, _ cancellation: MCPBridge.Cancellation) {
+            lock.withLock { if running[key]?.cancellation === cancellation { running[key] = nil } }
+            group.leave()
+        }
+
+        func cancel(_ key: String) { lock.withLock { running[key] }?.cancellation.cancel() }
+
+        func cancelAll(where matches: (String) -> Bool) {
+            lock.withLock { running.values.filter { matches($0.tool) } }.forEach { $0.cancellation.cancel() }
+        }
+
+        func waitUntilDone() { group.wait() }
     }
 
     /// Returns the JSON-RPC reply, or nil for notifications.
@@ -57,13 +114,18 @@ enum MCPStdioServer {
         }
     }
 
-    static func callTool(name: String, arguments: [String: Any]) -> [String: Any] {
+    static func callTool(
+        name: String,
+        arguments: [String: Any],
+        cancellation: MCPBridge.Cancellation? = nil
+    ) -> [String: Any] {
         guard tools.contains(where: { ($0["name"] as? String) == name }) else {
             return errorContent("Unknown tool \(name)")
         }
         let reply: [String: Any]
         do {
-            reply = try MCPBridge.send(["tool": name, "arguments": arguments], timeout: timeout(for: name))
+            reply = try MCPBridge.send(["tool": name, "arguments": arguments], timeout: timeout(for: name),
+                                       cancellation: cancellation)
         } catch MCPBridge.BridgeError.unavailable {
             return errorContent("Clip is not running, or Settings › General › Allow AI Clients (MCP) is off.")
         } catch {
@@ -207,7 +269,7 @@ enum MCPStdioServer {
         [
             "name": "capture_interactive",
             "title": "Ask the user to frame something",
-            "description": "Asks the user to capture what you need: Clip shows a hint, the user goes to the right page and double-taps ⌘, selects the region (and may mark it up), and the image comes back to you. mode scrolling asks for a long screenshot: the user frames a scrollable area and scrolls it, for pages, chats or documents longer than the screen; the result comes back as tiles, top to bottom. Waits up to 5 minutes; returns an error if the user cancels. Prefer this over guessing coordinates.",
+            "description": "Asks the user to capture what you need. Use it when you cannot get the picture yourself: you do not know which area they mean, it takes a login or some steps to reach, or it is longer than the screen. Clip shows a hint, the user goes to the right page and double-taps ⌘, selects the region (and may mark it up), and the image comes back to you. mode scrolling asks for a long screenshot: the user frames a scrollable area and scrolls it, for pages, chats or documents longer than the screen; the result comes back as tiles, top to bottom. Waits up to 5 minutes; returns an error if the user cancels. Tell the user first what to frame. Prefer this over guessing coordinates.",
             "inputSchema": ["type": "object", "properties": imageOptions.merging([
                 "mode": ["type": "string", "enum": ["region", "scrolling"], "description": "region (default): one framed area. scrolling: a long screenshot the user scrolls through."],
             ], uniquingKeysWith: { a, _ in a })],
@@ -237,10 +299,27 @@ enum MCPStdioServer {
         [
             "name": "show_to_user",
             "title": "Show marked-up image to the user",
-            "description": "Draws your marks on an image and pins it on the user's screen (optionally copies it). Uses image_path, or the user's latest capture. Marks use image pixel coordinates with the origin at the top-left: rect, ellipse, highlight {x,y,width,height}; arrow {x1,y1,x2,y2}; text {x,y,text}. Each may have color (#RRGGBB, default red) and label.",
+            "description": "Draws your marks on an image and pins it on the user's screen (optionally copies it). Uses image_path, or the user's latest capture. Coordinates are pixels of the full-size file (pixel_width × pixel_height in capture replies), not of the smaller image you were sent, with the origin at the top-left. The reply counts the marks actually drawn and lists skipped ones with the reason.",
             "inputSchema": ["type": "object", "properties": [
                 "image_path": ["type": "string", "description": "Image to mark up. Defaults to the user's latest capture."],
-                "annotations": ["type": "array", "items": ["type": "object"], "description": "Marks to draw."],
+                "annotations": [
+                    "type": "array",
+                    "description": "Marks to draw. rect, ellipse and highlight need x, y, width, height; arrow needs x1, y1, x2, y2 (the tip is at x2, y2); text needs x, y, text.",
+                    "items": [
+                        "type": "object",
+                        "properties": [
+                            "type": ["type": "string", "enum": AnnotationRenderer.types],
+                            "x": ["type": "number"], "y": ["type": "number"],
+                            "width": ["type": "number"], "height": ["type": "number"],
+                            "x1": ["type": "number"], "y1": ["type": "number"],
+                            "x2": ["type": "number"], "y2": ["type": "number"],
+                            "text": ["type": "string", "description": "For type text."],
+                            "label": ["type": "string", "description": "Short caption beside a shape or arrow."],
+                            "color": ["type": "string", "description": "#RRGGBB. Default red."],
+                        ],
+                        "required": ["type"],
+                    ],
+                ],
                 "pin": ["type": "boolean", "description": "Pin the result on screen. Default true."],
                 "copy": ["type": "boolean", "description": "Also put it on the clipboard, replacing what is there. Default false."],
             ]],
@@ -272,9 +351,11 @@ enum MCPStdioServer {
         ["content": [["type": "text", "text": message]], "isError": true]
     }
 
+    private static let outputLock = NSLock()
+
     private static func send(_ object: [String: Any]) {
         guard var data = try? JSONSerialization.data(withJSONObject: object, options: [.withoutEscapingSlashes]) else { return }
         data.append(0x0A)
-        FileHandle.standardOutput.write(data)
+        outputLock.withLock { FileHandle.standardOutput.write(data) }
     }
 }

@@ -395,6 +395,7 @@
 "mcpScrollArmedForAI" = "AI 請你截長圖：先切到要截的頁面，再連按兩下 ⌘ 開始";
 "mcpFrameArmedForAI" = "AI 請你截圖：先切到要截的內容，再連按兩下 ⌘ 開始";
 "mcpSentToAI" = "已傳給 AI";
+"mcpRequestEnded" = "AI 已不再等這張截圖";
 "cornerRadius" = "圓角";
 "cornerAutomatic" = "自動";
 "cornerSquare" = "直角";

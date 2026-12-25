@@ -240,6 +240,108 @@ final class MCPTests: XCTestCase {
         XCTAssertLessThan(color.greenComponent, 0.3)
     }
 
+    func testShowToUserReportsMarksItCouldNotDraw() throws {
+        let url = try writeTextImage("Mark me")
+        defer { try? FileManager.default.removeItem(at: url) }
+        MCPBridgeServer.shared.start()
+        let good: [String: Any] = ["type": "arrow", "x1": 10, "y1": 10, "x2": 200, "y2": 90]
+        let bad: [[String: Any]] = [
+            ["type": "rect", "x": 10, "y": 10],
+            ["type": "circle", "x": 10, "y": 10, "width": 20, "height": 20],
+            ["type": "text", "x": 5000, "y": 10, "text": "off the edge"],
+        ]
+        let some = call("show_to_user", ["image_path": url.path, "pin": false, "annotations": [good] + bad])
+        let payload = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(texts(some)[0].utf8)) as? [String: Any])
+        XCTAssertEqual(payload["annotations"] as? Int, 1)
+        let skipped = try XCTUnwrap(payload["skipped"] as? [[String: Any]])
+        XCTAssertEqual(skipped.compactMap { $0["index"] as? Int }, [1, 2, 3])
+
+        let none = call("show_to_user", ["image_path": url.path, "pin": false, "annotations": bad])
+        XCTAssertEqual(none["isError"] as? Bool, true)
+        XCTAssertTrue(texts(none)[0].contains("600 × 160"), texts(none)[0])
+        let notAList = call("show_to_user", ["image_path": url.path, "pin": false, "annotations": "rect"])
+        XCTAssertEqual(notAList["isError"] as? Bool, true)
+    }
+
+    func testTurningMCPOffDeletesEveryKeptImage() throws {
+        let url = try writeTextImage("Mark me")
+        defer { try? FileManager.default.removeItem(at: url) }
+        Defaults.mcpEnabled = true
+        MCPBridgeServer.shared.applyPreference()
+        LatestCapture.record(solid(.red), source: "copy")
+        XCTAssertEqual(call("show_to_user", ["image_path": url.path, "pin": false])["isError"] as? Bool, false)
+        LatestCapture.waitForWrites()
+        XCTAssertGreaterThanOrEqual(try FileManager.default.contentsOfDirectory(atPath: captureDir).count, 4)
+        Defaults.mcpEnabled = false
+        MCPBridgeServer.shared.applyPreference()
+        LatestCapture.waitForWrites()
+        XCTAssertFalse(FileManager.default.fileExists(atPath: captureDir))
+    }
+
+    func testCaptureIsRetriedOnceAndFailuresAreExplained() throws {
+        struct Refused: Error {}
+        var attempts = 0
+        if CGDisplayIsAsleep(CGMainDisplayID()) == 0 {
+            XCTAssertEqual(try MCPBridgeServer.retryingCapture { () throws -> Int in
+                attempts += 1
+                if attempts == 1 { throw Refused() }
+                return 7
+            }, 7)
+            XCTAssertEqual(attempts, 2)
+        }
+        attempts = 0
+        XCTAssertThrowsError(try MCPBridgeServer.retryingCapture { () throws -> Int in
+            attempts += 1
+            throw MCPBridgeServer.ToolError("window 1 not found")
+        })
+        XCTAssertEqual(attempts, 1, "a clear answer is not retried")
+        XCTAssertTrue(MCPBridgeServer.failureMessage(nil, displayAsleep: true, locked: true).contains("display is off"))
+        XCTAssertTrue(MCPBridgeServer.failureMessage(nil, displayAsleep: false, locked: true).contains("locked"))
+    }
+
+    // MARK: - Cancelling
+
+    /// A listener that accepts one request and never answers it.
+    private func silentListener() throws -> Int32 {
+        let fd = socket(AF_UNIX, SOCK_STREAM, 0)
+        var address = try XCTUnwrap(MCPBridge.makeAddress(path: socketPath))
+        let bound = withUnsafePointer(to: &address) {
+            $0.withMemoryRebound(to: sockaddr.self, capacity: 1) { Darwin.bind(fd, $0, socklen_t(MemoryLayout<sockaddr_un>.size)) }
+        }
+        XCTAssertEqual(bound, 0)
+        XCTAssertEqual(listen(fd, 4), 0)
+        return fd
+    }
+
+    func testACancelledCallClosesItsConnectionAndGetsNoReply() throws {
+        let listener = try silentListener()
+        defer { close(listener) }
+        var replies: [[String: Any]] = []
+        let lock = NSLock()
+        let collect: ([String: Any]) -> Void = { reply in lock.withLock { replies.append(reply) } }
+
+        MCPStdioServer.receive(["id": 7, "method": "tools/call", "params": ["name": "capture_interactive"]], reply: collect)
+        let client = accept(listener, nil, nil)
+        XCTAssertGreaterThanOrEqual(client, 0)
+        defer { close(client) }
+        let request = try MCPBridge.readAll(client)
+        XCTAssertTrue(String(decoding: request, as: UTF8.self).contains("held_open"))
+        XCTAssertFalse(MCPBridge.peerHasClosed(client))
+
+        // The read loop is free while the call waits.
+        MCPStdioServer.receive(["id": 8, "method": "ping"], reply: collect)
+        XCTAssertEqual(lock.withLock { replies.count }, 1)
+        // Another request's cancellation, and "7" is not 7.
+        MCPStdioServer.receive(["method": "notifications/cancelled", "params": ["requestId": "7"]], reply: collect)
+        XCTAssertFalse(MCPBridge.peerHasClosed(client))
+
+        MCPStdioServer.receive(["method": "notifications/cancelled", "params": ["requestId": 7]], reply: collect)
+        let closed = expectation(for: NSPredicate { _, _ in MCPBridge.peerHasClosed(client) }, evaluatedWith: nil)
+        wait(for: [closed], timeout: 5)
+        Thread.sleep(forTimeInterval: 0.2)
+        XCTAssertEqual(lock.withLock { replies.count }, 1, "no reply to a cancelled request")
+    }
+
     func testAnnotationColorParsing() {
         XCTAssertEqual(AnnotationRenderer.color("#00FF00").greenComponent, 1, accuracy: 0.01)
         XCTAssertEqual(AnnotationRenderer.color("nope"), .systemRed)

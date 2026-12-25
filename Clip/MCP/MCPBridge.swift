@@ -59,7 +59,14 @@ enum MCPBridge {
     }
 
     /// Sends one request to the running app and returns its JSON reply.
-    static func send(_ request: [String: Any], timeout: TimeInterval = 30) throws -> [String: Any] {
+    ///
+    /// The write side stays open, and "held_open" says so: the app then treats
+    /// a closed connection as "the client is gone or has cancelled".
+    static func send(
+        _ request: [String: Any],
+        timeout: TimeInterval = 30,
+        cancellation: Cancellation? = nil
+    ) throws -> [String: Any] {
         let fd = socket(AF_UNIX, SOCK_STREAM, 0)
         guard fd >= 0 else { throw BridgeError.unavailable }
         defer { close(fd) }
@@ -76,11 +83,16 @@ enum MCPBridge {
             }
         }
         guard connected == 0 else { throw BridgeError.unavailable }
+        if let cancellation {
+            guard cancellation.attach(fd) else { throw BridgeError.cancelled }
+        }
+        defer { cancellation?.detach() }
 
+        var request = request
+        request["held_open"] = true
         var payload = try JSONSerialization.data(withJSONObject: request)
         payload.append(0x0A)
         try writeAll(fd, payload)
-        shutdown(fd, SHUT_WR)
         let reply = try readAll(fd)
         guard let object = try JSONSerialization.jsonObject(with: reply) as? [String: Any] else {
             throw BridgeError.badReply
@@ -114,7 +126,42 @@ enum MCPBridge {
         return data
     }
 
+    /// True once the other end has closed the connection.
+    static func peerHasClosed(_ fd: Int32) -> Bool {
+        var byte: UInt8 = 0
+        let n = recv(fd, &byte, 1, MSG_PEEK | MSG_DONTWAIT)
+        return n == 0 || (n < 0 && errno != EAGAIN && errno != EWOULDBLOCK && errno != EINTR)
+    }
+
+    /// Ends a request that is waiting for its reply, from another thread.
+    final class Cancellation: @unchecked Sendable {
+        private let lock = NSLock()
+        private var fd: Int32 = -1
+        private var cancelled = false
+
+        var isCancelled: Bool { lock.withLock { cancelled } }
+
+        fileprivate func attach(_ fd: Int32) -> Bool {
+            lock.withLock {
+                guard !cancelled else { return false }
+                self.fd = fd
+                return true
+            }
+        }
+
+        /// Before the descriptor is closed, so its number is never reused here.
+        fileprivate func detach() { lock.withLock { fd = -1 } }
+
+        func cancel() {
+            lock.withLock {
+                cancelled = true
+                if fd >= 0 { shutdown(fd, SHUT_RDWR) }
+            }
+        }
+    }
+
     enum BridgeError: Error {
+        case cancelled
         case unavailable
         case badReply
         case io

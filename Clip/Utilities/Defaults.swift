@@ -90,6 +90,7 @@ enum L10n {
     static var mcpScrollArmedForAI: String { s("mcpScrollArmedForAI") }
     static var mcpFrameArmedForAI: String { s("mcpFrameArmedForAI") }
     static var mcpSentToAI: String { s("mcpSentToAI") }
+    static var mcpRequestEnded: String { s("mcpRequestEnded") }
     static var mcpConfigCopied: String { s("mcpConfigCopied") }
     static var recordingShowsInputHint: String { s("recordingShowsInputHint") }
     static var pinAcrossSpacesHint: String { s("pinAcrossSpacesHint") }

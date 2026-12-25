@@ -395,6 +395,7 @@
 "mcpScrollArmedForAI" = "Your AI asked for a long screenshot: go to the page, then double-tap ⌘ to start";
 "mcpFrameArmedForAI" = "Your AI asked for a screenshot: go to what it needs, then double-tap ⌘ to start";
 "mcpSentToAI" = "Sent to your AI";
+"mcpRequestEnded" = "Your AI is no longer waiting for this screenshot";
 "cornerRadius" = "Corner Radius";
 "cornerAutomatic" = "Auto";
 "cornerSquare" = "Square";

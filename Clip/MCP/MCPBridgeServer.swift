@@ -95,7 +95,11 @@ final class MCPBridgeServer {
                 throw ToolError("bad request")
             }
             let args = request["arguments"] as? [String: Any] ?? [:]
-            reply = ["ok": true, "result": try handle(tool: tool, args: args)]
+            reply = ["ok": true, "result": try handle(
+                tool: tool, args: args,
+                // Older `Clip mcp` processes close their side after asking.
+                isWaiting: request["held_open"] as? Bool == true ? { !MCPBridge.peerHasClosed(fd) } : { true }
+            )]
         } catch let error as ToolError {
             reply = ["ok": false, "error": error.message]
         } catch {
@@ -113,7 +117,7 @@ final class MCPBridgeServer {
         init(_ message: String) { self.message = message }
     }
 
-    private func handle(tool: String, args: [String: Any]) throws -> [String: Any] {
+    private func handle(tool: String, args: [String: Any], isWaiting: @escaping () -> Bool) throws -> [String: Any] {
         switch tool {
         case "list_targets":
             return onMain { Self.listTargets() }
@@ -163,7 +167,7 @@ final class MCPBridgeServer {
             return ["blob": try Data(contentsOf: entry.url).base64EncodedString(), "mime": "image/png"]
         case "capture_interactive":
             let scrolling = (args["mode"] as? String) == "scrolling"
-            let image = try Self.interactiveCapture(scrolling: scrolling)
+            let image = try Self.interactiveCapture(scrolling: scrolling, isWaiting: isWaiting)
             return try Self.describe(Capture(image: image, frame: .null), maxSide: Self.maxSide(args, default: 1568), args: args)
         case "capture_frames":
             let count = min(8, max(2, (args["count"] as? NSNumber)?.intValue ?? 4))
@@ -270,10 +274,15 @@ final class MCPBridgeServer {
                 throw ToolError("no window to capture")
             }
             let frame = Self.windowFrame(windowID) ?? .zero
-            let image = try Self.waitAsync {
-                try await ScreenCapturer.captureWindowAsync(windowID: windowID, pointSize: nil)
+            let image = try Self.retryingCapture {
+                let image = try Self.waitAsync {
+                    try await ScreenCapturer.captureWindowAsync(windowID: windowID, pointSize: nil)
+                }
+                guard let image else {
+                    throw ToolError("window \(windowID) not found; it may have been closed. Call list_targets for current ids")
+                }
+                return image
             }
-            guard let image else { throw ToolError("window \(windowID) not found") }
             return Capture(image: image, frame: frame)
         default:
             throw ToolError("target must be screen, window, region or last_selection")
@@ -281,10 +290,44 @@ final class MCPBridgeServer {
     }
 
     private func capture(rect: CGRect, screen: NSScreen) throws -> NSImage {
-        guard let image = ScreenCapturer.capture(rect: rect, screen: screen) else {
-            throw ToolError("capture failed")
+        try Self.retryingCapture {
+            guard let image = ScreenCapturer.capture(rect: rect, screen: screen) else { throw CaptureFailure() }
+            return image
         }
-        return image
+    }
+
+    private struct CaptureFailure: LocalizedError {
+        var errorDescription: String? { "no image from the system" }
+    }
+
+    /// The system refuses now and then; one more try settles that. With the
+    /// display off every attempt fails (error -3811, seen 2026-12-22), so say
+    /// that instead of passing on the system's wording.
+    static func retryingCapture<T>(_ body: () throws -> T) throws -> T {
+        do { return try body() } catch let error as ToolError { throw error } catch {
+            FileLog.write("mcp: capture failed: \(error)")
+        }
+        if CGDisplayIsAsleep(CGMainDisplayID()) == 0 {
+            Thread.sleep(forTimeInterval: 0.3)
+            do { return try body() } catch let error as ToolError { throw error } catch {
+                throw ToolError(failureMessage(error, displayAsleep: false, locked: sessionIsLocked))
+            }
+        }
+        throw ToolError(failureMessage(nil, displayAsleep: true, locked: sessionIsLocked))
+    }
+
+    static func failureMessage(_ error: Error?, displayAsleep: Bool, locked: Bool) -> String {
+        if displayAsleep {
+            return "The Mac's display is off, so nothing can be captured. Retrying will not help until the user wakes it; carry on with work that needs no screenshot, or ask them."
+        }
+        if locked {
+            return "The Mac is locked, so the capture failed. Retrying will not help until the user unlocks it."
+        }
+        return "macOS refused the capture twice (\(error?.localizedDescription ?? "unknown error")). Try again in a few seconds; if it keeps failing, ask the user to reopen Clip."
+    }
+
+    private static var sessionIsLocked: Bool {
+        (CGSessionCopyCurrentDictionary() as? [String: Any])?["CGSSessionScreenIsLocked"] as? Bool ?? false
     }
 
     // MARK: - Helpers
@@ -398,12 +441,13 @@ final class MCPBridgeServer {
     }
 
     /// Shows Clip's capture overlay and waits for the user to frame a region.
-    private static func interactiveCapture(scrolling: Bool) throws -> NSImage {
+    private static func interactiveCapture(scrolling: Bool, isWaiting: @escaping () -> Bool) throws -> NSImage {
+        let id = UUID()
         let semaphore = DispatchSemaphore(value: 0)
         let box = ResultBox<NSImage?>()
         let started: Bool = DispatchQueue.main.sync {
             guard let app = NSApp.delegate as? AppDelegate else { return false }
-            return app.startMCPInteractiveCapture(scrolling: scrolling) { image in
+            return app.startMCPInteractiveCapture(id: id, scrolling: scrolling, isWaiting: isWaiting) { image in
                 box.value = .success(image)
                 semaphore.signal()
             }
@@ -411,9 +455,13 @@ final class MCPBridgeServer {
         guard started else { throw ToolError("Clip is busy with another capture or recording") }
         // Includes the time the user needs to get to the right page first.
         let minutes = 5
-        guard semaphore.wait(timeout: .now() + .seconds(minutes * 60)) == .success else {
-            DispatchQueue.main.async { (NSApp.delegate as? AppDelegate)?.abandonMCPInteractive() }
-            throw ToolError("the user did not finish within \(minutes) minutes")
+        let deadline = Date().addingTimeInterval(Double(minutes) * 60)
+        while semaphore.wait(timeout: .now() + .milliseconds(300)) != .success {
+            let gone = !isWaiting()
+            guard gone || Date() >= deadline else { continue }
+            FileLog.write("mcp: capture_interactive ended, \(gone ? "client gone or cancelled" : "timed out")")
+            DispatchQueue.main.async { (NSApp.delegate as? AppDelegate)?.abandonMCPInteractive(id: id) }
+            throw ToolError(gone ? "cancelled" : "the user did not finish within \(minutes) minutes")
         }
         guard case .success(let image)? = box.value, let image else {
             throw ToolError("the user cancelled")
@@ -437,10 +485,22 @@ final class MCPBridgeServer {
         } else {
             throw ToolError("give image_path, or take a capture with Clip first")
         }
-        let marks = args["annotations"] as? [[String: Any]] ?? []
-        guard let rendered = AnnotationRenderer.render(base: base, marks: marks) else {
+        var marks: [[String: Any]] = []
+        if let given = args["annotations"], !(given is NSNull) {
+            guard let list = given as? [[String: Any]] else {
+                throw ToolError("annotations must be an array of objects like {\"type\":\"rect\",\"x\":10,\"y\":10,\"width\":100,\"height\":40}")
+            }
+            marks = list
+        }
+        guard let output = AnnotationRenderer.render(base: base, marks: marks) else {
             throw ToolError("could not draw the annotations")
         }
+        let skipped = output.skipped.map { ["index": $0.index, "reason": $0.reason] as [String: Any] }
+        guard marks.isEmpty || output.drawn > 0 else {
+            let reasons = output.skipped.map { "\($0.index): \($0.reason)" }.joined(separator: "; ")
+            throw ToolError("nothing shown, none of the \(marks.count) annotations could be drawn. \(reasons)")
+        }
+        let rendered = output.image
         let url = try saveCapture(rendered, prefix: "clip-ai")
         let image = NSImage(cgImage: rendered, size: base.size)
         let pin = args["pin"] as? Bool ?? true
@@ -449,7 +509,9 @@ final class MCPBridgeServer {
             if pin { PinLauncher.pin(image: image) }
             if copy { ClipboardManager.copyToClipboard(image: image) }
         }
-        return ["path": url.path, "pinned": pin, "copied": copy, "annotations": marks.count]
+        var reply: [String: Any] = ["path": url.path, "pinned": pin, "copied": copy, "annotations": output.drawn]
+        if !skipped.isEmpty { reply["skipped"] = skipped }
+        return reply
     }
 
     private static func listTargets() -> [String: Any] {

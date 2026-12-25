@@ -17,6 +17,9 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         let completion: (NSImage?) -> Void
         let generation: Int
         let scrolling: Bool
+        let id: UUID
+        /// False once the client has gone away or cancelled.
+        let isWaiting: () -> Bool
         /// The one overlay opened for this request. Anything else the user
         /// finishes meanwhile (an older edit, a pin) stays theirs.
         weak var overlay: OverlayWindowController?
@@ -197,6 +200,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         // clipboard hotkey is set). Keep it live whenever either path needs it.
         let needsDoubleTap = !Defaults.hasCustomScreenshotHotkey
             || (overlayController != nil && !Defaults.hasCustomClipboardHotkey)
+            // The AI prompts tell the user to double-tap ⌘, whatever they set.
+            || mcpInteractive != nil
         keyMonitor?.isRegularDoubleTapEnabled = needsDoubleTap
 
         if Defaults.hasCustomQuickPinHotkey {
@@ -292,7 +297,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             return
         }
         if let overlay = overlayController {
-            if !Defaults.hasCustomClipboardHotkey {
+            if !Defaults.hasCustomClipboardHotkey || overlayIsForAI {
                 overlay.confirmFromKeyboard()
             }
             triggerContext.finish(.rerouted)
@@ -527,25 +532,35 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     /// Clip waits: the user first goes to what the AI needs, then double-taps
     /// ⌘ (a frozen overlay would not let them switch pages). With `scrolling`,
     /// the long screenshot starts as soon as the region is framed.
-    func startMCPInteractiveCapture(scrolling: Bool = false, completion: @escaping (NSImage?) -> Void) -> Bool {
+    func startMCPInteractiveCapture(
+        id: UUID = UUID(),
+        scrolling: Bool = false,
+        isWaiting: @escaping () -> Bool = { true },
+        completion: @escaping (NSImage?) -> Void
+    ) -> Bool {
         guard overlayController == nil, recordingEngine == nil, mcpInteractive == nil else { return false }
         mcpInteractive = MCPInteractiveRequest(
-            completion: completion, generation: LatestCapture.currentGeneration, scrolling: scrolling
+            completion: completion, generation: LatestCapture.currentGeneration, scrolling: scrolling,
+            id: id, isWaiting: isWaiting
         )
+        applyHotkeyState()
         let top = NSScreen.main.map { NSPoint(x: $0.visibleFrame.midX, y: $0.visibleFrame.maxY) }
         ToastWindow.show(message: scrolling ? L10n.mcpScrollArmedForAI : L10n.mcpFrameArmedForAI,
                          topAnchor: top, duration: 300)
         return true
     }
 
-    /// The AI stopped waiting (timeout), or MCP was turned off: later captures
-    /// are the user's own again.
-    func abandonMCPInteractive() {
-        guard let pending = mcpInteractive else { return }
+    /// The AI stopped waiting (timeout, cancelled, client gone), or MCP was
+    /// turned off: an open overlay and later captures are the user's own again.
+    /// With an `id`, only that request is dropped.
+    func abandonMCPInteractive(id: UUID? = nil) {
+        guard let pending = mcpInteractive, id == nil || id == pending.id else { return }
         pending.overlay?.cursorChipOverride = nil
+        pending.overlay?.startsScrollCapture = false
         mcpInteractive = nil
         pending.completion(nil)
-        ToastWindow.dismiss()
+        applyHotkeyState()
+        ToastWindow.show(message: L10n.mcpRequestEnded, duration: 2.5)
     }
 
     private func finishMCPInteractive(_ finalImage: NSImage?) {
@@ -566,6 +581,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func handleEditCompletion(_ finalImage: NSImage?) {
+        // Finished just as the client went away: the image is the user's.
+        if overlayIsForAI, mcpInteractive?.isWaiting() == false { abandonMCPInteractive() }
         if overlayIsForAI {
             finishMCPInteractive(finalImage)
             overlayController = nil
