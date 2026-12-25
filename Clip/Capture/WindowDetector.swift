@@ -13,7 +13,12 @@ struct DetectedWindow: Sendable {
     let name: String
     let windowID: CGWindowID
     let layer: Int
-    let frame: CGRect   // CG coordinates (global, top-left origin)
+    /// CG coordinates (global, top-left origin). Starts as the WindowServer
+    /// frame and shrinks to the visible shape once a transparent margin is known.
+    var frame: CGRect
+    /// The visible shape inside the WindowServer frame (points, top-left
+    /// origin), set only for windows with a transparent margin.
+    var contentRect: CGRect? = nil
 
     var usesCompositedScreenBackdrop: Bool {
         layer >= 20
@@ -116,6 +121,23 @@ class WindowDetector {
     /// Commit a previously-created value snapshot to this detector.
     func apply(_ detectedWindows: [DetectedWindow]) {
         windows = detectedWindows
+    }
+
+    func window(withID windowID: CGWindowID) -> DetectedWindow? {
+        windows.first { $0.windowID == windowID }
+    }
+
+    /// Shrink a window to its visible shape, so the highlight, the hit test and
+    /// the captured region all follow what the user sees. Returns nil when the
+    /// window is gone or already trimmed.
+    func trimWindow(withID windowID: CGWindowID, to contentRect: CGRect) -> DetectedWindow? {
+        guard let index = windows.firstIndex(where: { $0.windowID == windowID }),
+              windows[index].contentRect == nil else { return nil }
+        windows[index].contentRect = contentRect
+        windows[index].frame = contentRect.offsetBy(
+            dx: windows[index].frame.minX, dy: windows[index].frame.minY
+        )
+        return windows[index]
     }
 
     /// High-layer system surfaces (menu bar, Dock, popups) are often only a

@@ -1483,13 +1483,53 @@ extension OverlayWindowController: SelectionViewDelegate {
                 && !WindowEffects.shouldBorrowDirectWindowAlpha(captureRect: window.frame, displayBounds: bounds)
         }) { return }
         prefetchedWindow = window
-        windowPrefetchTask = WindowCapturePreparation.capture(
+        let captureTask = WindowCapturePreparation.capture(
             windowID: window.windowID,
             pointSize: window.frame.size,
             timeout: windowCaptureTimeout,
             loader: windowImageLoader,
+            contentRect: window.contentRect,
             debounce: true
         )
+        windowPrefetchTask = captureTask
+        if window.contentRect == nil {
+            trimTransparentMargin(of: window, using: captureTask)
+        }
+    }
+
+    /// iPhone Mirroring and Simulator draw a device shape inside a larger
+    /// invisible window. Once the hover capture shows that margin, move the
+    /// highlight onto the visible shape and keep the cropped capture for the click.
+    private func trimTransparentMargin(of window: DetectedWindow, using captureTask: Task<NSImage?, Never>) {
+        let generation = presentationGeneration
+        Task.detached(priority: .userInitiated) { [weak self] in
+            guard let image = await captureTask.value,
+                  !captureTask.isCancelled,
+                  // A window resized since the snapshot no longer lines up.
+                  abs(image.size.width - window.frame.width) <= 1,
+                  abs(image.size.height - window.frame.height) <= 1,
+                  let contentRect = WindowEffects.contentRectInsideTransparentMargin(of: image),
+                  let croppedImage = WindowEffects.cropped(image, to: contentRect)
+            else { return }
+            MainRunLoopScheduler.perform {
+                guard let self,
+                      generation == self.presentationGeneration,
+                      !self.sessionEnded, self.editController == nil,
+                      self.pendingWindowCapture == nil, self.pendingSelection == nil,
+                      self.windowDetector.window(withID: window.windowID)?.frame == window.frame,
+                      let trimmed = self.windowDetector.trimWindow(
+                          withID: window.windowID, to: contentRect
+                      )
+                else { return }
+                if self.prefetchedWindow?.windowID == window.windowID {
+                    self.prefetchedWindow = trimmed
+                    self.windowPrefetchTask = Task { croppedImage }
+                }
+                for selectionView in self.selectionViewsByDisplayID.values {
+                    selectionView.refreshHoverAtCurrentMouseLocation()
+                }
+            }
+        }
     }
 
     private func takeWindowCaptureTask(windowID: CGWindowID, request: PendingSelection) -> Task<NSImage?, Never> {
@@ -1503,11 +1543,15 @@ extension OverlayWindowController: SelectionViewDelegate {
         windowPrefetchTask?.cancel()
         windowPrefetchTask = nil
         prefetchedWindow = nil
+        // A click that began before the margin was known still carries the full
+        // frame, so crop only when the request uses the trimmed one.
+        let detected = windowDetector.window(withID: windowID)
         return WindowCapturePreparation.capture(
             windowID: windowID,
             pointSize: request.rect.size,
             timeout: windowCaptureTimeout,
-            loader: windowImageLoader
+            loader: windowImageLoader,
+            contentRect: detected?.frame == request.captureRect ? detected?.contentRect : nil
         )
     }
 

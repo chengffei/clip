@@ -82,6 +82,90 @@ final class WindowEffectsTests: XCTestCase {
         XCTAssertEqual(try alpha(at: CGPoint(x: 90, y: 50), in: result), 255)
     }
 
+    /// iPhone Mirroring: a rounded phone inside a larger transparent window.
+    func testDeviceShapedWindowKeepsItsOwnRoundedShape() throws {
+        let direct = makeDeviceImage()
+        let result = WindowEffects.compositedWindowImage(
+            snapshotImage: makeOpaqueImage(width: 200, height: 300),
+            directWindowImage: direct,
+            captureRect: CGRect(x: 10, y: 10, width: 200, height: 300),
+            displayBounds: CGRect(x: 0, y: 0, width: 1000, height: 1000)
+        )
+        XCTAssertEqual(try alpha(at: CGPoint(x: 100, y: 10), in: result), 0)
+        XCTAssertEqual(try alpha(at: CGPoint(x: 9, y: 39), in: result), 0)
+        XCTAssertEqual(try alpha(at: CGPoint(x: 100, y: 150), in: result), 255)
+    }
+
+    func testDeviceShapedWindowTrimsToVisibleShape() throws {
+        let direct = makeDeviceImage()
+        let rect = try XCTUnwrap(WindowEffects.contentRectInsideTransparentMargin(of: direct))
+        XCTAssertEqual(rect, CGRect(x: 8, y: 38, width: 184, height: 254))
+        let cropped = try XCTUnwrap(WindowEffects.cropped(direct, to: rect))
+        XCTAssertEqual(cropped.size, rect.size)
+        XCTAssertEqual(try alpha(at: CGPoint(x: 0, y: 0), in: cropped), 0)
+        XCTAssertEqual(try alpha(at: CGPoint(x: 92, y: 0), in: cropped), 255)
+        XCTAssertEqual(try alpha(at: CGPoint(x: 0, y: 127), in: cropped), 255)
+    }
+
+    func testTruncatedAndMarginlessWindowsAreNotTrimmed() {
+        let truncated = makeImage(width: 100, height: 100) { context in
+            context.setFillColor(NSColor.white.cgColor)
+            context.fill(CGRect(x: 0, y: 0, width: 80, height: 100))
+        }
+        XCTAssertNil(WindowEffects.contentRectInsideTransparentMargin(of: truncated))
+        let ordinary = makeImage(width: 100, height: 100) { context in
+            context.setFillColor(NSColor.white.cgColor)
+            context.addPath(CGPath(
+                roundedRect: CGRect(x: 0, y: 0, width: 100, height: 100),
+                cornerWidth: 16, cornerHeight: 16, transform: nil
+            ))
+            context.fillPath()
+        }
+        XCTAssertNil(WindowEffects.contentRectInsideTransparentMargin(of: ordinary))
+    }
+
+    /// Checks real window captures: CLIP_WINDOW_PNG=a.png[:b.png] swift test --filter WindowEffectsTests
+    func testRealWindowCaptures() throws {
+        guard let paths = ProcessInfo.processInfo.environment["CLIP_WINDOW_PNG"] else {
+            throw XCTSkip("CLIP_WINDOW_PNG not set")
+        }
+        for path in paths.split(separator: ":").map(String.init) {
+            let data = try Data(contentsOf: URL(fileURLWithPath: path))
+            let cg = try XCTUnwrap(NSBitmapImageRep(data: data)?.cgImage)
+            let image = ScreenCapturer.windowImage(from: cg, scale: 2)
+            let rect = WindowEffects.contentRectInsideTransparentMargin(of: image)
+            print("WINDOW", path, image.size, rect.map { "\($0)" } ?? "no trim")
+            guard let rect, let direct = WindowEffects.cropped(image, to: rect) else { continue }
+            let backdrop = makeImage(width: Int(rect.width * 2), height: Int(rect.height * 2)) { context in
+                context.setFillColor(NSColor.systemPink.cgColor)
+                context.fill(CGRect(x: 0, y: 0, width: rect.width * 2, height: rect.height * 2))
+                context.draw(direct.cgImagePreservingBacking()!, in: CGRect(x: 0, y: 0, width: rect.width * 2, height: rect.height * 2))
+            }
+            let snapshot = NSImage(cgImage: backdrop.cgImagePreservingBacking()!, size: rect.size)
+            let shaped = WindowEffects.compositedWindowImage(
+                snapshotImage: snapshot, directWindowImage: direct,
+                captureRect: rect.offsetBy(dx: 100, dy: 50),
+                displayBounds: CGRect(x: 0, y: 0, width: 1512, height: 982)
+            )
+            let output = WindowEffects.withShadow(shaped, size: 20)
+            let png = NSBitmapImageRep(cgImage: output.cgImagePreservingBacking()!)
+                .representation(using: .png, properties: [:])
+            try png?.write(to: URL(fileURLWithPath: path + ".shaped.png"))
+        }
+    }
+
+    private func makeDeviceImage() -> NSImage {
+        makeImage(width: 200, height: 300) { context in
+            context.setFillColor(NSColor.white.cgColor)
+            // Bottom-left origin: 38 above, 8 on the other sides.
+            context.addPath(CGPath(
+                roundedRect: CGRect(x: 8, y: 8, width: 184, height: 254),
+                cornerWidth: 40, cornerHeight: 40, transform: nil
+            ))
+            context.fillPath()
+        }
+    }
+
     private func makeOpaqueImage(width: Int, height: Int) -> NSImage {
         makeImage(width: width, height: height) { context in
             context.setFillColor(NSColor.white.cgColor)

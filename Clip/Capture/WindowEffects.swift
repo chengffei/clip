@@ -19,6 +19,10 @@ enum WindowEffects {
     private struct AlphaMaskAnalysis {
         let mask: CGImage
         let visibleBounds: CGRect?
+        /// All four corner pixels of `visibleBounds` are transparent, as in a
+        /// complete rounded shape. A truncated alpha plane has square corners
+        /// where it was cut.
+        let hasRoundedOutline: Bool
     }
 
     /// Pixels-per-point of the image's backing bitmap (2 on Retina displays).
@@ -129,10 +133,15 @@ enum WindowEffects {
     /// that edge; only its corners are transparent. Reject only substantial
     /// full-edge insets, while preserving real interior transparency and small
     /// antialiasing/rounding differences.
+    ///
+    /// Device-shaped windows (iPhone Mirroring, Simulator) really do float
+    /// inside a larger transparent frame. Their inset shape is complete, so
+    /// all four of its corners are rounded; accept those.
     private static func isReliableWindowAlphaMask(
         _ analysis: AlphaMaskAnalysis
     ) -> Bool {
         guard let visibleBounds = analysis.visibleBounds else { return false }
+        if analysis.hasRoundedOutline { return true }
 
         let width = CGFloat(analysis.mask.width)
         let height = CGFloat(analysis.mask.height)
@@ -144,6 +153,45 @@ enum WindowEffects {
             height - visibleBounds.maxY
         ]
         return edgeInsets.allSatisfy { $0 <= tolerance }
+    }
+
+    /// The part of a window image that holds visible pixels, in points from the
+    /// top-left, when the window floats inside a transparent margin of its own.
+    /// nil when there is no margin to trim or the shape looks truncated.
+    static func contentRectInsideTransparentMargin(of image: NSImage) -> CGRect? {
+        guard let cg = image.cgImagePreservingBacking(),
+              hasAlpha(cg),
+              image.size.width > 0, image.size.height > 0,
+              let analysis = alphaMaskAnalysis(from: cg, width: cg.width, height: cg.height),
+              analysis.hasRoundedOutline,
+              let visible = analysis.visibleBounds
+        else { return nil }
+
+        let scaleX = CGFloat(cg.width) / image.size.width
+        let scaleY = CGFloat(cg.height) / image.size.height
+        // Snap inward to whole points: drops the half-covered fringe pixel and
+        // keeps the selection on the display's point grid.
+        let minX = ceil(visible.minX / scaleX)
+        let minY = ceil(visible.minY / scaleY)
+        let maxX = floor(visible.maxX / scaleX)
+        let maxY = floor(visible.maxY / scaleY)
+        let rect = CGRect(x: minX, y: minY, width: maxX - minX, height: maxY - minY)
+        let largestMargin = max(minX, minY, image.size.width - maxX, image.size.height - maxY)
+        guard rect.width >= 40, rect.height >= 40, largestMargin >= 2 else { return nil }
+        return rect
+    }
+
+    /// Crop to `rect`, given in points from the image's top-left.
+    static func cropped(_ image: NSImage, to rect: CGRect) -> NSImage? {
+        guard let cg = image.cgImagePreservingBacking(),
+              image.size.width > 0, image.size.height > 0 else { return nil }
+        let scaleX = CGFloat(cg.width) / image.size.width
+        let scaleY = CGFloat(cg.height) / image.size.height
+        guard let out = cg.cropping(to: CGRect(
+            x: rect.minX * scaleX, y: rect.minY * scaleY,
+            width: rect.width * scaleX, height: rect.height * scaleY
+        )) else { return nil }
+        return NSImage(cgImage: out, size: rect.size)
     }
 
     /// Shape pixels cropped from the frozen display as a clicked window.
@@ -360,7 +408,13 @@ enum WindowEffects {
                 height: maxY - minY + 1
             )
             : nil
-        return AlphaMaskAnalysis(mask: mask, visibleBounds: visibleBounds)
+        let hasRoundedOutline = visibleBounds != nil
+            && [(minX, minY), (maxX, minY), (minX, maxY), (maxX, maxY)].allSatisfy { x, y in
+                alpha[y * width + x] <= 3
+            }
+        return AlphaMaskAnalysis(
+            mask: mask, visibleBounds: visibleBounds, hasRoundedOutline: hasRoundedOutline
+        )
     }
 
     private static func hasAlpha(_ image: CGImage) -> Bool {

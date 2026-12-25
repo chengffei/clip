@@ -3,6 +3,20 @@ import XCTest
 @testable import Clip
 
 final class WindowDetectorTests: XCTestCase {
+    func testTrimmedWindowMovesFrameAndLetsMarginFallThrough() throws {
+        let detector = WindowDetector()
+        detector.apply([
+            DetectedWindow(name: "Phone", windowID: 1, layer: 0, frame: CGRect(x: 100, y: 100, width: 338, height: 745)),
+            DetectedWindow(name: "Behind", windowID: 2, layer: 0, frame: CGRect(x: 0, y: 0, width: 1500, height: 900))
+        ])
+        let content = CGRect(x: 8, y: 38, width: 322, height: 699)
+        let trimmed = try XCTUnwrap(detector.trimWindow(withID: 1, to: content))
+        XCTAssertEqual(trimmed.frame, CGRect(x: 108, y: 138, width: 322, height: 699))
+        XCTAssertNil(detector.trimWindow(withID: 1, to: content))
+        XCTAssertEqual(detector.windowAt(cgPoint: CGPoint(x: 200, y: 110))?.windowID, 2)
+        XCTAssertEqual(detector.windowAt(cgPoint: CGPoint(x: 200, y: 200))?.windowID, 1)
+    }
+
     func testWindowAtSelectsPopupMenuAboveAppWindow() {
         let detector = WindowDetector()
         detector.apply([

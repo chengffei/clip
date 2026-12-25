@@ -68,15 +68,18 @@ final class WindowCapturePreparation {
         pointSize: NSSize,
         timeout: TimeInterval,
         loader: @escaping WindowImageLoader,
+        contentRect: CGRect? = nil,
         debounce: Bool = false
     ) -> Task<NSImage?, Never> {
         Task.detached(priority: .userInitiated) {
             do {
                 if debounce { try await Task.sleep(nanoseconds: 80_000_000) }
                 try Task.checkCancellation()
-                return try await AsyncDeadline.run(seconds: timeout) {
+                let image = try await AsyncDeadline.run(seconds: timeout) {
                     try await loader(windowID, pointSize)
                 }
+                guard let contentRect else { return image }
+                return image.flatMap { WindowEffects.cropped($0, to: contentRect) }
             } catch { return nil }
         }
     }
