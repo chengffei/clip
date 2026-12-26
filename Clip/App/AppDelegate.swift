@@ -284,6 +284,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             targets: OverlayWindowController.snapshotTargets(),
             lifetime: Defaults.doubleTapInterval + 0.25
         )
+        // The overlay's surfaces may have been released while idle.
+        OverlayWindowController.prewarmPresentationSurfaces()
     }
 
     /// KeyMonitor entry point for plain double-tap ⌘. While an overlay is

@@ -47,6 +47,26 @@ final class OverlayPresentationTests: XCTestCase {
         }
     }
 
+    /// Full-screen surfaces are most of Clip's idle memory (2026-12-26).
+    func testPanelPoolReleasesIdleSurfacesButNotOnesInUse() throws {
+        _ = NSApplication.shared
+        let screen = try XCTUnwrap(NSScreen.main)
+        let pool = OverlayPanelPool(idleLifetime: 0.2)
+        func wait(_ seconds: TimeInterval) { RunLoop.main.run(until: Date().addingTimeInterval(seconds)) }
+        let panel = pool.lease(for: screen)
+        XCTAssertTrue(pool.markSurfacePresented(panel, for: screen, presentationToken: panel.surfacePresentationToken))
+        panel.orderFrontRegardless()
+        wait(0.4)
+        XCTAssertTrue(panel.isVisible, "a panel in use must survive the countdown")
+        pool.recycle(panel)
+        XCTAssertEqual(pool.pooledPanelCount, 1)
+        wait(0.4)
+        XCTAssertEqual(pool.pooledPanelCount, 0)
+        let next = pool.lease(for: screen)
+        XCTAssertFalse(next === panel)
+        pool.recycle(next)
+    }
+
     /// One Esc always leaves, but work goes to `onCancel` so it can be brought back.
     func testEscapeHandsOverAnnotatedWorkAndNothingElse() throws {
         for annotated in [false, true] {
