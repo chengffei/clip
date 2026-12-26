@@ -237,8 +237,9 @@ enum L10n {
     static var scrollCaptureManualHint: String { s("scrollCaptureManualHint") }
     static var pinEditExitHint: String { s("pinEditExitHint") }
     static var fullScreenEditExitHint: String { s("fullScreenEditExitHint") }
-    static var editSuspendedToast: String { s("editSuspendedToast") }
-    static var editSuspendedResumeToast: String { s("editSuspendedResumeToast") }
+    static var editRestoredToast: String { s("editRestoredToast") }
+    static var restoreAction: String { s("restoreAction") }
+    static var showInFinder: String { s("showInFinder") }
     static var fullScreenScreenshotFailed: String { s("fullScreenScreenshotFailed") }
     static func recordingSaved(to path: String) -> String {
         String(format: s("recordingSaved"), path)

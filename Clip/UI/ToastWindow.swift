@@ -1,6 +1,21 @@
 import AppKit
 
 class ToastWindow: NSPanel {
+    /// A button on the toast. The toast then stays longer, waits while the
+    /// pointer is on it, and sits low on the screen, out of the way.
+    struct Action {
+        let title: String
+        let handler: () -> Void
+
+        /// Nil when Finder already shows saved files on its own.
+        static func reveal(_ url: URL, evenIfRevealed: Bool = false) -> Action? {
+            guard evenIfRevealed || !Defaults.autoRevealSavedFiles else { return nil }
+            return Action(title: L10n.showInFinder) { NSWorkspace.shared.activateFileViewerSelecting([url]) }
+        }
+    }
+
+    static let actionDuration: TimeInterval = 6
+
     private static var current: ToastWindow?
     /// Pending auto-dismissal of `current`; cancelled when a new toast
     /// replaces it so the old panel is released at once instead of living
@@ -36,12 +51,13 @@ class ToastWindow: NSPanel {
         on screen: NSScreen? = nil,
         topAnchor: NSPoint? = nil,
         centerAnchor: NSPoint? = nil,
-        duration: TimeInterval = 1.5
+        duration: TimeInterval = 1.5,
+        action: Action? = nil
     ) {
         current?.orderOut(nil)
         dismissal?.cancel()
 
-        let toast = ToastWindow(message: message)
+        let toast = ToastWindow(message: message, action: action)
         current = toast
 
         if let anchor = topAnchor {
@@ -54,7 +70,9 @@ class ToastWindow: NSPanel {
             toast.setFrameOrigin(NSPoint(x: x, y: y))
         } else if let screen = screen ?? NSScreen.main {
             let x = screen.frame.midX - toast.frame.width / 2
-            let y = screen.frame.midY - toast.frame.height / 2
+            let y = action == nil
+                ? screen.frame.midY - toast.frame.height / 2
+                : screen.visibleFrame.minY + 64
             toast.setFrameOrigin(NSPoint(x: x, y: y))
         }
 
@@ -77,6 +95,11 @@ class ToastWindow: NSPanel {
             toast.animator().alphaValue = 1.0
         }
 
+        scheduleDismissal(of: toast, after: action == nil ? duration : max(duration, actionDuration))
+    }
+
+    private static func scheduleDismissal(of toast: ToastWindow, after delay: TimeInterval) {
+        dismissal?.cancel()
         let work = DispatchWorkItem { [weak toast] in
             guard let toast else { return }
             NSAnimationContext.runAnimationGroup({ ctx in
@@ -89,7 +112,28 @@ class ToastWindow: NSPanel {
             })
         }
         dismissal = work
-        DispatchQueue.main.asyncAfter(deadline: .now() + duration, execute: work)
+        DispatchQueue.main.asyncAfter(deadline: .now() + delay, execute: work)
+    }
+
+    fileprivate func pointerInside(_ inside: Bool) {
+        guard Self.current === self else { return }
+        if inside {
+            Self.dismissal?.cancel()
+            animator().alphaValue = 1
+        } else {
+            Self.scheduleDismissal(of: self, after: 2)
+        }
+    }
+
+    var actionButtonForTesting: NSButton? { actionButton }
+    static var currentForTesting: ToastWindow? { current }
+    private var actionButton: NSButton?
+    private var actionHandler: (() -> Void)?
+
+    @objc private func performAction() {
+        let handler = actionHandler
+        Self.dismiss()
+        handler?()
     }
 
     /// Immediately hides any visible toast. Safe to call when none is showing.
@@ -128,10 +172,24 @@ class ToastWindow: NSPanel {
         return true
     }
 
-    private init(message: String) {
+    private init(message: String, action: Action?) {
         // Measure text to size the chip
         let textSize = message.size(withAttributes: [.font: ToastContentView.font])
-        let size = NSSize(width: ceil(textSize.width) + 32, height: 32)
+        var size = NSSize(width: ceil(textSize.width) + 32, height: 32)
+        let button = action.map { action in
+            let button = ToastButton(title: action.title, target: nil, action: nil)
+            button.isBordered = false
+            button.attributedTitle = NSAttributedString(string: action.title, attributes: [
+                .font: ToastContentView.font, .foregroundColor: Brand.accent,
+            ])
+            button.sizeToFit()
+            return button
+        }
+        if let button {
+            size.height = 40
+            button.frame = NSRect(x: size.width - 8, y: 6, width: button.frame.width + 16, height: 28)
+            size.width = button.frame.maxX + 8
+        }
 
         super.init(
             contentRect: NSRect(origin: .zero, size: size),
@@ -144,15 +202,27 @@ class ToastWindow: NSPanel {
         isOpaque = false
         backgroundColor = .clear
         hasShadow = true
-        ignoresMouseEvents = true
+        ignoresMouseEvents = action == nil
         sharingType = .none
         collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
 
         let toastView = ToastContentView(frame: NSRect(origin: .zero, size: size), message: message)
+        if let button {
+            button.target = self
+            button.action = #selector(performAction)
+            toastView.addSubview(button)
+            actionButton = button
+            actionHandler = action?.handler
+        }
         // Same chip family as the tooltip: a glass capsule, or the opaque
         // plate when Reduce Transparency is on.
         contentView = CaptureChrome.chipContentView(content: toastView, cornerRadius: size.height / 2)
     }
+}
+
+/// Works on the first click: the toast never takes focus.
+private final class ToastButton: NSButton {
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 }
 
 private class ToastContentView: NSView {
@@ -170,6 +240,18 @@ private class ToastContentView: NSView {
         fatalError("init(coder:) has not been implemented")
     }
 
+    override func updateTrackingAreas() {
+        super.updateTrackingAreas()
+        trackingAreas.forEach(removeTrackingArea)
+        guard !subviews.isEmpty else { return }
+        addTrackingArea(NSTrackingArea(
+            rect: .zero, options: [.mouseEnteredAndExited, .activeAlways, .inVisibleRect], owner: self
+        ))
+    }
+
+    override func mouseEntered(with event: NSEvent) { (window as? ToastWindow)?.pointerInside(true) }
+    override func mouseExited(with event: NSEvent) { (window as? ToastWindow)?.pointerInside(false) }
+
     override func draw(_ dirtyRect: NSRect) {
         CaptureChrome.drawChipPlateIfNeeded(for: self, cornerRadius: bounds.height / 2)
 
@@ -179,7 +261,7 @@ private class ToastContentView: NSView {
         ]
         let size = message.size(withAttributes: attrs)
         let textRect = NSRect(
-            x: (bounds.width - size.width) / 2,
+            x: 16,
             y: (bounds.height - size.height) / 2,
             width: size.width,
             height: size.height

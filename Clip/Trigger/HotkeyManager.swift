@@ -747,7 +747,7 @@ final class HotkeyManager {
         apply(keyCode: kc, modifiers: mods, to: item)
     }
 
-    private static func apply(keyCode kc: UInt32, modifiers mods: UInt32, to item: NSMenuItem) {
+    static func apply(keyCode kc: UInt32, modifiers mods: UInt32, to item: NSMenuItem) {
         var flags: NSEvent.ModifierFlags = []
         if mods & UInt32(cmdKey) != 0     { flags.insert(.command) }
         if mods & UInt32(shiftKey) != 0   { flags.insert(.shift) }

@@ -10,9 +10,9 @@ final class OverlayPresentationTests: XCTestCase {
         var draft: OverlayWindowController.SuspendedEditDraft?
         let controller = OverlayWindowController(
             snapshotProvider: provider,
-            onSuspend: { draft = $0 },
             onComplete: { _ in }
         )
+        controller.onCancel = { draft = $0 }
         defer { controller.cancel() }
         controller.activate()
         let view = try XCTUnwrap(controller.activeSelectionViews.first)
@@ -32,9 +32,9 @@ final class OverlayPresentationTests: XCTestCase {
             XCTAssertTrue(saved.preSnapshot === snapshot)
             let resumed = OverlayWindowController(
                 suspendedDraft: saved,
-                onSuspend: { draft = $0 },
                 onComplete: { _ in }
             )
+            resumed.onCancel = { draft = $0 }
             defer { resumed.cancel() }
             resumed.activate()
             let restoredView = try XCTUnwrap(resumed.activeSelectionViews.first {
@@ -117,6 +117,40 @@ final class OverlayPresentationTests: XCTestCase {
         }
         try pressKey(8, "c", modifiers: .command, in: view)
         XCTAssertFalse(controller.isCaptureSessionEnded, "several selected")
+    }
+
+    func testColorDotsAreEasyToHit() throws {
+        let (controller, view) = try makeEditingSession()
+        defer { controller.cancel() }
+        try pressKey(15, "r", in: view)
+        drainMainRunLoop()
+        func dots(in view: NSView) -> [NSView] {
+            view.subviews.flatMap { ($0.className.contains("ColorSwatchView") ? [$0] : []) + dots(in: $0) }
+        }
+        let found = NSApp.windows.compactMap(\.contentView).flatMap(dots(in:)).filter { $0.window?.isVisible == true }
+        XCTAssertGreaterThan(found.count, 4)
+        for (dot, next) in zip(found, found.dropFirst()) {
+            XCTAssertGreaterThanOrEqual(dot.frame.width, 23)
+            XCTAssertGreaterThanOrEqual(dot.frame.height, 28)
+            XCTAssertLessThanOrEqual(dot.frame.maxX, next.frame.minX + 0.01)
+            XCTAssertTrue(try XCTUnwrap(dot.superview).bounds.contains(dot.frame))
+        }
+        if let dir = ProcessInfo.processInfo.environment["CLIP_SNAPSHOT_DIR"], let bar = found.first?.superview {
+            let rep = try XCTUnwrap(bar.bitmapImageRepForCachingDisplay(in: bar.bounds))
+            bar.cacheDisplay(in: bar.bounds, to: rep)
+            try rep.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: "\(dir)/color-dots.png"))
+        }
+    }
+
+    func testDoubleClickOutsideLeavesTheEditAndKeepsItRecoverable() throws {
+        var completions = 0
+        var draft: OverlayWindowController.SuspendedEditDraft?
+        let (controller, view) = try makeEditingSession(onComplete: { XCTAssertNil($0); completions += 1 })
+        controller.onCancel = { draft = $0 }
+        controller.selectionMaskDidDoubleClick(inView: view)
+        XCTAssertTrue(controller.isCaptureSessionEnded)
+        XCTAssertEqual(completions, 1)
+        XCTAssertNotNil(draft, "kept even with nothing drawn")
     }
 
     func testRightClickOpensAMenuOnlyWhileEditing() throws {
@@ -449,7 +483,7 @@ final class OverlayPresentationTests: XCTestCase {
         reusedController.cancel()
     }
 
-    func testRShortcutIsHandledWhileSnapshotPreparationIsPending() throws {
+    func testSShortcutIsHandledWhileSnapshotPreparationIsPending() throws {
         _ = NSApplication.shared
         let previousAspectRatio = Defaults.hasSelectionAspectRatio
             ? Defaults.selectionAspectRatio
@@ -488,10 +522,10 @@ final class OverlayPresentationTests: XCTestCase {
                 timestamp: ProcessInfo.processInfo.systemUptime,
                 windowNumber: windowNumber,
                 context: nil,
-                characters: "r",
-                charactersIgnoringModifiers: "r",
+                characters: "s",
+                charactersIgnoringModifiers: "s",
                 isARepeat: false,
-                keyCode: 15
+                keyCode: 1
             )
         )
 
@@ -505,7 +539,7 @@ final class OverlayPresentationTests: XCTestCase {
         )
     }
 
-    func testFShortcutTogglesMagnifierColorFormat() throws {
+    func testGShortcutTogglesMagnifierColorFormat() throws {
         _ = NSApplication.shared
         let controller = OverlayWindowController(
             snapshotProvider: ControlledScreenSnapshotProvider(delay: 2),
@@ -528,10 +562,10 @@ final class OverlayPresentationTests: XCTestCase {
                     timestamp: ProcessInfo.processInfo.systemUptime,
                     windowNumber: windowNumber,
                     context: nil,
-                    characters: "f",
-                    charactersIgnoringModifiers: "f",
+                    characters: "g",
+                    charactersIgnoringModifiers: "g",
                     isARepeat: isARepeat,
-                    keyCode: 3
+                    keyCode: 5
                 )
             )
             NSApp.sendEvent(event)

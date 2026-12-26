@@ -8,8 +8,8 @@
 "screenRecordingDescription" = "用于捕获屏幕内容进行截图";
 "launchApp" = "启动应用";
 "launchAtLogin" = "登录时打开";
-"pinAcrossSpaces" = "贴图跨桌面显示";
-"pinAcrossSpacesHint" = "开启后新贴图会出现在所有桌面与全屏空间";
+"pinAcrossSpaces" = "钉图跨桌面显示";
+"pinAcrossSpacesHint" = "开启后新钉图会出现在所有桌面与全屏空间";
 "windowShadowToggleLabel" = "窗口截图阴影";
 "windowShadowToggleHint" = "点选窗口截图时自动裁出圆角，并加上 macOS 风格的投影";
 "shadowSizeLabel" = "投影大小";
@@ -82,13 +82,13 @@
 /* Cursor chip */
 "dragToQuickPin" = "点击窗口或框选区域并直接钉图";
 "dragToScreenshot" = "点击窗口或拖动以截图";
-"dragToScreenshotAspectFree" = "点击窗口或拖动以截图 · 框选自由比例（R）";
-"dragToScreenshotAspect" = "点击窗口或拖动以截图 · 框选 %@（R）";
+"dragToScreenshotAspectFree" = "点击窗口或拖动以截图 · 框选自由比例（S）";
+"dragToScreenshotAspect" = "点击窗口或拖动以截图 · 框选 %@（S）";
 "dragToTextRecognition" = "点击窗口或框选区域识别文字";
 "dragToCopyImageText" = "点击窗口或框选区域复制文字";
 "dragToRecord" = "点击窗口或拖动以录制";
-"dragToRecordAspectFree" = "点击窗口或拖动以录制 · 框选自由比例（R）";
-"dragToRecordAspect" = "点击窗口或拖动以录制 · 框选 %@（R）";
+"dragToRecordAspectFree" = "点击窗口或拖动以录制 · 框选自由比例（S）";
+"dragToRecordAspect" = "点击窗口或拖动以录制 · 框选 %@（S）";
 
 /* Toast */
 "copiedToClipboard" = "已添加到剪贴板";
@@ -98,8 +98,9 @@
 "scrollCaptureNothingCaptured" = "没有采到新内容，长截图未生成";
 "pinEditExitHint" = "正在编辑钉图，按 X 退出编辑";
 "fullScreenEditExitHint" = "正在编辑全屏截图，按 X 退出编辑";
-"editSuspendedToast" = "已暂存编辑，下次触发截图时继续";
-"editSuspendedResumeToast" = "已恢复上次未完成的编辑";
+"editRestoredToast" = "已找回放弃的编辑";
+"restoreAction" = "找回";
+"showInFinder" = "在 Finder 中显示";
 "fullScreenScreenshotFailed" = "截全屏失败";
 "recordingSaved" = "录制已保存到 %@";
 "recordingSavedAndCopied" = "录制已保存到 %@，并已复制，可直接粘贴";
@@ -145,7 +146,7 @@
 "tipColorPicker" = "取色器";
 "tipPickedInkBottle" = "使用取色器提取颜色到墨水瓶";
 "tipUndo" = "撤销";
-"tipRedo" = "恢复撤销";
+"tipRedo" = "重做";
 "tipMoveSelection" = "拖动选区（空闲时也可直接按住选区拖）";
 "tipScrollCapture" = "长截图";
 "tipRotate" = "旋转";
@@ -280,9 +281,9 @@
 "updateOpenReleasesPage" = "打开发布页";
 
 /* Quit confirmation dialog */
-"quitConfirmTitle" = "退出 Clip";
-"quitConfirmMessage" = "退出后菜单栏图标和截图快捷键将不再可用，需要重新启动 Clip";
-"quitConfirmAction" = "退出";
+"quitConfirmTitle" = "正在录制";
+"quitConfirmMessage" = "退出会停止录制，已录的部分会保存。";
+"quitConfirmAction" = "停止并退出";
 "quitConfirmCancel" = "取消";
 
 /* File name rules */
@@ -355,12 +356,12 @@
 "magnifierLensPanelColorValueLabel" = "色值";
 "magnifierLensPanelRgbString" = "rgb(%d, %d, %d)";
 "magnifierLensPanelCopyHint" = "复制颜色(C)";
-"magnifierLensPanelFormatHint" = "色值格式(F)";
+"magnifierLensPanelFormatHint" = "色值格式(G)";
 "magnifierLensPanelAspectFree" = "自由";
-"magnifierLensPanelAspectHint" = "截图比例(R)";
+"magnifierLensPanelAspectHint" = "截图比例(S)";
 
 /* General settings categories */
-"settingsGeneralCapture" = "截图与贴图";
+"settingsGeneralCapture" = "截图与钉图";
 "settingsGeneralRecording" = "录制";
 "settingsGeneralFiles" = "文件与输出";
 
@@ -371,7 +372,7 @@
 "ocrSettingsSaved" = "设置自动保存，下次识别时生效";
 
 
-"lastSelectionHint" = "上次选区（L）";
+"lastSelectionHint" = "上次选区（B）";
 "lastSelectionUnavailable" = "上次选区所在的屏幕已断开";
 
 "pinClipboardShortcutHeader" = "钉住剪贴板图片";

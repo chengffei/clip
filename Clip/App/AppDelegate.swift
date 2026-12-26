@@ -43,7 +43,6 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     private var discardedEditDraft: OverlayWindowController.SuspendedEditDraft?
     private var discardedEditExpiry: DispatchWorkItem?
     private var appInitialized = false
-    private var suspendedEditDraft: OverlayWindowController.SuspendedEditDraft?
     private var pendingReopenSettingsWorkItem: DispatchWorkItem?
     private var startupDialogShown = false
 
@@ -129,6 +128,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             onOpenSettings: { [weak self] in self?.openSettings() }
         )
         statusBarController.setMenuBarVisible(Defaults.showMenuBar)
+        statusBarController.onQuit = { [weak self] in self?.requestQuit() }
         statusBarController.onStopRecording = { [weak self] in self?.stopRecordingAndSave() }
         statusBarController.onTogglePauseRecording = { [weak self] in
             guard let self, let engine = self.recordingEngine else { return }
@@ -293,7 +293,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     /// double-tap window has passed.
     private func beginSpeculativeSnapshot() {
         guard overlayController == nil, recordingEngine == nil,
-              suspendedEditDraft == nil, !fullScreenCaptureInFlight,
+              !fullScreenCaptureInFlight,
               AppPermissions.screenRecordingGranted else { return }
         ScreenSnapshotProvider.shared.beginSpeculativeCapture(
             targets: OverlayWindowController.snapshotTargets(),
@@ -341,11 +341,6 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             context.finish(.ignored)
             return
         }
-        // The AI asked for something new; the suspended edit waits its turn.
-        if mcpInteractive == nil, resumeSuspendedEditIfAvailable() {
-            context.finish(.rerouted)
-            return
-        }
         startCapture(
             triggerContext: context,
             onFirstFramePresented: nil
@@ -388,10 +383,6 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             generatedImage: image,
             source: .pin,
             keepsEditorAcrossSpaces: Defaults.pinAcrossSpaces,
-            onSuspend: { [weak self] draft in
-                afterEdit(false)
-                self?.handleEditSuspension(draft)
-            },
             onComplete: { [weak self] finalImage in
                 afterEdit(cancelled)
                 self?.handleEditCompletion(finalImage)
@@ -478,9 +469,6 @@ class AppDelegate: NSObject, NSApplicationDelegate {
                 onRequestFocusReturn: {
                     focusRestorer.restore()
                 },
-                onSuspend: { [weak self] draft in
-                    self?.handleEditSuspension(draft)
-                },
                 onComplete: { [weak self] finalImage in
                     self?.handleEditCompletion(finalImage)
                 }
@@ -522,9 +510,6 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             },
             onRequestFocusReturn: {
                 focusRestorer.restore()
-            },
-            onSuspend: { [weak self] draft in
-                self?.handleEditSuspension(draft)
             },
             onComplete: { [weak self] finalImage in
                 self?.handleEditCompletion(finalImage)
@@ -629,25 +614,17 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         applyHotkeyState()
     }
 
-    private func handleEditSuspension(_ draft: OverlayWindowController.SuspendedEditDraft) {
-        if overlayIsForAI { finishMCPInteractive(nil) }
-        suspendedEditDraft = draft
-        overlayController = nil
-        applyHotkeyState()
-        ToastWindow.show(
-            message: L10n.editSuspendedToast,
-            on: screen(for: draft),
-            duration: 3.0
-        )
-    }
-
     /// Leaving an edit drops it at once and the next trigger takes a new
     /// screenshot, as always. The dropped work stays recoverable for a while
     /// (⌘Z in the next capture, or the menu) instead of asking every time.
     private func keepDiscardedEdit(_ draft: OverlayWindowController.SuspendedEditDraft?) {
         guard let draft else { return }
         setDiscardedEdit(draft)
-        ToastWindow.show(message: L10n.editDiscardedToast, on: screen(for: draft), duration: 2.5)
+        ToastWindow.show(
+            message: L10n.editDiscardedToast,
+            on: screen(for: draft),
+            action: .init(title: L10n.restoreAction) { [weak self] in self?.restoreDiscardedEdit() }
+        )
     }
 
     private func setDiscardedEdit(_ draft: OverlayWindowController.SuspendedEditDraft?) {
@@ -669,13 +646,6 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         resume(draft)
     }
 
-    private func resumeSuspendedEditIfAvailable() -> Bool {
-        guard let draft = suspendedEditDraft else { return false }
-        suspendedEditDraft = nil
-        resume(draft)
-        return true
-    }
-
     private func resume(_ draft: OverlayWindowController.SuspendedEditDraft) {
         let focusRestorer = SourceAppFocusRestorer.captureFrontmostApplication()
         let controller = OverlayWindowController(
@@ -685,9 +655,6 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             },
             onRequestFocusReturn: {
                 focusRestorer.restore()
-            },
-            onSuspend: { [weak self] draft in
-                self?.handleEditSuspension(draft)
             },
             onComplete: { [weak self] finalImage in
                 self?.handleEditCompletion(finalImage)
@@ -841,7 +808,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             let folder = saved.deletingLastPathComponent()
             let usedFallback = folder.standardizedFileURL != folders[0].standardizedFileURL
             let text = (message ?? (usedFallback ? L10n.recordingSavedElsewhere : L10n.recordingSaved(to:)))
-            ToastWindow.show(message: text(SaveDestination.displayPath(folder)), duration: 4)
+            ToastWindow.show(message: text(SaveDestination.displayPath(folder)), action: .reveal(saved, evenIfRevealed: true))
         } else {
             ToastWindow.show(message: L10n.recordingSavedElsewhere(SaveDestination.displayPath(tmpURL)), duration: 6)
             NSWorkspace.shared.activateFileViewerSelecting([tmpURL])
@@ -884,6 +851,22 @@ class AppDelegate: NSObject, NSApplicationDelegate {
                 self.placeTake(take, message: L10n.recordingRecovered)
             }
         }
+    }
+
+    /// Quit from the menu or Settings. Only a running recording is worth a question.
+    func requestQuit() {
+        guard recordingEngine == nil || Self.confirmQuitWhileRecording() else { return }
+        NSApp.terminate(nil)
+    }
+
+    static func confirmQuitWhileRecording() -> Bool {
+        let alert = NSAlert()
+        alert.messageText = L10n.quitConfirmTitle
+        alert.informativeText = L10n.quitConfirmMessage
+        alert.addButton(withTitle: L10n.quitConfirmAction)
+        alert.addButton(withTitle: L10n.quitConfirmCancel).keyEquivalent = "\u{1b}"
+        NSApp.activate(ignoringOtherApps: true)
+        return alert.runModal() == .alertFirstButtonReturn
     }
 
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
@@ -1044,7 +1027,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         // Like a screenshot, the take lands on the clipboard: ⌘V pastes the file into chat apps and Finder.
         let copied = ClipboardManager.copyRecordingFile(destination)
         ToastWindow.show(message: copied ? L10n.recordingSavedAndCopied(to: directoryPath) : L10n.recordingSaved(to: directoryPath),
-                         duration: copied ? 2.5 : 1.5)
+                         duration: copied ? 2.5 : 1.5, action: .reveal(destination))
         if Defaults.autoRevealSavedFiles {
             NSWorkspace.shared.activateFileViewerSelecting([destination])
         }

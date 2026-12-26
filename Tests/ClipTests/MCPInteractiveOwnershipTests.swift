@@ -26,13 +26,13 @@ final class MCPInteractiveOwnershipTests: XCTestCase {
         XCTAssertEqual(answers.count, 1)
     }
 
-    func testASuspendedEditIsNotOfferedToTheAI() throws {
+    func testADiscardedEditIsNotOfferedToTheAI() throws {
         guard AppPermissions.screenRecordingGranted else { throw XCTSkip("needs Screen Recording") }
         let app = makeApp()
         openPinEdit(in: app)
         let overlay = try XCTUnwrap(app.overlayForTesting)
         overlay.selectionMaskDidDoubleClick(inView: try XCTUnwrap(overlay.activeSelectionViews.first))
-        XCTAssertNil(app.overlayForTesting, "suspended")
+        XCTAssertNil(app.overlayForTesting, "discarded")
 
         XCTAssertTrue(app.startMCPInteractiveCapture { self.answers.append($0) })
         app.handleTrigger()
@@ -43,6 +43,11 @@ final class MCPInteractiveOwnershipTests: XCTestCase {
         XCTAssertNil(answers[0])
 
         app.handleTrigger()
+        let fresh = try XCTUnwrap(app.overlayForTesting)
+        XCTAssertFalse(fresh.hasActiveEditor, "every trigger takes a new screenshot")
+        XCTAssertNotNil(fresh.onRestoreDiscardedEdit)
+        fresh.cancel()
+        fresh.onRestoreDiscardedEdit?()
         let resumed = try XCTUnwrap(app.overlayForTesting)
         XCTAssertTrue(resumed.hasActiveEditor, "the edit is still there for the user")
         resumed.cancel()

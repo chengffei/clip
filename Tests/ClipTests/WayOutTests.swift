@@ -39,7 +39,78 @@ final class WayOutTests: XCTestCase {
         XCTAssertEqual(bar.makeMenu().items.first?.title, L10n.takeScreenshot)
     }
 
+    func testMenuAlwaysListsTheWaysBack() throws {
+        let bar = makeStatusBar()
+        defer { bar.setMenuBarVisible(false) }
+        func item(_ title: String) throws -> NSMenuItem { try XCTUnwrap(bar.makeMenu().items.first { $0.title == title }) }
+        XCTAssertFalse(try item(L10n.restoreDiscardedEdit).isEnabled)
+        XCTAssertFalse(try item(L10n.pinRestoreMouse).isEnabled)
+        bar.canRestoreDiscardedEdit = true
+        XCTAssertTrue(try item(L10n.restoreDiscardedEdit).isEnabled)
+        bar.recordingState = .recording
+        XCTAssertFalse(try item(L10n.restoreDiscardedEdit).isEnabled)
+    }
+
+    func testToastWithAnActionStaysClickableAndRunsItOnce() throws {
+        _ = NSApplication.shared
+        defer { ToastWindow.dismiss() }
+        ToastWindow.show(message: "plain")
+        XCTAssertTrue(try XCTUnwrap(ToastWindow.currentForTesting).ignoresMouseEvents)
+
+        var runs = 0
+        ToastWindow.show(message: L10n.editDiscardedToast, duration: 0.1, action: .init(title: L10n.restoreAction) { runs += 1 })
+        RunLoop.main.run(until: Date().addingTimeInterval(0.8))
+        let toast = try XCTUnwrap(ToastWindow.currentForTesting)
+        XCTAssertTrue(toast.isVisible, "stays longer than a plain toast")
+        let button = try XCTUnwrap(toast.actionButtonForTesting)
+        let content = try XCTUnwrap(toast.contentView)
+        let center = button.convert(NSPoint(x: button.bounds.midX, y: button.bounds.midY), to: content)
+        XCTAssertTrue(content.hitTest(center) === button)
+        if let dir = ProcessInfo.processInfo.environment["CLIP_SNAPSHOT_DIR"] {
+            let rep = try XCTUnwrap(content.bitmapImageRepForCachingDisplay(in: content.bounds))
+            content.cacheDisplay(in: content.bounds, to: rep)
+            try rep.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: "\(dir)/toast-action.png"))
+        }
+        button.performClick(nil)
+        XCTAssertEqual(runs, 1)
+        XCTAssertFalse(toast.isVisible)
+    }
+
+    func testRevealIsNotOfferedWhenFinderAlreadyShowsFiles() {
+        let saved = Defaults.autoRevealSavedFiles
+        defer { Defaults.autoRevealSavedFiles = saved }
+        let url = URL(fileURLWithPath: "/tmp/x.png")
+        Defaults.autoRevealSavedFiles = true
+        XCTAssertNil(ToastWindow.Action.reveal(url))
+        Defaults.autoRevealSavedFiles = false
+        XCTAssertNotNil(ToastWindow.Action.reveal(url))
+    }
+
+    func testEscapeKeepsARecordingRunningInsteadOfQuitting() {
+        XCTAssertFalse(pressingEscape { AppDelegate.confirmQuitWhileRecording() })
+    }
+
+    /// The keys offered before a selection must not mean something else after it.
+    func testSelectionKeysDoNotCollideWithEditorTools() {
+        let editorKeys = ([EditorShortcutAction.select, .shapeFill] + ToolbarItemID.allCases.map { .toolbar($0) })
+            .compactMap(\.defaultBinding).filter { $0.modifiers == 0 }.map(\.keyCode)
+        for key in [kVK_ANSI_S, kVK_ANSI_B, kVK_ANSI_G] {
+            XCTAssertFalse(editorKeys.contains(UInt32(key)), "key \(key)")
+        }
+    }
+
+    func testMoreMenuPutsShortcutsInTheShortcutColumn() throws {
+        let menu = ToolbarView(items: [], overflow: [.pin, .undo]).makeMenu(for: [.pin, .undo])
+        XCTAssertEqual(menu.items.map(\.title), [ToolbarItemID.pin.localizedTitle, ToolbarItemID.undo.localizedTitle])
+        XCTAssertEqual(menu.items.map(\.keyEquivalent), ["p", "z"])
+        XCTAssertEqual(menu.items.map(\.keyEquivalentModifierMask), [[], .command])
+    }
+
     func testEscapeInTheFormatAlertKeepsTheTake() {
+        XCTAssertNotNil(pressingEscape { AppDelegate.chooseRecordingFormat() })
+    }
+
+    private func pressingEscape<T>(during body: () -> T) -> T {
         _ = NSApplication.shared
         let timer = Timer(timeInterval: 0.2, repeats: true) { _ in
             MainActor.assumeIsolated {
@@ -53,7 +124,7 @@ final class WayOutTests: XCTestCase {
         }
         RunLoop.main.add(timer, forMode: .common)
         defer { timer.invalidate() }
-        XCTAssertNotNil(AppDelegate.chooseRecordingFormat())
+        return body()
     }
 
     func testOnlyReturnFinishesALongScreenshot() throws {

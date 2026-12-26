@@ -228,8 +228,8 @@ final class MagnifierLensPanelTests: XCTestCase {
     }
 
     func testHintLabelsIncludeTheirShortcuts() {
-        XCTAssertTrue(L10n.magnifierLensPanelAspectHint.contains("R"))
-        XCTAssertTrue(L10n.magnifierLensPanelFormatHint.contains("F"))
+        XCTAssertTrue(L10n.magnifierLensPanelAspectHint.contains("S"))
+        XCTAssertTrue(L10n.magnifierLensPanelFormatHint.contains("G"))
         XCTAssertFalse(L10n.magnifierLensPanelFormatHint.contains("Shift"))
         XCTAssertTrue(L10n.magnifierLensPanelCopyHint.contains("C"))
         XCTAssertFalse(L10n.magnifierLensPanelAspectFree.isEmpty)

@@ -470,7 +470,7 @@ class SelectionView: NSView {
             delegate?.selectionDidDoubleClickInsideSelection(inView: self)
             return
         }
-        if shouldSuspendFromMaskDoubleClick(event: event, point: point) {
+        if isMaskDoubleClick(event: event, point: point) {
             dragAction = .none
             delegate?.selectionMaskDidDoubleClick(inView: self)
             return
@@ -539,7 +539,7 @@ class SelectionView: NSView {
         needsDisplay = true
     }
 
-    private func shouldSuspendFromMaskDoubleClick(event: NSEvent, point: NSPoint) -> Bool {
+    private func isMaskDoubleClick(event: NSEvent, point: NSPoint) -> Bool {
         guard event.clickCount >= 2,
               state == .selected,
               selectionLocked,

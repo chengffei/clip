@@ -2488,7 +2488,7 @@ class EditWindowController {
                     }
                     try output.data.write(to: destination, options: .atomic)
                     let directoryPath = SaveDestination.displayPath(destination.deletingLastPathComponent())
-                    ToastWindow.show(message: L10n.screenshotSaved(to: directoryPath), on: targetScreen)
+                    ToastWindow.show(message: L10n.screenshotSaved(to: directoryPath), on: targetScreen, action: .reveal(destination))
                     if Defaults.autoRevealSavedFiles {
                         NSWorkspace.shared.activateFileViewerSelecting([destination])
                         shouldReturnFocus = false
@@ -3824,6 +3824,12 @@ class ToolbarView: NSView {
     /// Dark menu listing items with their icons and shortcuts. Used for the
     /// overflow ("more") button and the shape picker.
     private func showMenu(for ids: [ToolbarItemID], from anchor: NSView) {
+        let menu = makeMenu(for: ids)
+        ToolTipWindow.hide()
+        menu.popUp(positioning: nil, at: NSPoint(x: anchor.frame.minX, y: anchor.frame.maxY + 6), in: self)
+    }
+
+    func makeMenu(for ids: [ToolbarItemID]) -> NSMenu {
         let menu = NSMenu()
         menu.appearance = NSAppearance(named: .aqua)
         for id in ids {
@@ -3835,13 +3841,15 @@ class ToolbarView: NSView {
             item.target = self
             item.representedObject = id.rawValue
             item.image = id.iconImage(pointSize: 13)
-            if let shortcut = id.editorShortcutDisplay {
-                item.title = "\(id.localizedTitle)    \(shortcut)"
+            if let binding = EditorShortcutRegistry.binding(for: .toolbar(id)) {
+                HotkeyManager.apply(keyCode: binding.keyCode, modifiers: binding.modifiers, to: item)
+            } else if let shortcut = id.editorShortcutDisplay {
+                // Not a key combination, such as a double-tapped ⌘.
+                item.badge = NSMenuItemBadge(string: shortcut)
             }
             menu.addItem(item)
         }
-        ToolTipWindow.hide()
-        menu.popUp(positioning: nil, at: NSPoint(x: anchor.frame.minX, y: anchor.frame.maxY + 6), in: self)
+        return menu
     }
 
     @objc private func menuItemChosen(_ sender: NSMenuItem) {
@@ -4714,7 +4722,7 @@ private final class EmojiChoiceView: NSView {
 
     override func resetCursorRects() {
         super.resetCursorRects()
-        addCursorRect(bounds, cursor: .pointingHand)
+        addCursorRect(bounds, cursor: .arrow)
     }
 
     override func updateTrackingAreas() {
@@ -4819,7 +4827,7 @@ private final class MoreOptionsButton: NSButton {
 
     override func resetCursorRects() {
         super.resetCursorRects()
-        addCursorRect(bounds, cursor: .pointingHand)
+        addCursorRect(bounds, cursor: .arrow)
     }
 
     override func updateTrackingAreas() {
@@ -4904,7 +4912,7 @@ private class ColorSizeSubToolbar: NSView {
 
     private static let leadingPad: CGFloat = 12
     private static let sizeSliderWidth: CGFloat = 136
-    private static let swatchSize: CGFloat = 18
+    private static let swatchSize = ColorSwatchView.dotSize
     private static let swatchGap: CGFloat = 5
     private static let separatorGap: CGFloat = 6
     private static let arrowStyleGap: CGFloat = 8
@@ -5087,13 +5095,12 @@ private class ColorSizeSubToolbar: NSView {
 
         // Color swatches. The dynamic picked color uses an ink-bottle glyph
         // rather than another static-looking palette dot.
-        let swatchSize: CGFloat = ColorSizeSubToolbar.swatchSize
         for (i, color) in colors.enumerated() {
             let style: ColorSwatchView.Style = (dynamicColor != nil && i == baseColors.count)
                 ? .pickedInkBottle
                 : .paletteDot
             let swatch = ColorSwatchView(
-                frame: NSRect(x: x, y: midY - swatchSize/2, width: swatchSize, height: swatchSize),
+                frame: ColorSwatchView.hitFrame(dotX: x, midY: midY, gap: Self.swatchGap),
                 color: color,
                 isSelected: colorsMatch(color, currentColor),
                 style: style
@@ -5106,7 +5113,7 @@ private class ColorSizeSubToolbar: NSView {
             swatch.addGestureRecognizer(click)
             addSubview(swatch)
             colorButtons.append(swatch)
-            x += swatchSize + ColorSizeSubToolbar.swatchGap
+            x += Self.swatchSize + ColorSizeSubToolbar.swatchGap
         }
 
         let lastSectionRightEdge = x - ColorSizeSubToolbar.swatchGap
@@ -5378,7 +5385,7 @@ private class TextSubToolbar: NSView {
     /// Gap between a separator and the control that follows it.
     private static let postSeparatorGap: CGFloat = 9
     private static let sliderWidth: CGFloat = 150
-    private static let swatchSize: CGFloat = 18
+    private static let swatchSize = ColorSwatchView.dotSize
     private static let swatchGap: CGFloat = 5
     private static let separatorGap: CGFloat = 6
     private static let checkboxGap: CGFloat = 8
@@ -5498,13 +5505,12 @@ private class TextSubToolbar: NSView {
 
         // Color swatches. The dynamic picked color uses an ink-bottle glyph
         // rather than another static-looking palette dot.
-        let swatchSize: CGFloat = TextSubToolbar.swatchSize
         for (i, color) in colors.enumerated() {
             let style: ColorSwatchView.Style = (dynamicColor != nil && i == baseColors.count)
                 ? .pickedInkBottle
                 : .paletteDot
             let swatch = ColorSwatchView(
-                frame: NSRect(x: x, y: midY - swatchSize / 2, width: swatchSize, height: swatchSize),
+                frame: ColorSwatchView.hitFrame(dotX: x, midY: midY, gap: Self.swatchGap),
                 color: color,
                 isSelected: colorsMatch(color, currentColor),
                 style: style
@@ -5517,7 +5523,7 @@ private class TextSubToolbar: NSView {
             swatch.addGestureRecognizer(click)
             addSubview(swatch)
             colorButtons.append(swatch)
-            x += swatchSize + TextSubToolbar.swatchGap
+            x += Self.swatchSize + TextSubToolbar.swatchGap
         }
 
         // Vertical separator between color swatches and the outline checkbox.
@@ -5663,7 +5669,7 @@ private class StyleOptionView: NSView {
 
     override func resetCursorRects() {
         super.resetCursorRects()
-        addCursorRect(bounds, cursor: .pointingHand)
+        addCursorRect(bounds, cursor: .arrow)
     }
 
     override func updateTrackingAreas() {
@@ -5825,6 +5831,18 @@ private final class ArrowStyleButtonView: StyleOptionView {
 // MARK: - Color Swatch View
 
 private class ColorSwatchView: NSView {
+    static let dotSize: CGFloat = 18
+
+    /// The clickable area is larger than the dot: it reaches halfway to the
+    /// neighbouring dots and is a regular control's 28 pt high.
+    static func hitFrame(dotX: CGFloat, midY: CGFloat, gap: CGFloat) -> NSRect {
+        NSRect(x: dotX - gap / 2, y: midY - 14, width: dotSize + gap, height: 28)
+    }
+
+    private var dotRect: NSRect {
+        NSRect(x: bounds.midX - Self.dotSize / 2, y: bounds.midY - Self.dotSize / 2, width: Self.dotSize, height: Self.dotSize)
+    }
+
     enum Style {
         case paletteDot
         case pickedInkBottle
@@ -5905,13 +5923,12 @@ private class ColorSwatchView: NSView {
 
         // Draw color circle
         let inset: CGFloat = isSelected ? 1 : 2
-        let path = NSBezierPath(ovalIn: bounds.insetBy(dx: inset, dy: inset))
+        let path = NSBezierPath(ovalIn: dotRect.insetBy(dx: inset, dy: inset))
         color.setFill()
         path.fill()
 
         if isSelected {
-            // Draw green selection ring
-            let ring = NSBezierPath(ovalIn: bounds)
+            let ring = NSBezierPath(ovalIn: dotRect)
             toolbarAccent.setStroke()
             ring.lineWidth = 2
             ring.stroke()
@@ -5919,7 +5936,7 @@ private class ColorSwatchView: NSView {
 
         // Draw border for white/light colors
         if color == .white || color == NSColor(white: 0.5, alpha: 1.0) {
-            let border = NSBezierPath(ovalIn: bounds.insetBy(dx: 2, dy: 2))
+            let border = NSBezierPath(ovalIn: dotRect.insetBy(dx: 2, dy: 2))
             NSColor.gray.withAlphaComponent(0.3).setStroke()
             border.lineWidth = 0.5
             border.stroke()
@@ -5927,7 +5944,7 @@ private class ColorSwatchView: NSView {
     }
 
     private func drawInkBottle() {
-        let unit = min(bounds.width, bounds.height) / 18.0
+        let unit = Self.dotSize / 18.0
         let origin = NSPoint(
             x: bounds.midX - 9.0 * unit,
             y: bounds.midY - 9.0 * unit
@@ -5943,7 +5960,7 @@ private class ColorSwatchView: NSView {
         }
 
         if isSelected {
-            let ring = NSBezierPath(ovalIn: bounds.insetBy(dx: 0.75, dy: 0.75))
+            let ring = NSBezierPath(ovalIn: dotRect.insetBy(dx: 0.75, dy: 0.75))
             toolbarAccent.setStroke()
             ring.lineWidth = 2
             ring.stroke()
@@ -6378,7 +6395,7 @@ private final class ShapeFillModeSegmentedControl: NSView {
 
     override func resetCursorRects() {
         super.resetCursorRects()
-        addCursorRect(bounds, cursor: .pointingHand)
+        addCursorRect(bounds, cursor: .arrow)
     }
 
     override func mouseDown(with event: NSEvent) {
@@ -6671,7 +6688,7 @@ private final class HUDPopupButton: NSButton {
 
     override func resetCursorRects() {
         super.resetCursorRects()
-        addCursorRect(bounds, cursor: .pointingHand)
+        addCursorRect(bounds, cursor: .arrow)
     }
 
     override func updateTrackingAreas() {
@@ -7185,7 +7202,7 @@ private class BeautifySwatchView: NSView {
 
     override func resetCursorRects() {
         super.resetCursorRects()
-        addCursorRect(bounds, cursor: .pointingHand)
+        addCursorRect(bounds, cursor: .arrow)
     }
 
     override func draw(_ dirtyRect: NSRect) {

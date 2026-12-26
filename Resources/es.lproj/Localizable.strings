@@ -82,13 +82,13 @@
 /* Cursor chip */
 "dragToQuickPin" = "Haz clic en una ventana o arrastra para fijar la selección";
 "dragToScreenshot" = "Haz clic en una ventana o arrastra para capturar";
-"dragToScreenshotAspectFree" = "Haz clic en una ventana o arrastra para capturar · Proporción libre (R)";
-"dragToScreenshotAspect" = "Haz clic en una ventana o arrastra para capturar · Proporción %@ (R)";
+"dragToScreenshotAspectFree" = "Haz clic en una ventana o arrastra para capturar · Proporción libre (S)";
+"dragToScreenshotAspect" = "Haz clic en una ventana o arrastra para capturar · Proporción %@ (S)";
 "dragToTextRecognition" = "Haz clic en una ventana o selecciona un área para reconocer texto";
 "dragToCopyImageText" = "Haz clic en una ventana o selecciona un área para copiar el texto";
 "dragToRecord" = "Haz clic en una ventana o arrastra para grabar";
-"dragToRecordAspectFree" = "Haz clic en una ventana o arrastra para grabar · Proporción libre (R)";
-"dragToRecordAspect" = "Haz clic en una ventana o arrastra para grabar · Proporción %@ (R)";
+"dragToRecordAspectFree" = "Haz clic en una ventana o arrastra para grabar · Proporción libre (S)";
+"dragToRecordAspect" = "Haz clic en una ventana o arrastra para grabar · Proporción %@ (S)";
 
 /* Toast */
 "copiedToClipboard" = "Copiado al portapapeles";
@@ -98,8 +98,9 @@
 "scrollCaptureManualHint" = "Desplázate dentro de la selección y haz clic en OK o pulsa Retorno";
 "pinEditExitHint" = "Editando imagen fijada. Pulsa X para salir de la edición";
 "fullScreenEditExitHint" = "Editando captura de pantalla completa. Pulsa X para salir de la edición";
-"editSuspendedToast" = "Edición en pausa; vuelve a lanzar la captura para continuar";
-"editSuspendedResumeToast" = "Retomando la edición en pausa";
+"editRestoredToast" = "Se ha recuperado la edición descartada";
+"restoreAction" = "Recuperar";
+"showInFinder" = "Mostrar en el Finder";
 "fullScreenScreenshotFailed" = "Error al capturar la pantalla completa";
 "recordingSaved" = "Grabación guardada en %@";
 "recordingSavedAndCopied" = "Grabación guardada en %@ y copiada. Pégala donde quieras.";
@@ -280,9 +281,9 @@
 "updateOpenReleasesPage" = "Abrir página de versiones";
 
 /* Quit confirmation dialog */
-"quitConfirmTitle" = "Salir de Clip";
-"quitConfirmMessage" = "Al salir desaparece el icono de la barra de menús y el atajo de captura deja de funcionar hasta que vuelvas a abrir Clip";
-"quitConfirmAction" = "Salir";
+"quitConfirmTitle" = "Hay una grabación en curso";
+"quitConfirmMessage" = "Al salir se detiene y se guarda lo grabado hasta ahora.";
+"quitConfirmAction" = "Detener y salir";
 "quitConfirmCancel" = "Cancelar";
 
 /* File name rules */
@@ -355,9 +356,9 @@
 "magnifierLensPanelColorValueLabel" = "Color";
 "magnifierLensPanelRgbString" = "rgb(%d, %d, %d)";
 "magnifierLensPanelCopyHint" = "Copiar color (C)";
-"magnifierLensPanelFormatHint" = "Formato de color (F)";
+"magnifierLensPanelFormatHint" = "Formato de color (G)";
 "magnifierLensPanelAspectFree" = "Libre";
-"magnifierLensPanelAspectHint" = "Proporción (R)";
+"magnifierLensPanelAspectHint" = "Proporción (S)";
 
 /* General settings categories */
 "settingsGeneralCapture" = "Captura y fijado";
@@ -371,7 +372,7 @@
 "ocrSettingsSaved" = "Los ajustes se guardan solos y se aplican en el próximo reconocimiento";
 
 
-"lastSelectionHint" = "Última selección (L)";
+"lastSelectionHint" = "Última selección (B)";
 "lastSelectionUnavailable" = "La pantalla de la última selección no está conectada";
 
 "pinClipboardShortcutHeader" = "Fijar imagen del portapapeles";

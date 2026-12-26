@@ -622,7 +622,7 @@ class SettingsView: NSView {
         quitRow.orientation = .horizontal
         quitRow.translatesAutoresizingMaskIntoConstraints = false
         quitRow.addArrangedSubview(flexSpacer())
-        let quit = NSButton(title: L10n.settingsQuit + "…", target: self, action: #selector(quitClicked))
+        let quit = NSButton(title: L10n.settingsQuit, target: self, action: #selector(quitClicked))
         quit.bezelStyle = .push
         quitRow.addArrangedSubview(quit)
         quitButton = quit
@@ -2095,35 +2095,13 @@ class SettingsView: NSView {
             refreshTimer = nil
             onLaunch?()
         } else {
-            confirmQuit()
+            requestQuit()
         }
     }
 
-    @objc private func quitClicked() { confirmQuit() }
+    @objc private func quitClicked() { requestQuit() }
 
-    private func confirmQuit() {
-        let alert = NSAlert()
-        alert.messageText = L10n.quitConfirmTitle
-        alert.informativeText = L10n.quitConfirmMessage
-        alert.alertStyle = .warning
-        let quitBtn = alert.addButton(withTitle: L10n.quitConfirmAction)
-        if #available(macOS 11.0, *) {
-            quitBtn.hasDestructiveAction = true
-        }
-        let cancelBtn = alert.addButton(withTitle: L10n.quitConfirmCancel)
-        cancelBtn.keyEquivalent = "\u{1b}" // Escape
-
-        let handle: (NSApplication.ModalResponse) -> Void = { response in
-            if response == .alertFirstButtonReturn {
-                NSApp.terminate(nil)
-            }
-        }
-        if let win = self.window {
-            alert.beginSheetModal(for: win, completionHandler: handle)
-        } else {
-            handle(alert.runModal())
-        }
-    }
+    private func requestQuit() { (NSApp.delegate as? AppDelegate)?.requestQuit() }
 
     // MARK: - Shortcut recording
 
@@ -3116,7 +3094,7 @@ class SettingsView: NSView {
     @objc private func updateLocalization() {
         permissionFlowController.setLocaleIdentifier(Defaults.language.lprojName)
         menuBarTitleLabel?.stringValue = L10n.showMenuBarIcon
-        quitButton?.title = L10n.settingsQuit + "…"
+        quitButton?.title = L10n.settingsQuit
         launchAtLoginTitleLabel?.stringValue = L10n.launchAtLogin
         pinAcrossSpacesTitleLabel?.stringValue = L10n.pinAcrossSpaces
         pinRestoreMouseButton?.title = L10n.pinRestoreMouse

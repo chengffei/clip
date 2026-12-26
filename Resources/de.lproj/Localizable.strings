@@ -82,13 +82,13 @@
 /* Cursor chip */
 "dragToQuickPin" = "Fenster klicken oder Bereich ziehen, um ihn anzuheften";
 "dragToScreenshot" = "Fenster klicken oder Bereich ziehen für Screenshot";
-"dragToScreenshotAspectFree" = "Fenster klicken oder Bereich ziehen für Screenshot · Seitenverhältnis frei (R)";
-"dragToScreenshotAspect" = "Fenster klicken oder Bereich ziehen für Screenshot · Seitenverhältnis %@ (R)";
+"dragToScreenshotAspectFree" = "Fenster klicken oder Bereich ziehen für Screenshot · Seitenverhältnis frei (S)";
+"dragToScreenshotAspect" = "Fenster klicken oder Bereich ziehen für Screenshot · Seitenverhältnis %@ (S)";
 "dragToTextRecognition" = "Fenster klicken oder Bereich wählen, um Text zu erkennen";
 "dragToCopyImageText" = "Fenster klicken oder Bereich wählen, um Text zu kopieren";
 "dragToRecord" = "Fenster klicken oder Bereich ziehen für Aufnahme";
-"dragToRecordAspectFree" = "Fenster klicken oder Bereich ziehen für Aufnahme · Seitenverhältnis frei (R)";
-"dragToRecordAspect" = "Fenster klicken oder Bereich ziehen für Aufnahme · Seitenverhältnis %@ (R)";
+"dragToRecordAspectFree" = "Fenster klicken oder Bereich ziehen für Aufnahme · Seitenverhältnis frei (S)";
+"dragToRecordAspect" = "Fenster klicken oder Bereich ziehen für Aufnahme · Seitenverhältnis %@ (S)";
 
 /* Toast */
 "copiedToClipboard" = "In die Zwischenablage kopiert";
@@ -98,8 +98,9 @@
 "scrollCaptureManualHint" = "Scrolle in der Auswahl, dann klicke auf „Fertig“ oder drücke den Zeilenschalter";
 "pinEditExitHint" = "Angeheftetes Bild wird bearbeitet. X beendet die Bearbeitung";
 "fullScreenEditExitHint" = "Vollbild-Screenshot wird bearbeitet. X beendet die Bearbeitung";
-"editSuspendedToast" = "Bearbeitung pausiert. Screenshot erneut auslösen, um fortzufahren";
-"editSuspendedResumeToast" = "Pausierte Bearbeitung wird fortgesetzt";
+"editRestoredToast" = "Verworfene Bearbeitung ist wieder da";
+"restoreAction" = "Zurückholen";
+"showInFinder" = "Im Finder zeigen";
 "fullScreenScreenshotFailed" = "Vollbild-Screenshot fehlgeschlagen";
 "recordingSaved" = "Aufnahme gesichert in %@";
 "recordingSavedAndCopied" = "Aufnahme gesichert in %@ und kopiert. Füge sie überall ein.";
@@ -280,9 +281,9 @@
 "updateOpenReleasesPage" = "Releases-Seite öffnen";
 
 /* Quit confirmation dialog */
-"quitConfirmTitle" = "Clip beenden";
-"quitConfirmMessage" = "Beim Beenden verschwindet das Symbol aus der Menüleiste und der Screenshot-Kurzbefehl ist aus, bis du Clip wieder startest";
-"quitConfirmAction" = "Beenden";
+"quitConfirmTitle" = "Eine Aufnahme läuft";
+"quitConfirmMessage" = "Beim Beenden wird sie gestoppt und der bisherige Teil gesichert.";
+"quitConfirmAction" = "Stoppen und beenden";
 "quitConfirmCancel" = "Abbrechen";
 
 /* File name rules */
@@ -355,9 +356,9 @@
 "magnifierLensPanelColorValueLabel" = "Farbe";
 "magnifierLensPanelRgbString" = "rgb(%d, %d, %d)";
 "magnifierLensPanelCopyHint" = "Farbe kopieren (C)";
-"magnifierLensPanelFormatHint" = "Farbformat (F)";
+"magnifierLensPanelFormatHint" = "Farbformat (G)";
 "magnifierLensPanelAspectFree" = "Frei";
-"magnifierLensPanelAspectHint" = "Seitenverhältnis (R)";
+"magnifierLensPanelAspectHint" = "Seitenverhältnis (S)";
 
 /* General settings categories */
 "settingsGeneralCapture" = "Aufnehmen & Anheften";
@@ -371,7 +372,7 @@
 "ocrSettingsSaved" = "Einstellungen werden automatisch gesichert und gelten ab der nächsten Erkennung";
 
 
-"lastSelectionHint" = "Letzte Auswahl (L)";
+"lastSelectionHint" = "Letzte Auswahl (B)";
 "lastSelectionUnavailable" = "Der Bildschirm der letzten Auswahl ist nicht angeschlossen";
 
 "pinClipboardShortcutHeader" = "Bild aus Zwischenablage anheften";

@@ -53,6 +53,7 @@ class StatusBarController: NSObject {
 
     enum RecordingState { case idle, recording, paused }
 
+    var onQuit: (() -> Void)?
     var onStopRecording: (() -> Void)?
     var onTogglePauseRecording: (() -> Void)?
     var onDiscardRecording: (() -> Void)?
@@ -143,20 +144,19 @@ class StatusBarController: NSObject {
         }
         reopenPinItem.isEnabled = PinWindowManager.shared.canReopenClosedPin
 
-        if PinWindowManager.shared.hasClickThroughPins {
-            let restoreItem = NSMenuItem(title: L10n.pinRestoreMouse, action: #selector(restorePinMouse), keyEquivalent: "")
-            restoreItem.target = self
-            restoreItem.image = Self.menuIcon(systemName: "cursorarrow.click")
-            menu.addItem(restoreItem)
-        }
+        // Always listed, dimmed when there is nothing to restore, so people
+        // learn that these ways back exist.
+        let restoreMouseItem = NSMenuItem(title: L10n.pinRestoreMouse, action: #selector(restorePinMouse), keyEquivalent: "")
+        restoreMouseItem.target = self
+        restoreMouseItem.image = Self.menuIcon(systemName: "cursorarrow.click")
+        restoreMouseItem.isEnabled = PinWindowManager.shared.hasClickThroughPins
+        menu.addItem(restoreMouseItem)
 
-        if canRestoreDiscardedEdit {
-            let restoreItem = NSMenuItem(title: L10n.restoreDiscardedEdit, action: #selector(restoreDiscardedEdit), keyEquivalent: "")
-            restoreItem.target = self
-            restoreItem.image = Self.menuIcon(systemName: "arrow.uturn.backward")
-            restoreItem.isEnabled = !isRecording
-            menu.addItem(restoreItem)
-        }
+        let restoreEditItem = NSMenuItem(title: L10n.restoreDiscardedEdit, action: #selector(restoreDiscardedEdit), keyEquivalent: "")
+        restoreEditItem.target = self
+        restoreEditItem.image = Self.menuIcon(systemName: "arrow.uturn.backward")
+        restoreEditItem.isEnabled = canRestoreDiscardedEdit && !isRecording
+        menu.addItem(restoreEditItem)
 
         menu.addItem(NSMenuItem.separator())
 
@@ -172,7 +172,8 @@ class StatusBarController: NSObject {
 
         menu.addItem(NSMenuItem.separator())
 
-        let quitItem = NSMenuItem(title: L10n.quitApp, action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        let quitItem = NSMenuItem(title: L10n.quitApp, action: #selector(quit), keyEquivalent: "q")
+        quitItem.target = self
         quitItem.image = Self.menuIcon(systemName: "power")
         menu.addItem(quitItem)
 
@@ -213,6 +214,7 @@ class StatusBarController: NSObject {
         return image
     }
 
+    @objc private func quit() { onQuit?() }
     @objc private func stopRecording() { onStopRecording?() }
     @objc private func togglePauseRecording() { onTogglePauseRecording?() }
     @objc private func discardRecording() { onDiscardRecording?() }

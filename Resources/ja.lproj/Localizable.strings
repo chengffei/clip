@@ -82,13 +82,13 @@
 /* Cursor chip */
 "dragToQuickPin" = "ウインドウをクリックするか、ドラッグして選択範囲をピン留め";
 "dragToScreenshot" = "ウインドウをクリックするか、ドラッグして撮影";
-"dragToScreenshotAspectFree" = "ウインドウをクリックするか、ドラッグして撮影 · 比率 自由（R）";
-"dragToScreenshotAspect" = "ウインドウをクリックするか、ドラッグして撮影 · 比率 %@（R）";
+"dragToScreenshotAspectFree" = "ウインドウをクリックするか、ドラッグして撮影 · 比率 自由（S）";
+"dragToScreenshotAspect" = "ウインドウをクリックするか、ドラッグして撮影 · 比率 %@（S）";
 "dragToTextRecognition" = "ウインドウをクリックするか、範囲を選んでテキストを認識";
 "dragToCopyImageText" = "ウインドウをクリックするか、範囲を選んでテキストをコピー";
 "dragToRecord" = "ウインドウをクリックするか、ドラッグして収録";
-"dragToRecordAspectFree" = "ウインドウをクリックするか、ドラッグして収録 · 比率 自由（R）";
-"dragToRecordAspect" = "ウインドウをクリックするか、ドラッグして収録 · 比率 %@（R）";
+"dragToRecordAspectFree" = "ウインドウをクリックするか、ドラッグして収録 · 比率 自由（S）";
+"dragToRecordAspect" = "ウインドウをクリックするか、ドラッグして収録 · 比率 %@（S）";
 
 /* Toast */
 "copiedToClipboard" = "クリップボードにコピーしました";
@@ -98,8 +98,9 @@
 "scrollCaptureManualHint" = "選択範囲の中をスクロールし、「完了」をクリックするか Return キーを押してください";
 "pinEditExitHint" = "ピン留め画像を編集中。X キーで編集を終了";
 "fullScreenEditExitHint" = "フルスクリーンのスクリーンショットを編集中。X キーで編集を終了";
-"editSuspendedToast" = "編集を中断しました。もう一度スクリーンショットを撮ると再開します";
-"editSuspendedResumeToast" = "中断した編集を再開します";
+"editRestoredToast" = "破棄した編集を戻しました";
+"restoreAction" = "戻す";
+"showInFinder" = "Finder に表示";
 "fullScreenScreenshotFailed" = "フルスクリーンのスクリーンショットに失敗しました";
 "recordingSaved" = "収録を %@ に保存しました";
 "recordingSavedAndCopied" = "収録を %@ に保存してコピーしました。どこにでもペーストできます。";
@@ -280,9 +281,9 @@
 "updateOpenReleasesPage" = "リリース一覧を開く";
 
 /* Quit confirmation dialog */
-"quitConfirmTitle" = "Clip を終了";
-"quitConfirmMessage" = "終了するとメニューバーのアイコンが消え、Clip を再び起動するまでスクリーンショットのショートカットは使えません";
-"quitConfirmAction" = "終了";
+"quitConfirmTitle" = "収録中です";
+"quitConfirmMessage" = "終了すると収録を停止し、ここまでの内容を保存します。";
+"quitConfirmAction" = "停止して終了";
 "quitConfirmCancel" = "キャンセル";
 
 /* File name rules */
@@ -355,9 +356,9 @@
 "magnifierLensPanelColorValueLabel" = "カラー";
 "magnifierLensPanelRgbString" = "rgb(%d, %d, %d)";
 "magnifierLensPanelCopyHint" = "カラーをコピー（C）";
-"magnifierLensPanelFormatHint" = "カラー形式（F）";
+"magnifierLensPanelFormatHint" = "カラー形式（G）";
 "magnifierLensPanelAspectFree" = "自由";
-"magnifierLensPanelAspectHint" = "撮影比率（R）";
+"magnifierLensPanelAspectHint" = "撮影比率（S）";
 
 /* General settings categories */
 "settingsGeneralCapture" = "キャプチャとピン";
@@ -371,7 +372,7 @@
 "ocrSettingsSaved" = "設定は自動で保存され、次の認識から適用されます";
 
 
-"lastSelectionHint" = "前回の選択範囲（L）";
+"lastSelectionHint" = "前回の選択範囲（B）";
 "lastSelectionUnavailable" = "前回の選択範囲があったディスプレイが接続されていません";
 
 "pinClipboardShortcutHeader" = "クリップボードの画像をピン留め";

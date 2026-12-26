@@ -82,13 +82,13 @@
 /* Cursor chip */
 "dragToQuickPin" = "Click a window or drag to pin the selection";
 "dragToScreenshot" = "Click window or drag to screenshot";
-"dragToScreenshotAspectFree" = "Click window or drag to screenshot · Drag selection free ratio (R)";
-"dragToScreenshotAspect" = "Click window or drag to screenshot · Drag selection %@ (R)";
+"dragToScreenshotAspectFree" = "Click window or drag to screenshot · Drag selection free ratio (S)";
+"dragToScreenshotAspect" = "Click window or drag to screenshot · Drag selection %@ (S)";
 "dragToTextRecognition" = "Click window or select area to recognize text";
 "dragToCopyImageText" = "Click window or select area to copy text";
 "dragToRecord" = "Click window or drag to record";
-"dragToRecordAspectFree" = "Click window or drag to record · Drag selection free ratio (R)";
-"dragToRecordAspect" = "Click window or drag to record · Drag selection %@ (R)";
+"dragToRecordAspectFree" = "Click window or drag to record · Drag selection free ratio (S)";
+"dragToRecordAspect" = "Click window or drag to record · Drag selection %@ (S)";
 
 /* Toast */
 "copiedToClipboard" = "Copied to clipboard";
@@ -98,8 +98,9 @@
 "scrollCaptureManualHint" = "Scroll inside the selection, then click Done or press Return";
 "pinEditExitHint" = "Editing pinned image. Press X to exit editing";
 "fullScreenEditExitHint" = "Editing full-screen screenshot. Press X to exit editing";
-"editSuspendedToast" = "Edit suspended, trigger screenshot again to continue";
-"editSuspendedResumeToast" = "Continuing your suspended edit";
+"editRestoredToast" = "Your discarded edit is back";
+"restoreAction" = "Restore";
+"showInFinder" = "Show in Finder";
 "fullScreenScreenshotFailed" = "Full-screen screenshot failed";
 "recordingSaved" = "Recording saved to %@";
 "recordingSavedAndCopied" = "Recording saved to %@ and copied. Paste it anywhere.";
@@ -280,9 +281,9 @@
 "updateOpenReleasesPage" = "Open Releases Page";
 
 /* Quit confirmation dialog */
-"quitConfirmTitle" = "Quit Clip";
-"quitConfirmMessage" = "Quitting removes the menu bar icon and disables the screenshot shortcut until you launch Clip again";
-"quitConfirmAction" = "Quit";
+"quitConfirmTitle" = "A recording is in progress";
+"quitConfirmMessage" = "Quitting stops it and saves what has been recorded so far.";
+"quitConfirmAction" = "Stop and Quit";
 "quitConfirmCancel" = "Cancel";
 
 /* File name rules */
@@ -355,9 +356,9 @@
 "magnifierLensPanelColorValueLabel" = "Color";
 "magnifierLensPanelRgbString" = "rgb(%d, %d, %d)";
 "magnifierLensPanelCopyHint" = "Copy color(C)";
-"magnifierLensPanelFormatHint" = "Color format(F)";
+"magnifierLensPanelFormatHint" = "Color format(G)";
 "magnifierLensPanelAspectFree" = "Free";
-"magnifierLensPanelAspectHint" = "Capture ratio(R)";
+"magnifierLensPanelAspectHint" = "Capture ratio(S)";
 
 /* General settings categories */
 "settingsGeneralCapture" = "Capture & Pin";
@@ -371,7 +372,7 @@
 "ocrSettingsSaved" = "Settings save automatically and apply to the next recognition";
 
 
-"lastSelectionHint" = "Last selection (L)";
+"lastSelectionHint" = "Last selection (B)";
 "lastSelectionUnavailable" = "The screen of the last selection is not connected";
 
 "pinClipboardShortcutHeader" = "Pin Clipboard Image";

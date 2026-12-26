@@ -1937,7 +1937,7 @@ private final class PinToolbarZoomButton: NSButton {
     }
 
     override func resetCursorRects() {
-        addCursorRect(bounds, cursor: .pointingHand)
+        addCursorRect(bounds, cursor: .arrow)
     }
 
     override func scrollWheel(with event: NSEvent) {

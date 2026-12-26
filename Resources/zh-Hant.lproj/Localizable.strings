@@ -82,13 +82,13 @@
 /* Cursor chip */
 "dragToQuickPin" = "點一下視窗或框選區域，直接釘圖";
 "dragToScreenshot" = "點一下視窗或拖移以截圖";
-"dragToScreenshotAspectFree" = "點一下視窗或拖移以截圖 · 自由比例框選（R）";
-"dragToScreenshotAspect" = "點一下視窗或拖移以截圖 · 以 %@ 框選（R）";
+"dragToScreenshotAspectFree" = "點一下視窗或拖移以截圖 · 自由比例框選（S）";
+"dragToScreenshotAspect" = "點一下視窗或拖移以截圖 · 以 %@ 框選（S）";
 "dragToTextRecognition" = "點一下視窗或框選區域以辨識文字";
 "dragToCopyImageText" = "點一下視窗或框選區域以拷貝文字";
 "dragToRecord" = "點一下視窗或拖移以錄影";
-"dragToRecordAspectFree" = "點一下視窗或拖移以錄影 · 自由比例框選（R）";
-"dragToRecordAspect" = "點一下視窗或拖移以錄影 · 以 %@ 框選（R）";
+"dragToRecordAspectFree" = "點一下視窗或拖移以錄影 · 自由比例框選（S）";
+"dragToRecordAspect" = "點一下視窗或拖移以錄影 · 以 %@ 框選（S）";
 
 /* Toast */
 "copiedToClipboard" = "已拷貝到剪貼簿";
@@ -98,8 +98,9 @@
 "scrollCaptureManualHint" = "在選取範圍內捲動頁面，捲完按「完成」或 Return 鍵";
 "pinEditExitHint" = "正在編輯釘圖，按 X 結束編輯";
 "fullScreenEditExitHint" = "正在編輯全螢幕截圖，按 X 結束編輯";
-"editSuspendedToast" = "編輯已暫存，下次截圖時繼續";
-"editSuspendedResumeToast" = "已恢復上次未完成的編輯";
+"editRestoredToast" = "已找回放棄的編輯";
+"restoreAction" = "找回";
+"showInFinder" = "在 Finder 中顯示";
 "fullScreenScreenshotFailed" = "全螢幕截圖失敗";
 "recordingSaved" = "錄影已儲存到 %@";
 "recordingSavedAndCopied" = "錄影已儲存到 %@，並已拷貝，可直接貼上";
@@ -280,9 +281,9 @@
 "updateOpenReleasesPage" = "打開發布頁面";
 
 /* Quit confirmation dialog */
-"quitConfirmTitle" = "結束 Clip";
-"quitConfirmMessage" = "結束後，選單列圖像和截圖快速鍵將無法使用，需要重新啟動 Clip";
-"quitConfirmAction" = "結束";
+"quitConfirmTitle" = "正在錄影";
+"quitConfirmMessage" = "結束會停止錄影，已錄的部分會儲存。";
+"quitConfirmAction" = "停止並結束";
 "quitConfirmCancel" = "取消";
 
 /* File name rules */
@@ -355,9 +356,9 @@
 "magnifierLensPanelColorValueLabel" = "色碼";
 "magnifierLensPanelRgbString" = "rgb(%d, %d, %d)";
 "magnifierLensPanelCopyHint" = "拷貝顏色（C）";
-"magnifierLensPanelFormatHint" = "色碼格式（F）";
+"magnifierLensPanelFormatHint" = "色碼格式（G）";
 "magnifierLensPanelAspectFree" = "自由";
-"magnifierLensPanelAspectHint" = "截圖比例（R）";
+"magnifierLensPanelAspectHint" = "截圖比例（S）";
 
 /* General settings categories */
 "settingsGeneralCapture" = "截圖與釘圖";
@@ -371,7 +372,7 @@
 "ocrSettingsSaved" = "設定會自動儲存，下次辨識時生效";
 
 
-"lastSelectionHint" = "上次選取範圍（L）";
+"lastSelectionHint" = "上次選取範圍（B）";
 "lastSelectionUnavailable" = "上次選取範圍所在的螢幕已中斷連接";
 
 "pinClipboardShortcutHeader" = "釘選剪貼簿圖片";

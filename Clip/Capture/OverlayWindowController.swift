@@ -99,7 +99,6 @@ class OverlayWindowController {
     private let onComplete: (NSImage?) -> Void
     private let onRequestFocusReturn: (() -> Void)?
     private let onRecordingSelection: ((NSRect, NSScreen, NSImage?) -> Void)?
-    private let onSuspend: ((SuspendedEditDraft) -> Void)?
     /// The user left without an outcome (Esc, right-click, close button).
     /// Called before `onComplete(nil)`, which also follows Save, Pin and OCR.
     /// Carries the edit when there was work in it.
@@ -240,7 +239,6 @@ class OverlayWindowController {
         onFirstFramePresented: (() -> Void)? = nil,
         onRecordingSelection: ((NSRect, NSScreen, NSImage?) -> Void)? = nil,
         onRequestFocusReturn: (() -> Void)? = nil,
-        onSuspend: ((SuspendedEditDraft) -> Void)? = nil,
         onComplete: @escaping (NSImage?) -> Void
     ) {
         self.presetImage = nil
@@ -262,7 +260,6 @@ class OverlayWindowController {
         self.onFirstFramePresented = onFirstFramePresented
         self.onRecordingSelection = onRecordingSelection
         self.onRequestFocusReturn = onRequestFocusReturn
-        self.onSuspend = onSuspend
         self.onComplete = onComplete
     }
 
@@ -271,7 +268,6 @@ class OverlayWindowController {
         presetSource: PresetSource,
         keepsEditorAcrossSpaces: Bool = false,
         onRequestFocusReturn: (() -> Void)? = nil,
-        onSuspend: ((SuspendedEditDraft) -> Void)? = nil,
         onComplete: @escaping (NSImage?) -> Void
     ) {
         self.presetImage = presetImage
@@ -304,7 +300,6 @@ class OverlayWindowController {
         self.onFirstFramePresented = nil
         self.onRecordingSelection = nil
         self.onRequestFocusReturn = onRequestFocusReturn
-        self.onSuspend = onSuspend
         self.onComplete = onComplete
     }
 
@@ -312,7 +307,6 @@ class OverlayWindowController {
         suspendedDraft: SuspendedEditDraft,
         onRecordingSelection: ((NSRect, NSScreen, NSImage?) -> Void)? = nil,
         onRequestFocusReturn: (() -> Void)? = nil,
-        onSuspend: ((SuspendedEditDraft) -> Void)? = nil,
         onComplete: @escaping (NSImage?) -> Void
     ) {
         self.presetImage = nil
@@ -345,7 +339,6 @@ class OverlayWindowController {
         self.onFirstFramePresented = nil
         self.onRecordingSelection = onRecordingSelection
         self.onRequestFocusReturn = onRequestFocusReturn
-        self.onSuspend = onSuspend
         self.onComplete = onComplete
     }
 
@@ -978,14 +971,14 @@ class OverlayWindowController {
         return base + " · " + L10n.lastSelectionHint
     }
 
-    /// L reuses the last completed selection: same screen, position and size.
+    /// B goes back to the last completed selection: same screen, position and size.
     private var canRecallLastSelection: Bool {
         presetImage == nil && suspendedDraft == nil && Defaults.lastSelectionScreenRect != nil
     }
 
     private func recallLastSelectionFromKeyboard(for event: NSEvent) -> Bool {
         guard canRecallLastSelection, editController == nil, !sessionEnded else { return false }
-        guard event.keyCode == 37 else { return false } // kVK_ANSI_L
+        guard event.keyCode == 11 else { return false } // kVK_ANSI_B
         let modifierMask: NSEvent.ModifierFlags = [.command, .option, .control, .shift]
         guard event.modifierFlags.intersection(modifierMask).isEmpty, !event.isARepeat else { return false }
         guard let screenRect = Defaults.lastSelectionScreenRect else { return false }
@@ -1047,7 +1040,7 @@ class OverlayWindowController {
 
     private func cycleSelectionAspectRatioFromKeyboard(for event: NSEvent) -> Bool {
         guard usesAspectRatioSelection else { return false }
-        guard editController == nil, event.keyCode == 15 else { return false }
+        guard editController == nil, event.keyCode == 1 else { return false } // kVK_ANSI_S
         let modifierMask: NSEvent.ModifierFlags = [.command, .option, .control, .shift]
         guard event.modifierFlags.intersection(modifierMask).isEmpty else { return false }
 
@@ -1175,7 +1168,7 @@ class OverlayWindowController {
 
         let anchorRect = convertToScreenRect(suspendedDraft.selectionViewRect, view: selectionView)
         ToastWindow.show(
-            message: L10n.editSuspendedResumeToast,
+            message: L10n.editRestoredToast,
             centerAnchor: NSPoint(x: anchorRect.midX, y: anchorRect.midY),
             duration: 3.0
         )
@@ -1253,13 +1246,16 @@ class OverlayWindowController {
         )
     }
 
-    func cancel() {
+    func cancel() { cancel(keepsUntouchedCapture: false) }
+
+    /// `keepsUntouchedCapture` hands over the capture even with nothing drawn on it.
+    private func cancel(keepsUntouchedCapture: Bool) {
         if editController?.cancelWindowCaptureOutput() == true { return }
         guard !sessionEnded else { return }
         triggerContext?.finish(.cancelled)
         triggerContext?.trace.noteSessionCancelled(hadSelection: editController != nil || activeSelectionView != nil)
         editController?.commitPendingInput()
-        let hasWork = editController?.hasWorkToLose == true || suspendedDraft != nil
+        let hasWork = keepsUntouchedCapture || editController?.hasWorkToLose == true || suspendedDraft != nil
         let draft = hasWork ? makeSuspendedEditDraft() : nil
         editController?.tearDown()
         editController = nil
@@ -1281,15 +1277,6 @@ class OverlayWindowController {
         // After the focus return that `cancel` queued.
         DispatchQueue.main.async(execute: onRestoreDiscardedEdit)
         return true
-    }
-
-    private func suspendCurrentEditFromMask() {
-        guard let draft = makeSuspendedEditDraft() else { return }
-        editController?.tearDown()
-        editController = nil
-        tearDown()
-        onRequestFocusReturn?()
-        onSuspend?(draft)
     }
 
     private func makeSuspendedEditDraft() -> SuspendedEditDraft? {
@@ -1455,7 +1442,7 @@ class OverlayWindowController {
 
     private func toggleMagnifierLensPanelFormatFromKeyboard(for event: NSEvent) -> Bool {
         guard magnifierLensPanelActive else { return false }
-        guard event.keyCode == 3 else { return false } // kVK_ANSI_F
+        guard event.keyCode == 5 else { return false } // kVK_ANSI_G
         let modifierMask: NSEvent.ModifierFlags = [.command, .option, .control, .shift]
         guard event.modifierFlags.intersection(modifierMask).isEmpty else { return false }
         if !event.isARepeat {
@@ -1612,7 +1599,10 @@ extension OverlayWindowController: SelectionViewDelegate {
     }
 
     func selectionMaskDidDoubleClick(inView view: NSView) {
-        suspendCurrentEditFromMask()
+        // Same as Esc. It is easy to do by accident, so even an untouched
+        // capture can be brought back.
+        guard let editController, !editController.blocksHistoryNavigation else { return }
+        cancel(keepsUntouchedCapture: true)
     }
 
     func selectionDidDoubleClickInsideSelection(inView view: NSView) {

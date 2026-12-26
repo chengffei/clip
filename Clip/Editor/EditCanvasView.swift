@@ -3908,9 +3908,9 @@ class EditCanvasView: NSView {
             EditCanvasView.eraserCursor.set()
             return
         }
-        // Action buttons on the selection chrome: pointing finger.
+        // Action buttons on the selection chrome are buttons, not links.
         if hitTestSelectionAction(at: point) != nil {
-            NSCursor.pointingHand.set()
+            NSCursor.arrow.set()
             return
         }
         // Drag handles (rotate / curve / number tip / magnifier source /

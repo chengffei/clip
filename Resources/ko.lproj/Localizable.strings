@@ -82,13 +82,13 @@
 /* Cursor chip */
 "dragToQuickPin" = "윈도우를 클릭하거나 드래그해 선택 영역 고정";
 "dragToScreenshot" = "윈도우를 클릭하거나 드래그해 스크린샷";
-"dragToScreenshotAspectFree" = "윈도우를 클릭하거나 드래그해 스크린샷 · 선택 영역 자유 비율 (R)";
-"dragToScreenshotAspect" = "윈도우를 클릭하거나 드래그해 스크린샷 · 선택 영역 %@ (R)";
+"dragToScreenshotAspectFree" = "윈도우를 클릭하거나 드래그해 스크린샷 · 선택 영역 자유 비율 (S)";
+"dragToScreenshotAspect" = "윈도우를 클릭하거나 드래그해 스크린샷 · 선택 영역 %@ (S)";
 "dragToTextRecognition" = "윈도우를 클릭하거나 영역을 선택해 텍스트 인식";
 "dragToCopyImageText" = "윈도우를 클릭하거나 영역을 선택해 텍스트 복사";
 "dragToRecord" = "윈도우를 클릭하거나 드래그해 녹화";
-"dragToRecordAspectFree" = "윈도우를 클릭하거나 드래그해 녹화 · 선택 영역 자유 비율 (R)";
-"dragToRecordAspect" = "윈도우를 클릭하거나 드래그해 녹화 · 선택 영역 %@ (R)";
+"dragToRecordAspectFree" = "윈도우를 클릭하거나 드래그해 녹화 · 선택 영역 자유 비율 (S)";
+"dragToRecordAspect" = "윈도우를 클릭하거나 드래그해 녹화 · 선택 영역 %@ (S)";
 
 /* Toast */
 "copiedToClipboard" = "클립보드에 복사됨";
@@ -98,8 +98,9 @@
 "scrollCaptureManualHint" = "선택 영역 안에서 스크롤한 다음 완료를 클릭하거나 Return 키를 누르세요";
 "pinEditExitHint" = "고정 이미지 편집 중. X를 누르면 편집을 마칩니다";
 "fullScreenEditExitHint" = "전체 화면 스크린샷 편집 중. X를 누르면 편집을 마칩니다";
-"editSuspendedToast" = "편집이 일시 중단되었습니다. 스크린샷을 다시 실행하면 이어서 편집합니다";
-"editSuspendedResumeToast" = "중단된 편집을 이어서 합니다";
+"editRestoredToast" = "취소한 편집을 복원했습니다";
+"restoreAction" = "복원";
+"showInFinder" = "Finder에서 보기";
 "fullScreenScreenshotFailed" = "전체 화면 스크린샷 실패";
 "recordingSaved" = "녹화를 %@에 저장했습니다";
 "recordingSavedAndCopied" = "녹화를 %@에 저장하고 복사했습니다. 어디에나 붙여 넣으세요.";
@@ -280,9 +281,9 @@
 "updateOpenReleasesPage" = "릴리스 페이지 열기";
 
 /* Quit confirmation dialog */
-"quitConfirmTitle" = "Clip 종료";
-"quitConfirmMessage" = "종료하면 Clip을 다시 실행할 때까지 메뉴 막대 아이콘이 사라지고 스크린샷 단축키가 꺼집니다";
-"quitConfirmAction" = "종료";
+"quitConfirmTitle" = "녹화 중입니다";
+"quitConfirmMessage" = "종료하면 녹화를 중단하고 지금까지의 내용을 저장합니다.";
+"quitConfirmAction" = "중단하고 종료";
 "quitConfirmCancel" = "취소";
 
 /* File name rules */
@@ -355,9 +356,9 @@
 "magnifierLensPanelColorValueLabel" = "색상";
 "magnifierLensPanelRgbString" = "rgb(%d, %d, %d)";
 "magnifierLensPanelCopyHint" = "색상 복사(C)";
-"magnifierLensPanelFormatHint" = "색상 형식(F)";
+"magnifierLensPanelFormatHint" = "색상 형식(G)";
 "magnifierLensPanelAspectFree" = "자유";
-"magnifierLensPanelAspectHint" = "캡처 비율(R)";
+"magnifierLensPanelAspectHint" = "캡처 비율(S)";
 
 /* General settings categories */
 "settingsGeneralCapture" = "캡처 및 고정";
@@ -371,7 +372,7 @@
 "ocrSettingsSaved" = "설정은 자동으로 저장되며 다음 인식부터 적용됩니다";
 
 
-"lastSelectionHint" = "마지막 선택 영역 (L)";
+"lastSelectionHint" = "마지막 선택 영역 (B)";
 "lastSelectionUnavailable" = "마지막 선택 영역이 있던 디스플레이가 연결되어 있지 않습니다";
 
 "pinClipboardShortcutHeader" = "클립보드 이미지 고정";
