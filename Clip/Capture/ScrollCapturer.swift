@@ -98,6 +98,11 @@ final class ScrollCapturer {
     /// tab bar or Save button). The smallest band seen across accepted pairs,
     /// so blank content that happened to match once is not mistaken for it.
     private var stickyFooterPx: Int?
+    /// Rows at the bottom of a clicked window where its rounded corners show
+    /// the desktop. Treated as part of the footer: taken from the last frame
+    /// only, so the corners don't repeat at every seam (2026-12-26).
+    private let windowCornerRows: Int
+    private var footerRows: Int { max(stickyFooterPx ?? 0, windowCornerRows) }
     private var previewFooterTrimmed = false
     private var stickyHeaderDetectionDone: Bool = false
     private var stickyHeaderSamplesTaken: Int = 0
@@ -117,8 +122,11 @@ final class ScrollCapturer {
     init(
         rect: CGRect,
         screen: NSScreen,
-        excludingWindowNumbers: [CGWindowID] = []
+        excludingWindowNumbers: [CGWindowID] = [],
+        isWholeWindow: Bool = false
     ) {
+        // Covers the largest system window radius (26 pt) with some margin.
+        self.windowCornerRows = isWholeWindow ? Int(32 * screen.backingScaleFactor) : 0
         // Fractional point rects made ScreenCaptureKit resample every frame,
         // which visibly softened long screenshots next to ordinary ones
         // (2026-10-27). Snap outward to whole device pixels so frames are
@@ -159,9 +167,11 @@ final class ScrollCapturer {
     /// `tracking` feeds the frames through the live stream's motion
     /// tracker instead of the per-poll overlap search.
     static func stitchForTesting(
-        _ images: [NSImage], tracking: Bool = false, previewSink: ((NSImage) -> Void)? = nil
+        _ images: [NSImage], tracking: Bool = false, windowCornerRows: Int = 0,
+        previewSink: ((NSImage) -> Void)? = nil
     ) -> (accepted: Int, image: NSImage?) {
-        let capturer = ScrollCapturer(replaying: images, tracking: tracking, previewSink: previewSink)
+        let capturer = ScrollCapturer(
+            replaying: images, tracking: tracking, windowCornerRows: windowCornerRows, previewSink: previewSink)
         return capturer.captureQueue.sync {
             if ProcessInfo.processInfo.environment["CLIP_SCROLL_BENCH"] != nil {
                 let bytes = capturer.frames.reduce(0) { $0 + $1.bitmap.height * $1.bitmap.bytesPerRow }
@@ -174,7 +184,10 @@ final class ScrollCapturer {
 
     deinit { stream?.stop() }
 
-    private init(replaying images: [NSImage], tracking: Bool, previewSink: ((NSImage) -> Void)? = nil) {
+    private init(
+        replaying images: [NSImage], tracking: Bool, windowCornerRows: Int, previewSink: ((NSImage) -> Void)? = nil
+    ) {
+        self.windowCornerRows = windowCornerRows
         captureRect = .zero
         screen = NSScreen.main ?? NSScreen.screens[0]
         excludedWindowNumbers = []
@@ -666,7 +679,7 @@ final class ScrollCapturer {
         let newRows = height - overlap
         // The sticky footer can only shrink from here (it is a running
         // minimum), but it may still be unknown; leave room for one.
-        let allowance = stickyFooterPx ?? height / 4
+        let allowance = max(stickyFooterPx ?? height / 4, windowCornerRows)
         let start = max(0, height - newRows - allowance)
         let rows = height - start
         guard start > 0, rows > 0,
@@ -698,7 +711,7 @@ final class ScrollCapturer {
         guard newRows > 0 else { return }
         // A sticky footer would otherwise repeat between every appended band:
         // drop it from the first frame once and take new rows from above it.
-        let footer = min(stickyFooterPx ?? 0, max(0, bitmap.height - newRows))
+        let footer = min(footerRows, max(0, bitmap.height - newRows))
         if footer > 0, !previewFooterTrimmed {
             let trimmed = min(footer, previewHeightPixels)
             previewThumbnail.removeFromEnd(sourceRows: trimmed)
@@ -831,7 +844,7 @@ final class ScrollCapturer {
         // Content above a sticky footer is stitched; the footer itself is
         // added once, from the last frame, at the very end.
         let newRowsPerFrame = overlaps.map { bitmapHeight - $0 }
-        let footer = min(stickyFooterPx ?? 0, max(0, bitmapHeight - (newRowsPerFrame.max() ?? 0)), trimmedFooterAllowance)
+        let footer = min(footerRows, max(0, bitmapHeight - (newRowsPerFrame.max() ?? 0)), trimmedFooterAllowance)
         let contentHeight = bitmapHeight - footer
         let totalHeightPixels = newRowsPerFrame.reduce(bitmapHeight, +)
         let totalHeightPoints = CGFloat(totalHeightPixels) / scale

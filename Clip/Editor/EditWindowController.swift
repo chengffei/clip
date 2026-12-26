@@ -226,8 +226,8 @@ class EditWindowController {
         overrideBaseImage == nil && onRecordingSelection != nil
     }
 
-    private var isScrollCaptureAllowed: Bool {
-        isLiveScreenCaptureSession && !isWindowCapture
+    var isScrollCaptureAllowed: Bool {
+        isLiveScreenCaptureSession
     }
 
     struct RestorableState {
@@ -356,7 +356,7 @@ class EditWindowController {
         }
         if isWindowCapture {
             windowBaseImage = image
-            canvasView.windowBaseImage = image
+            if !isScrollCaptureBusy { canvasView.windowBaseImage = image }
         }
         if isBeautifyActive, canvasView.previewImage == nil {
             canvasView.externalBaseImage = effectiveOverrideBaseImage ?? image
@@ -2004,7 +2004,7 @@ class EditWindowController {
 
     private func toggleScrollCapture() {
         // Scroll capture only makes sense for live screen content; in
-        // image-edit mode or clicked-window captures there's nothing to scroll.
+        // image-edit mode there's nothing to scroll.
         guard isScrollCaptureAllowed else { return }
         guard !isScrollCaptureFinalizing else { return }
         if canvasView?.hasPreviewImage == true { return }
@@ -2016,12 +2016,8 @@ class EditWindowController {
     }
 
     /// Starts a long screenshot right after the editor appears (an AI asked
-    /// for one). Does nothing where scrolling capture is not possible, such as
-    /// a clicked window; the user then finishes with a normal screenshot.
+    /// for one). Does nothing where scrolling capture is not possible.
     func beginScrollCaptureSoon() {
-        // A clicked window counts as a plain region here, the same as when
-        // the user drags its edges: the AI asked for a scrolling capture.
-        if isWindowCapture { isWindowCapture = false }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { [weak self] in
             guard let self else { return }
             FileLog.write("mcp scrolling: start allowed=\(self.isScrollCaptureAllowed)")
@@ -2050,6 +2046,9 @@ class EditWindowController {
         subToolbarView = nil
         toolbars.forEach { $0.setScrollCaptureActive(true) }
         hostSelectionView?.scrollCaptureActive = true
+        // The frozen window image would hide the page the user is scrolling.
+        canvasView?.windowBaseImage = nil
+        canvasView?.needsDisplay = true
         updateEditorInteractionState()
         // The stream starts the moment the capturer is created. Without
         // forcing the view to redraw + commit here, the window backing store
@@ -2071,7 +2070,7 @@ class EditWindowController {
         scrollPreviewWindow = previewWindow
 
         let capturer = ScrollCapturer(
-            rect: captureRect,
+            rect: liveCaptureRect,
             screen: screen,
             // Exclude the entire selection overlay, not just the hint. Its
             // dimming cutout can leave antialiased pixels at capture edges,
@@ -2081,7 +2080,8 @@ class EditWindowController {
             excludingWindowNumbers: Self.scrollCaptureExcludedWindowNumbers(
                 selectionWindow: hostSelectionView?.window,
                 hintWindow: hintWindow
-            ) + [previewWindow].compactMap { $0.windowNumber > 0 ? CGWindowID($0.windowNumber) : nil }
+            ) + [previewWindow].compactMap { $0.windowNumber > 0 ? CGWindowID($0.windowNumber) : nil },
+            isWholeWindow: isWindowCapture
         )
         capturer.onPreviewUpdated = { [weak self] image in
             guard let self, self.isScrollCapturing else { return }
@@ -2097,6 +2097,15 @@ class EditWindowController {
         hostSelectionView?.window?.ignoresMouseEvents = true
         NSApp.deactivate()
         startManualScrollCapture(capturer: capturer)
+    }
+
+    /// A clicked window can reach past the display; only the part on it can
+    /// be sampled live.
+    private var liveCaptureRect: CGRect {
+        guard let displayID = screen.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? CGDirectDisplayID
+        else { return captureRect }
+        let visible = captureRect.intersection(CGDisplayBounds(displayID))
+        return visible.isEmpty ? captureRect : visible
     }
 
     static func scrollCaptureExcludedWindowNumbers(
@@ -2175,6 +2184,8 @@ class EditWindowController {
         isScrollCaptureFinalizing = false
 
         guard let stitchedImage else {
+            // Back to the ordinary window screenshot.
+            applyCornerSource()
             toolbars.forEach { $0.isHidden = false }
             updateEditorInteractionState()
             updateCaptureActionAvailability()
@@ -2192,6 +2203,13 @@ class EditWindowController {
     }
 
     private func loadScrollCaptureImageIntoEditor(_ image: NSImage) {
+        // The long image no longer matches the clicked window's outline.
+        if isWindowCapture {
+            detachWindowCapturePreparation()
+            isWindowCapture = false
+            windowBaseImage = nil
+            canvasView?.windowBaseImage = nil
+        }
         canvasView?.loadPreviewImage(image)
         hostSelectionView?.selectionSizeLabelOverride = Self.sizeLabelText(for: image.size)
         hostSelectionView?.emphasizesSelection = true
@@ -2212,6 +2230,7 @@ class EditWindowController {
     }
 
     var canvasScrollViewForTesting: NSScrollView? { canvasScrollView }
+    var canvasForTesting: EditCanvasView? { canvasView }
     var selectionChromeOverlayForTesting: SelectionChromeOverlay? { selectionChromeOverlay }
 
     /// Shows the whole long screenshot at once instead of a selection-sized

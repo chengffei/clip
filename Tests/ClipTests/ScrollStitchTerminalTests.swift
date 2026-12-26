@@ -77,6 +77,26 @@ final class ScrollStitchTerminalTests: XCTestCase {
         XCTAssertEqual(rowMismatches(content, expected), 0, "footer leaked into the stitched content")
     }
 
+    /// A clicked window is captured to its edges, so every frame shows desktop
+    /// outside its rounded bottom corners. Only the last frame's may stay
+    /// (WeChat mini program, 2026-12-26).
+    func testWindowCornersDoNotRepeatAtSeams() throws {
+        let radius = 52
+        for tops in [[0, 240, 480, 730, 960], [960, 730, 480, 240, 0]] {
+            let page = makePage(height: frameHeight + 960)
+            let frames = tops.map { slice(page, top: $0, cornerRadius: radius) }
+            let result = ScrollCapturer.stitchForTesting(frames, tracking: true, windowCornerRows: 64)
+            XCTAssertEqual(result.accepted, frames.count)
+            let stitched = try XCTUnwrap(result.image?.cgImage(forProposedRect: nil, context: nil, hints: nil))
+            XCTAssertEqual(stitched.height, page.height)
+            // Skip the page's own top and bottom, where the corners belong.
+            let middle = CGRect(x: 0, y: radius, width: width, height: page.height - 64 - radius)
+            let content = try XCTUnwrap(stitched.cropping(to: middle))
+            let expected = try XCTUnwrap(page.cropping(to: middle))
+            XCTAssertEqual(strictRowMismatches(content, expected), 0, "corner pixels leaked into the seams")
+        }
+    }
+
     // MARK: - Fixtures
 
     private func makePage(height: Int) -> CGImage {
@@ -129,6 +149,35 @@ final class ScrollStitchTerminalTests: XCTestCase {
         NSRect(x: width - 220, y: 40, width: 180, height: 80).fill()
         NSGraphicsContext.restoreGraphicsState()
         return NSImage(cgImage: rep.cgImage!, size: size)
+    }
+
+    /// The frame as seen through a window with rounded bottom corners over a
+    /// bright desktop.
+    private func slice(_ page: CGImage, top: Int, cornerRadius: Int) -> NSImage {
+        let cg = page.cropping(to: CGRect(x: 0, y: top, width: width, height: frameHeight))!
+        let context = CGContext(
+            data: nil, width: width, height: frameHeight, bitsPerComponent: 8, bytesPerRow: width * 4,
+            space: page.colorSpace!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+        let bounds = CGRect(x: 0, y: 0, width: width, height: frameHeight)
+        context.setFillColor(CGColor(srgbRed: 1, green: 0.5, blue: 0.1, alpha: 1))
+        context.fill(bounds)
+        // Taller than the frame, so only the bottom corners are cut.
+        context.addPath(CGPath(
+            roundedRect: CGRect(x: 0, y: 0, width: width, height: frameHeight + cornerRadius * 2),
+            cornerWidth: CGFloat(cornerRadius), cornerHeight: CGFloat(cornerRadius), transform: nil))
+        context.clip()
+        context.draw(cg, in: bounds)
+        return NSImage(cgImage: context.makeImage()!, size: NSSize(width: width / 2, height: frameHeight / 2))
+    }
+
+    /// Rows with any clearly different pixel; `rowMismatches` averages over
+    /// the row and would miss a small corner.
+    private func strictRowMismatches(_ lhs: CGImage, _ rhs: CGImage) -> Int {
+        guard lhs.width == rhs.width, lhs.height == rhs.height else { return Int.max }
+        let a = rgba(lhs), b = rgba(rhs), stride = lhs.width * 4
+        return (0..<lhs.height).filter { row in
+            (row * stride..<(row + 1) * stride).contains { abs(Int(a[$0]) - Int(b[$0])) > 40 }
+        }.count
     }
 
     private func rgba(_ image: CGImage) -> [UInt8] {

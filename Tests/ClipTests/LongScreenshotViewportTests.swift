@@ -6,6 +6,33 @@ import XCTest
 /// screen, so the user can switch between the whole image and its detail
 /// (2026-11-02).
 final class LongScreenshotViewportTests: XCTestCase {
+    /// Clicking a window used to disable the long screenshot, so a WeChat mini
+    /// program window could not be captured without dragging (2026-12-26).
+    @MainActor
+    func testClickedWindowAllowsLongScreenshot() throws {
+        _ = NSApplication.shared
+        let screen = try XCTUnwrap(NSScreen.main)
+        let selectionView = SelectionView(frame: NSRect(origin: .zero, size: screen.frame.size))
+        let rect = NSRect(x: 300, y: 200, width: 414, height: 780)
+        selectionView.updateSelectionRect(rect)
+        let controller = EditWindowController(
+            captureRect: rect, screen: screen, selectionRect: rect, selectionViewRect: rect,
+            hostSelectionView: selectionView, windowBaseImage: NSImage(size: rect.size), isWindowCapture: true,
+            onRecordingSelection: { _, _, _ in }, onComplete: { _ in }
+        )
+        controller.show()
+        defer { controller.tearDown() }
+        XCTAssertTrue(controller.isScrollCaptureAllowed)
+
+        // The result is a plain image: no window outline or shadow applies.
+        controller.loadLongScreenshotForTesting(NSImage(size: NSSize(width: 414, height: 3000), flipped: false) {
+            NSColor.white.setFill()
+            $0.fill()
+            return true
+        })
+        XCTAssertFalse(controller.isWindowCapture)
+    }
+
     @MainActor
     func testViewportResizesFillsScreenAndZooms() throws {
         _ = NSApplication.shared
