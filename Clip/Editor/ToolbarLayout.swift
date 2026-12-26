@@ -160,7 +160,7 @@ extension ToolbarItemID {
         case .pin:           return "pin"
         case .record:        return "video"
         case .close:         return "xmark"
-        case .confirm:       return "doc.on.doc"
+        case .confirm:       return "checkmark"
         case .divider1, .divider2, .divider3, .divider4, .divider5, .divider6, .divider7, .divider8, .divider9, .divider10, .divider11, .divider12, .divider13, .divider14, .divider15, .divider16:
             return "rectangle.portrait"
         case .more:          return "ellipsis"
