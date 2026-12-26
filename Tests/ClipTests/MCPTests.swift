@@ -181,18 +181,78 @@ final class MCPTests: XCTestCase {
         MCPBridgeServer.shared.start()
         let result = call("recognize_text", ["image_path": url.path, "with_boxes": true])
         XCTAssertEqual(result["isError"] as? Bool, false, texts(result).joined())
-        let json = try XCTUnwrap(texts(result).first?.data(using: .utf8))
-        let payload = try XCTUnwrap(JSONSerialization.jsonObject(with: json) as? [String: Any])
-        let lines = try XCTUnwrap(payload["lines"] as? [[String: Any]])
-        let first = try XCTUnwrap(lines.first)
-        let box = try XCTUnwrap(first["pixel_box"] as? [String: Any])
-        let y = try XCTUnwrap((box["y"] as? NSNumber)?.doubleValue)
-        let height = try XCTUnwrap((box["height"] as? NSNumber)?.doubleValue)
+        let lines = try XCTUnwrap(texts(result).first).components(separatedBy: "\n")
+        XCTAssertTrue(lines[0].contains("image pixels"), "files have no screen position")
+        let parts = try XCTUnwrap(lines.dropFirst().first).split(separator: " ", maxSplits: 1)
+        XCTAssertEqual(parts.last.map(String.init), "Hello 2026")
+        let box = parts[0].split(separator: ",").compactMap { Double($0) }
+        XCTAssertEqual(box.count, 4)
         // Text was drawn about 50–110 px up from the bottom of a 160 px image,
         // so its top-left box sits in the upper middle.
-        XCTAssertGreaterThan(y, 10)
-        XCTAssertLessThan(y + height, 150)
-        XCTAssertNil(first["screen_box"], "files have no screen position")
+        XCTAssertGreaterThan(box[1], 10)
+        XCTAssertLessThan(box[1] + box[3], 150)
+    }
+
+    func testBoxesOfAScreenCaptureAreGlobalPoints() {
+        let line = RecognizedTextLine(text: "Save", boundingBox: CGRect(x: 0.5, y: 0.25, width: 0.1, height: 0.05))
+        let text = MCPBridgeServer.boxedText(for: OCRResult(lines: [line]), frame: CGRect(x: 100, y: 200, width: 400, height: 100),
+                                             pixelSize: CGSize(width: 800, height: 200))
+        XCTAssertEqual(text.components(separatedBy: "\n").last, "300,270,40,5 Save")
+        XCTAssertTrue(text.contains("global points"))
+    }
+
+    func testRecognizeTextListsOnlyOptionsThatDoSomething() throws {
+        let tool = try XCTUnwrap(MCPStdioServer.tools.first { $0["name"] as? String == "recognize_text" })
+        let keys = try XCTUnwrap((tool["inputSchema"] as? [String: Any])?["properties"] as? [String: Any]).keys
+        XCTAssertTrue(Set(keys).isDisjoint(with: ["include_image", "format", "max_side"]))
+        XCTAssertTrue(Set(keys).isSuperset(of: ["target", "window_id", "x", "image_path", "with_boxes"]))
+    }
+
+    /// Finds a red square in the returned image, converts its position with the
+    /// scale in the reply, and checks it against where the square really is.
+    func testPositionsInTheReturnedImageConvertToScreenAndFile() throws {
+        guard CGPreflightScreenCaptureAccess(), CGDisplayIsAsleep(CGMainDisplayID()) == 0 else { throw XCTSkip("cannot capture") }
+        _ = NSApplication.shared
+        let screen = NSScreen.screens[0]
+        let square = NSRect(x: screen.frame.midX + 90, y: screen.frame.midY - 130, width: 80, height: 80)
+        let window = NSWindow(contentRect: square, styleMask: [.borderless], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        window.level = .screenSaver
+        window.backgroundColor = NSColor(srgbRed: 1, green: 0, blue: 0, alpha: 1)
+        window.hasShadow = false
+        window.orderFrontRegardless()
+        defer { window.orderOut(nil) }
+        RunLoop.main.run(until: Date().addingTimeInterval(0.4))
+        MCPBridgeServer.shared.start()
+
+        let displayID = try XCTUnwrap(screen.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? NSNumber)
+        let reply = call("capture", ["target": "screen", "display_id": displayID, "max_side": 1000, "format": "png"])
+        XCTAssertEqual(reply["isError"] as? Bool, false, texts(reply).joined())
+        let info = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(try XCTUnwrap(texts(reply).last).utf8)) as? [String: Any])
+        func number(_ key: String, _ dict: [String: Any]) throws -> Double { try XCTUnwrap((dict[key] as? NSNumber)?.doubleValue, key) }
+
+        let base64 = try XCTUnwrap((reply["content"] as? [[String: Any]])?.compactMap { $0["data"] as? String }.first)
+        let shown = try XCTUnwrap(NSBitmapImageRep(data: try XCTUnwrap(Data(base64Encoded: base64))))
+        XCTAssertEqual(Double(shown.pixelsWide), try number("image_width", info))
+        XCTAssertEqual(Double(shown.pixelsHigh), try number("image_height", info))
+        let file = try XCTUnwrap(NSBitmapImageRep(data: Data(contentsOf: URL(fileURLWithPath: try XCTUnwrap(info["path"] as? String)))))
+        XCTAssertEqual(Double(file.pixelsWide), Double(shown.pixelsWide) * (try number("file_pixels_per_image_pixel", info)), accuracy: 1)
+
+        let expected = MCPBridgeServer.cgRect(fromAppKit: square)
+        let scale = try number("points_per_image_pixel", info)
+        let frame = try XCTUnwrap(info["frame"] as? [String: Any])
+        func isRed(_ x: Int, _ y: Int) -> Bool {
+            guard let c = shown.colorAt(x: x, y: y)?.usingColorSpace(.sRGB) else { return false }
+            return c.redComponent > 0.85 && c.greenComponent < 0.3 && c.blueComponent < 0.3
+        }
+        // Edges of the red run through the square's own center.
+        let cx = Int((expected.midX - (try number("x", frame))) / scale), cy = Int((expected.midY - (try number("y", frame))) / scale)
+        XCTAssertTrue(isRed(cx, cy), "the square is not where the scale says")
+        var left = cx, top = cy
+        while left > 0, isRed(left - 1, cy) { left -= 1 }
+        while top > 0, isRed(cx, top - 1) { top -= 1 }
+        XCTAssertEqual(Double(left) * scale + (try number("x", frame)), expected.minX, accuracy: 2 * scale)
+        XCTAssertEqual(Double(top) * scale + (try number("y", frame)), expected.minY, accuracy: 2 * scale)
     }
 
     func testLatestCaptureRoundTripsWhileMCPIsOn() throws {
@@ -411,6 +471,7 @@ final class MCPTests: XCTestCase {
         XCTAssertGreaterThan(content.filter { $0["type"] as? String == "image" }.count, 1)
         let text = content.last?["text"] as? String ?? ""
         XCTAssertTrue(text.contains("tiles"))
+        XCTAssertTrue(text.contains("file_pixels_per_image_pixel"))
         XCTAssertFalse(text.contains("\\/"), "paths should not escape slashes")
     }
 

@@ -135,11 +135,12 @@ final class MCPBridgeServer {
                 capture = try captureImage(args: args)
             }
             let result = try Self.recognize(capture.image)
-            var reply: [String: Any] = ["text": result.text]
-            if args["with_boxes"] as? Bool == true {
-                reply["lines"] = Self.boxes(for: result, capture: capture)
+            guard args["with_boxes"] as? Bool == true, !result.lines.isEmpty,
+                  let cg = capture.image.cgImage(forProposedRect: nil, context: nil, hints: nil) else {
+                return ["text": result.text]
             }
-            return reply
+            return ["text": Self.boxedText(for: result, frame: capture.frame,
+                                           pixelSize: CGSize(width: cg.width, height: cg.height))]
         case "get_latest_capture":
             let index = min(LatestCapture.historyLimit - 1, max(0, (args["index"] as? NSNumber)?.intValue ?? 0))
             guard let latest = LatestCapture.load(index: index), let image = NSImage(contentsOf: latest.url) else {
@@ -362,15 +363,31 @@ final class MCPBridgeServer {
                 guard let data = usePNG ? pngData(preview) : jpegData(preview) else { throw ToolError("encode failed") }
                 return ["pixel_y": range.lowerBound, "pixel_height": range.count,
                         "image_base64": data.base64EncodedString(), "image_mime": usePNG ? "image/png" : "image/jpeg"]
+                    .merging(scales(of: preview, from: piece, frame: capture.frame)) { a, _ in a }
             }
             reply["note"] = "Tall image, returned top to bottom in \(tiles.count) tiles; the saved PNG is whole."
             return reply
         }
         let preview = downscaled(cg, maxSide: maxSide) ?? cg
         guard let data = usePNG ? pngData(preview) : jpegData(preview) else { throw ToolError("encode failed") }
+        reply.merge(scales(of: preview, from: cg, frame: capture.frame)) { a, _ in a }
         reply["image_base64"] = data.base64EncodedString()
         reply["image_mime"] = usePNG ? "image/png" : "image/jpeg"
         return reply
+    }
+
+    /// How to turn a position in the image the client sees into file pixels
+    /// (for show_to_user) and, for screen captures, global points (for capture).
+    private static func scales(of preview: CGImage, from source: CGImage, frame: CGRect) -> [String: Any] {
+        func rounded(_ value: Double) -> Double { (value * 10000).rounded() / 10000 }
+        var info: [String: Any] = [
+            "image_width": preview.width, "image_height": preview.height,
+            "file_pixels_per_image_pixel": rounded(Double(source.width) / Double(preview.width)),
+        ]
+        if !frame.isNull, frame.width > 0 {
+            info["points_per_image_pixel"] = rounded(frame.width / Double(preview.width))
+        }
+        return info
     }
 
     /// Splits images taller than 2.5× their width into pieces about 1.5× as
@@ -417,27 +434,22 @@ final class MCPBridgeServer {
         }
     }
 
-    /// Each line with its box in image pixels (top-left origin) and, for a
-    /// screen capture, in global screen points too.
-    private static func boxes(for result: OCRResult, capture: Capture) -> [[String: Any]] {
-        guard let cg = capture.image.cgImage(forProposedRect: nil, context: nil, hints: nil) else { return [] }
-        let w = CGFloat(cg.width), h = CGFloat(cg.height)
-        return result.lines.map { line in
+    /// One "x,y,width,height text" line per recognized line. A box spelled out
+    /// as JSON in two coordinate systems cost ten times the text itself.
+    /// Screen captures use global points; files use their own pixels.
+    static func boxedText(for result: OCRResult, frame: CGRect, pixelSize: CGSize) -> String {
+        let onScreen = !frame.isNull && frame.width > 0
+        let area = onScreen ? frame : CGRect(origin: .zero, size: pixelSize)
+        let header = onScreen
+            ? "x,y,width,height in global points, then the text"
+            : "x,y,width,height in image pixels from the top-left, then the text"
+        let lines = result.lines.map { line -> String in
             let b = line.boundingBox
-            let px = CGRect(x: b.minX * w, y: (1 - b.maxY) * h, width: b.width * w, height: b.height * h).integral
-            var entry: [String: Any] = [
-                "text": line.text,
-                "pixel_box": ["x": px.minX, "y": px.minY, "width": px.width, "height": px.height],
-            ]
-            if !capture.frame.isNull, capture.frame.width > 0 {
-                let f = capture.frame
-                let pt = CGRect(x: f.minX + b.minX * f.width, y: f.minY + (1 - b.maxY) * f.height,
-                                width: b.width * f.width, height: b.height * f.height)
-                entry["screen_box"] = ["x": pt.minX.rounded(), "y": pt.minY.rounded(),
-                                       "width": pt.width.rounded(), "height": pt.height.rounded()]
-            }
-            return entry
+            let box = [area.minX + b.minX * area.width, area.minY + (1 - b.maxY) * area.height,
+                       b.width * area.width, b.height * area.height]
+            return box.map { String(Int($0.rounded())) }.joined(separator: ",") + " " + line.text
         }
+        return ([header] + lines).joined(separator: "\n")
     }
 
     /// Shows Clip's capture overlay and waits for the user to frame a region.

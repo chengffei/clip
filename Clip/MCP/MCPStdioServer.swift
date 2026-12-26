@@ -154,7 +154,7 @@ enum MCPStdioServer {
             content.append(["type": "text", "text": tree])
             return ["content": content, "isError": false]
         }
-        if name == "recognize_text", payload["lines"] == nil, let text = payload["text"] as? String {
+        if name == "recognize_text", let text = payload["text"] as? String {
             content.append(["type": "text", "text": text.isEmpty ? "(no text found)" : text])
         } else if let json = try? JSONSerialization.data(withJSONObject: payload, options: [.sortedKeys, .withoutEscapingSlashes]),
                   let text = String(data: json, encoding: .utf8) {
@@ -233,7 +233,7 @@ enum MCPStdioServer {
         [
             "name": "capture",
             "title": "Capture screenshot",
-            "description": "Takes a screenshot on this Mac and returns it as an image, plus the saved PNG path (full resolution) and frame. Screen and region captures show whatever is on top and list it in windows_in_frame; window captures show that window even when it is covered. The returned image is downscaled to at most 1568 px on the long side; very tall images come back as several tiles.",
+            "description": "Takes a screenshot on this Mac and returns it as an image, plus the saved PNG path (full resolution) and frame. Screen and region captures show whatever is on top and list it in windows_in_frame; window captures show that window even when it is covered. The returned image is downscaled to at most 1568 px on the long side; very tall images come back as several tiles. To aim a region capture at something you see: x = frame.x + image x × points_per_image_pixel, same for y.",
             "inputSchema": ["type": "object", "properties": captureProperties, "required": ["target"]],
             "annotations": readOnly,
         ],
@@ -243,9 +243,10 @@ enum MCPStdioServer {
             "description": "Runs on-device OCR (Apple Vision, then Clip's bundled model) on an image file (image_path) or on a fresh capture described by the same arguments as capture. Returns plain text.",
             "inputSchema": [
                 "type": "object",
-                "properties": captureProperties.merging([
+                // The reply is text, so the options for a returned image do not apply.
+                "properties": captureProperties.filter { imageOptions[$0.key] == nil }.merging([
                     "image_path": ["type": "string", "description": "Path of a PNG or JPEG to read instead of capturing."],
-                    "with_boxes": ["type": "boolean", "description": "Also return each line's box: pixel_box in the image (top-left origin) and, for screen captures, screen_box in global points."],
+                    "with_boxes": ["type": "boolean", "description": "Put each line's box before its text as x,y,width,height: global points for a fresh capture, image pixels for image_path."],
                 ], uniquingKeysWith: { a, _ in a }),
             ],
             "annotations": readOnly,
@@ -299,7 +300,7 @@ enum MCPStdioServer {
         [
             "name": "show_to_user",
             "title": "Show marked-up image to the user",
-            "description": "Draws your marks on an image and pins it on the user's screen (optionally copies it). Uses image_path, or the user's latest capture. Coordinates are pixels of the full-size file (pixel_width × pixel_height in capture replies), not of the smaller image you were sent, with the origin at the top-left. The reply counts the marks actually drawn and lists skipped ones with the reason.",
+            "description": "Draws your marks on an image and pins it on the user's screen (optionally copies it). Uses image_path, or the user's latest capture. Coordinates are pixels of the full-size file (pixel_width × pixel_height in capture replies), not of the smaller image you were sent, with the origin at the top-left. Multiply positions you read off that image by file_pixels_per_image_pixel; in a tile, add its pixel_y to y. The reply counts the marks actually drawn and lists skipped ones with the reason.",
             "inputSchema": ["type": "object", "properties": [
                 "image_path": ["type": "string", "description": "Image to mark up. Defaults to the user's latest capture."],
                 "annotations": [
