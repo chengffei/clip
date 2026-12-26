@@ -22,7 +22,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/chengffei/clip/releases/latest/download/Clip-0.13.1.dmg"><b>下載</b></a> ·
+  <a href="https://github.com/chengffei/clip/releases/latest/download/Clip-0.14.0.dmg"><b>下載</b></a> ·
   <a href="https://chengffei.github.io/clip/zh/">官網與線上示範</a> ·
   <a href="#從原始碼建置">從原始碼建置</a>
 </p>
@@ -53,7 +53,7 @@ claude mcp add clip -- /Applications/Clip.app/Contents/MacOS/Clip mcp
 ## 特色
 
 - **從 ⌘⌘ 開始。** 第一下 ⌘ 放開時就開始截圖，第二下按下，定格的畫面已經準備好。再按兩下 ⌘，截圖就進了剪貼簿。
-- **框得準。** 指標移到視窗上，沿邊緣描出來，精確到像素，哪部顯示器都一樣。拖曳邊緣時有放大鏡，方向鍵逐點微調，按 L 套用上次的選取範圍。
+- **框得準。** 指標移到視窗上，沿邊緣描出來，精確到像素，哪部顯示器都一樣。拖曳邊緣時有放大鏡，方向鍵逐點微調，按 B 套用上次的選取範圍。
 - **講得清。** 箭頭、方框、步驟編號、文字和馬賽克。拷貝之前每一筆都能再改，每個工具都有單鍵快速鍵。
 - **截得長。** 長網頁、長聊天紀錄按自己的節奏往下捲，Clip 邊捲邊拼接，置頂的標題列只出現一次。
 - **認得出。** Apple Vision 先讀，讀不出來再由內建模型試一次。兩個引擎都在本機執行。
@@ -74,7 +74,7 @@ claude mcp add clip -- /Applications/Clip.app/Contents/MacOS/Clip mcp
 
 ## 安裝
 
-1. 下載 [Clip-0.13.1.dmg](https://github.com/chengffei/clip/releases/latest/download/Clip-0.13.1.dmg)，把 Clip 拖進「應用程式」。
+1. 下載 [Clip-0.14.0.dmg](https://github.com/chengffei/clip/releases/latest/download/Clip-0.14.0.dmg)，把 Clip 拖進「應用程式」。
 2. Clip 已簽署但未經 Apple 公證，首次開啟會被 macOS 擋下。先開啟一次並關閉提示，再到「系統設定 › 隱私權與安全性」按「強制打開」。也可以在「終端機」裡執行一次：
 
    ```sh
@@ -99,8 +99,8 @@ claude mcp add clip -- /Applications/Clip.app/Contents/MacOS/Clip mcp
 |---|---|
 | 範圍截圖 | 連按兩下 ⌘ |
 | 拷貝到剪貼簿 | 再連按兩下 ⌘ |
-| 套用上次選取範圍 | L |
-| 切換截圖比例 | R |
+| 套用上次選取範圍 | B |
+| 切換截圖比例 | S |
 | 微調選取範圍 | 方向鍵，⇧ 一次 10 點 |
 | 釘選不透明度 | 1–9，0 回到 100% |
 | 錄影、OCR、拷貝圖中文字、釘選、釘選剪貼簿圖片、全螢幕、取色 | 在「設定 › 快捷鍵」中設定 |

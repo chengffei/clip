@@ -22,7 +22,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/chengffei/clip/releases/latest/download/Clip-0.13.1.dmg"><b>ダウンロード</b></a> ·
+  <a href="https://github.com/chengffei/clip/releases/latest/download/Clip-0.14.0.dmg"><b>ダウンロード</b></a> ·
   <a href="https://chengffei.github.io/clip/">ウェブサイトとデモ</a> ·
   <a href="#ソースからビルド">ソースからビルド</a>
 </p>
@@ -53,7 +53,7 @@ claude mcp add clip -- /Applications/Clip.app/Contents/MacOS/Clip mcp
 ## 特長
 
 - **⌘⌘から始まる。** 1回目の⌘を離した瞬間にキャプチャを開始。2回目を押すころには、静止した画面が用意できています。もう一度⌘を2回押せば、クリップボードへ。
-- **狙いどおりに囲める。** ウインドウにポインタを合わせると、ピクセル単位で縁取り。端をドラッグするとルーペが出て、矢印キーで1ポイントずつ微調整。Lキーで前回の範囲を呼び出せます。
+- **狙いどおりに囲める。** ウインドウにポインタを合わせると、ピクセル単位で縁取り。端をドラッグするとルーペが出て、矢印キーで1ポイントずつ微調整。Bキーで前回の範囲を呼び出せます。
 - **要点が伝わる。** 矢印、四角、番号、テキスト、モザイク。コピーするまでどれも直せて、各ツールに1キーのショートカットがあります。
 - **ページ全体を撮れる。** 長いページや会話を自分のペースでスクロールするだけ。Clipがつなぎ合わせ、固定ヘッダーは一度だけ。
 - **Visionが読めない文字も。** まずApple Visionが読み、読めなければ内蔵モデルがもう一度。どちらもMac上で動きます。
@@ -74,7 +74,7 @@ claude mcp add clip -- /Applications/Clip.app/Contents/MacOS/Clip mcp
 
 ## インストール
 
-1. [Clip-0.13.1.dmg](https://github.com/chengffei/clip/releases/latest/download/Clip-0.13.1.dmg)をダウンロードし、Clipを「アプリケーション」にドラッグします。
+1. [Clip-0.14.0.dmg](https://github.com/chengffei/clip/releases/latest/download/Clip-0.14.0.dmg)をダウンロードし、Clipを「アプリケーション」にドラッグします。
 2. Clipは署名済みですがAppleの公証を受けていないため、初回起動時にmacOSにブロックされます。一度開いて警告を閉じたあと、「システム設定 › プライバシーとセキュリティ」で「このまま開く」をクリックしてください。または「ターミナル」で次のコマンドを一度実行します。
 
    ```sh
@@ -99,8 +99,8 @@ macOS 14以降が必要です。インターフェイスは日本語、英語、
 |---|---|
 | 範囲のスクリーンショット | ⌘を2回 |
 | クリップボードへコピー | もう一度⌘を2回 |
-| 前回の範囲 | L |
-| 縦横比の切り替え | R |
+| 前回の範囲 | B |
+| 縦横比の切り替え | S |
 | 範囲の微調整 | 矢印キー、⇧で10ポイント |
 | ピンの不透明度 | 1–9、0で100% |
 | 収録、OCR、画像内テキストのコピー、ピン、クリップボード画像のピン、全画面、カラーピッカー | Settings › Shortcuts で設定 |

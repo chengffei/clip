@@ -22,7 +22,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/chengffei/clip/releases/latest/download/Clip-0.13.1.dmg"><b>Download</b></a> ·
+  <a href="https://github.com/chengffei/clip/releases/latest/download/Clip-0.14.0.dmg"><b>Download</b></a> ·
   <a href="https://chengffei.github.io/clip/">Website and live demos</a> ·
   <a href="#build-from-source">Build from source</a>
 </p>
@@ -53,7 +53,7 @@ Everything is read-only apart from pinning a marked-up image for you: no clickin
 ## Features
 
 - **Starts with ⌘⌘.** Clip begins capturing as your first tap of ⌘ lifts, so the frozen screen is ready when the second lands. Tap ⌘ twice again and the shot is on your clipboard.
-- **Frames exactly what you mean.** Hover a window to outline it to the pixel, on any display. Drag an edge and a loupe shows the pixel under it. Arrow keys nudge one point, and L brings back your last selection.
+- **Frames exactly what you mean.** Hover a window to outline it to the pixel, on any display. Drag an edge and a loupe shows the pixel under it. Arrow keys nudge one point, and B brings back your last selection.
 - **Makes the point.** Arrows, boxes, numbered steps, text and mosaic. Every mark stays editable until you copy, and every tool has a single-key shortcut.
 - **Captures the whole page.** Scroll a long page or conversation at your own pace and Clip stitches as you go. Sticky headers appear once.
 - **Reads text, even when Vision can’t.** Apple Vision reads first; if it comes up empty, Clip’s built-in model takes another pass. Both run on your Mac.
@@ -74,7 +74,7 @@ A screenshot can catch anything: a private message, a bank balance, an email you
 
 ## Install
 
-1. Download [Clip-0.13.1.dmg](https://github.com/chengffei/clip/releases/latest/download/Clip-0.13.1.dmg) and drag Clip into Applications.
+1. Download [Clip-0.14.0.dmg](https://github.com/chengffei/clip/releases/latest/download/Clip-0.14.0.dmg) and drag Clip into Applications.
 2. Clip is signed but not notarized, so macOS blocks the first launch. Open it, close the warning, then click **Open Anyway** in *System Settings › Privacy & Security*. Or run this once in Terminal:
 
    ```sh
@@ -99,8 +99,8 @@ Requires macOS 14 or later. The interface is in English, Simplified and Traditio
 |---|---|
 | Region screenshot | ⌘ ⌘ (double-tap) |
 | Copy to clipboard | ⌘ ⌘ again |
-| Last selection | L |
-| Cycle aspect ratio | R |
+| Last selection | B |
+| Cycle aspect ratio | S |
 | Nudge the selection | Arrow keys, ⇧ for 10 points |
 | Pin opacity | 1–9, 0 for 100% |
 | Record, OCR, copy image text, pin, pin clipboard image, full screen, color picker | Set in Settings › Shortcuts |

@@ -90,7 +90,7 @@
       if (hint) hint.style.display = "";
     });
     stage.tabIndex = 0;
-    stage.addEventListener("keydown", (e) => { if (e.key === "l" || e.key === "L") recall(); });
+    stage.addEventListener("keydown", (e) => { if (e.key === "b" || e.key === "B") recall(); });
   });
 
   // Annotate: pick a tool and drag on the screenshot.
