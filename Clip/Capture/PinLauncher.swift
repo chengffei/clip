@@ -17,7 +17,7 @@ final class PinWindow: NSWindow {
     }
 
     /// While on, clicks and scrolls pass to the windows underneath. The pin
-    /// can no longer be clicked, so it is turned off from the Clip menu.
+    /// can no longer be clicked, so it is turned off from the Clip menu or Settings.
     private(set) var isClickThrough = false
 
     static let opacitySteps: [CGFloat] = [1, 0.8, 0.6, 0.4, 0.2]
@@ -52,10 +52,18 @@ final class PinWindow: NSWindow {
     override func keyDown(with event: NSEvent) {
         switch event.keyCode {
         case 7, 53: // X, Esc
-            dismiss()
+            closeByUser()
         default:
             super.keyDown(with: event)
         }
+    }
+
+    /// Closes the pin but lets the Clip menu bring it back for a while.
+    func closeByUser() {
+        setClickThrough(false)
+        orderOut(nil)
+        PinWindowManager.shared.remove(self)
+        PinWindowManager.shared.keepClosedPin(self)
     }
 
     /// Tears the window down and drops it from the manager so it deallocates.
@@ -274,12 +282,46 @@ final class PinWindowManager {
         }
     }
 
+    /// The pin closed last, kept whole (position, zoom, opacity) so closing one
+    /// by mistake can be undone. It holds a full image, so it expires.
+    private var closedPin: PinWindow?
+    private var closedPinExpiry: DispatchWorkItem?
+    static let closedPinLifetime: TimeInterval = 600
+
+    var canReopenClosedPin: Bool { closedPin != nil }
+
+    func keepClosedPin(_ pin: PinWindow?) {
+        closedPinExpiry?.cancel()
+        closedPinExpiry = nil
+        closedPin?.contentView = nil
+        closedPin = pin
+        if pin != nil {
+            let expiry = DispatchWorkItem { [weak self] in self?.keepClosedPin(nil) }
+            closedPinExpiry = expiry
+            DispatchQueue.main.asyncAfter(deadline: .now() + Self.closedPinLifetime, execute: expiry)
+        }
+        NotificationCenter.default.post(name: .closedPinDidChange, object: nil)
+    }
+
+    func reopenClosedPin() {
+        guard let pin = closedPin else { return }
+        closedPin = nil
+        keepClosedPin(nil)
+        add(pin)
+        // The display it was on may be gone.
+        if !NSScreen.screens.contains(where: { $0.visibleFrame.intersects(pin.frame) }) { pin.center() }
+        NSApp.activate(ignoringOtherApps: true)
+        pin.makeKeyAndOrderFront(nil)
+        pin.makeFirstResponder(pin.contentView)
+    }
+
     func clickThroughDidChange() {
         NotificationCenter.default.post(name: .pinClickThroughDidChange, object: nil)
     }
 }
 
 extension Notification.Name {
+    static let closedPinDidChange = Notification.Name("ClipClosedPinDidChange")
     static let pinClickThroughDidChange = Notification.Name("ClipPinClickThroughDidChange")
 }
 
@@ -685,7 +727,7 @@ final class PinContentView: NSView, NSDraggingSource {
             self?.resetZoomTo100Percent()
         }
         toolbar.onClose = { [weak self] in
-            self?.pinWindow?.dismiss()
+            self?.pinWindow?.closeByUser()
         }
         toolbar.onPointerEvent = { [weak self] in
             self?.refreshToolbarVisibility(animated: true)
@@ -976,7 +1018,7 @@ final class PinContentView: NSView, NSDraggingSource {
         }
         switch event.keyCode {
         case 7, 53: // X, Esc
-            pinWindow?.dismiss()
+            pinWindow?.closeByUser()
         default:
             super.keyDown(with: event)
         }
@@ -1000,7 +1042,7 @@ final class PinContentView: NSView, NSDraggingSource {
         else { return false }
         switch event.charactersIgnoringModifiers {
         case "w":
-            pinWindow?.dismiss()
+            pinWindow?.closeByUser()
             return true
         case "0":
             resetZoomTo100Percent()
@@ -1074,14 +1116,18 @@ final class PinContentView: NSView, NSDraggingSource {
     @objc private func contextClickThrough() {
         guard let pinWindow else { return }
         pinWindow.setClickThrough(true)
-        ToastWindow.show(message: L10n.pinClickThroughOn, on: pinWindow.screen ?? NSScreen.main)
+        ToastWindow.show(
+            message: Defaults.showMenuBar ? L10n.pinClickThroughOn : L10n.pinClickThroughOnNoIcon,
+            on: pinWindow.screen ?? NSScreen.main,
+            duration: Defaults.showMenuBar ? 1.5 : 4
+        )
     }
 
     @objc private func contextCopy() { copyPinnedImage() }
     @objc private func contextEdit() { editPinnedImage() }
     @objc private func contextRecognizeText() { toggleOCRSelection() }
     @objc private func contextActualSize() { resetZoomTo100Percent() }
-    @objc private func contextClose() { pinWindow?.dismiss() }
+    @objc private func contextClose() { pinWindow?.closeByUser() }
 
     /// Let the activation click reach `mouseDown` so a PIN window can be
     /// dragged immediately after the pointer returns from another app.
@@ -1096,7 +1142,7 @@ final class PinContentView: NSView, NSDraggingSource {
         guard imageHoverRect().contains(point) else { return }
 
         if event.clickCount >= 2 {
-            pinWindow?.dismiss()
+            pinWindow?.closeByUser()
             return
         }
 

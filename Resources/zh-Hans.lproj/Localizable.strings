@@ -93,7 +93,7 @@
 /* Toast */
 "copiedToClipboard" = "已添加到剪贴板";
 "mergedLongScreenshot" = "已合并长截图，拖边框调大小，⌃⌘F 铺满屏幕";
-"scrollCaptureManualHint" = "在选区内滚动页面，滚完点「完成」或按任意键";
+"scrollCaptureManualHint" = "在选区内滚动页面，滚完点「完成」或按回车";
 "scrollCaptureFinish" = "完成";
 "scrollCaptureNothingCaptured" = "没有采到新内容，长截图未生成";
 "pinEditExitHint" = "正在编辑钉图，按 X 退出编辑";
@@ -408,3 +408,5 @@
 "screenshotSaveFailedCopied" = "截图保存失败，已改为复制到剪贴板：%@";
 "editDiscardedToast" = "已放弃编辑，下次截图时按 ⌘Z 可找回";
 "restoreDiscardedEdit" = "找回放弃的编辑";
+"pinClickThroughOnNoIcon" = "已开启鼠标穿透，再次打开 Clip，在设置里恢复";
+"pinReopenClosed" = "重新打开关闭的钉图";

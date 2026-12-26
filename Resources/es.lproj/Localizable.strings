@@ -95,7 +95,7 @@
 "mergedLongScreenshot" = "Captura larga unida. Arrastra los bordes para ajustar el tamaño, ⌃⌘F para llenar la pantalla";
 "scrollCaptureFinish" = "OK";
 "scrollCaptureNothingCaptured" = "No se capturó contenido nuevo, así que no se creó ninguna captura larga";
-"scrollCaptureManualHint" = "Desplázate dentro de la selección y haz clic en OK o pulsa cualquier tecla";
+"scrollCaptureManualHint" = "Desplázate dentro de la selección y haz clic en OK o pulsa Retorno";
 "pinEditExitHint" = "Editando imagen fijada. Pulsa X para salir de la edición";
 "fullScreenEditExitHint" = "Editando captura de pantalla completa. Pulsa X para salir de la edición";
 "editSuspendedToast" = "Edición en pausa; vuelve a lanzar la captura para continuar";
@@ -408,3 +408,5 @@
 "screenshotSaveFailedCopied" = "No se pudo guardar; la captura se copió al portapapeles: %@";
 "editDiscardedToast" = "Edición descartada. Pulsa ⌘Z en la próxima captura para recuperarla";
 "restoreDiscardedEdit" = "Recuperar edición descartada";
+"pinClickThroughOnNoIcon" = "Clics a través activado. Vuelve a abrir Clip para desactivarlo en Ajustes.";
+"pinReopenClosed" = "Reabrir imagen fijada cerrada";

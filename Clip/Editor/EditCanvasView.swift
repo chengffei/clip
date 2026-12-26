@@ -751,6 +751,8 @@ class EditCanvasView: NSView {
         return true
     }
 
+    var hasSelectedAnnotations: Bool { !validSelectedIndexes.isEmpty }
+
     func undoFromKeyboard(for event: NSEvent) -> Bool {
         guard EditCanvasView.isUndoKey(event) else { return false }
         return undo()
@@ -3994,7 +3996,7 @@ class EditCanvasView: NSView {
     }
 
     private static func isRedoKey(_ event: NSEvent) -> Bool {
-        EditorShortcutRegistry.eventMatches(event, action: .toolbar(.redo))
+        EditorShortcutRegistry.isRedo(event)
     }
 
     private static func commandShortcutCharacter(for event: NSEvent) -> String? {

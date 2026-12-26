@@ -95,7 +95,7 @@
 "mergedLongScreenshot" = "長截圖已合併，拖移邊框調整大小，⌃⌘F 填滿螢幕";
 "scrollCaptureFinish" = "完成";
 "scrollCaptureNothingCaptured" = "沒有擷取到新內容，未產生長截圖";
-"scrollCaptureManualHint" = "在選取範圍內捲動頁面，捲完按「完成」或任意鍵";
+"scrollCaptureManualHint" = "在選取範圍內捲動頁面，捲完按「完成」或 Return 鍵";
 "pinEditExitHint" = "正在編輯釘圖，按 X 結束編輯";
 "fullScreenEditExitHint" = "正在編輯全螢幕截圖，按 X 結束編輯";
 "editSuspendedToast" = "編輯已暫存，下次截圖時繼續";
@@ -408,3 +408,5 @@
 "screenshotSaveFailedCopied" = "截圖儲存失敗，已改為拷貝到剪貼簿：%@";
 "editDiscardedToast" = "已放棄編輯，下次截圖時按 ⌘Z 可找回";
 "restoreDiscardedEdit" = "找回放棄的編輯";
+"pinClickThroughOnNoIcon" = "已開啟滑鼠穿透，再次打開 Clip，在設定中恢復";
+"pinReopenClosed" = "重新打開已關閉的釘圖";

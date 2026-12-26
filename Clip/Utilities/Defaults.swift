@@ -172,6 +172,8 @@ enum L10n {
     static var pinMenuOpacity: String { s("pinMenuOpacity") }
     static var pinMenuClickThrough: String { s("pinMenuClickThrough") }
     static var pinClickThroughOn: String { s("pinClickThroughOn") }
+    static var pinClickThroughOnNoIcon: String { s("pinClickThroughOnNoIcon") }
+    static var pinReopenClosed: String { s("pinReopenClosed") }
 
     // Magnifier lens panel (overlay magnifier lens panel)
     static var magnifierLensPanelCoordinatesLabel: String { s("magnifierLensPanelCoordinatesLabel") }

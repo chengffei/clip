@@ -7,7 +7,9 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     private var statusBarController: StatusBarController!
     private var keyMonitor: KeyMonitor!
     private var overlayController: OverlayWindowController?
-    private var recordingEngine: RecordingEngine?
+    private var recordingEngine: RecordingEngine? {
+        didSet { statusBarController?.recordingState = recordingEngine == nil ? .idle : .recording }
+    }
     private var recordingHUDPanel: RecordingHUDPanel?
     private var recordingBorderPanel: RecordingBorderPanel?
     private var recordingInputOverlay: RecordingInputOverlay?
@@ -127,6 +129,19 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             onOpenSettings: { [weak self] in self?.openSettings() }
         )
         statusBarController.setMenuBarVisible(Defaults.showMenuBar)
+        statusBarController.onStopRecording = { [weak self] in self?.stopRecordingAndSave() }
+        statusBarController.onTogglePauseRecording = { [weak self] in
+            guard let self, let engine = self.recordingEngine else { return }
+            if self.statusBarController.recordingState == .paused {
+                engine.resumeRecording()
+            } else {
+                engine.pauseRecording()
+            }
+        }
+        statusBarController.onDiscardRecording = { [weak self] in
+            self?.recordingDiscardRequested = true
+            self?.stopRecordingAndSave()
+        }
         statusBarController.onRestoreDiscardedEdit = { [weak self] in self?.restoreDiscardedEdit() }
         OCRService.warmUp()
         recoverUnsavedRecordings()
@@ -738,6 +753,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         }
         engine.onPauseChanged = { [weak self] paused in
             self?.recordingHUDPanel?.setPaused(paused)
+            self?.statusBarController?.recordingState = paused ? .paused : .recording
         }
         engine.onCompletion = { [weak self] url, error in
             self?.finishRecording(url: url, error: error)
@@ -918,27 +934,37 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func promptToChooseRecordingFormat(tmpURL: URL) {
+        guard let format = Self.chooseRecordingFormat() else {
+            discardTake(tmpURL)
+            return
+        }
+        Defaults.recordingSaveFormat = format
+        saveRecordingToConfiguredDirectory(tmpURL: tmpURL, format: format)
+    }
+
+    /// Nil only when the user chose to discard the take.
+    static func chooseRecordingFormat() -> ScreenRecordingFormat? {
         var selectedFormat = Defaults.recordingSaveFormat
         let alert = NSAlert()
         alert.messageText = L10n.recordingFormatChoiceTitle
         alert.informativeText = L10n.recordingFormatChoiceMessage
         alert.alertStyle = .informational
         alert.addButton(withTitle: L10n.saveRecordingPrompt)
-        alert.addButton(withTitle: L10n.shortcutCancel)
+        alert.addButton(withTitle: L10n.recordingDiscard).hasDestructiveAction = true
         alert.accessoryView = RecordingSaveAccessoryView(initialFormat: selectedFormat) { format in
             selectedFormat = format
         }
 
         NSApp.activate(ignoringOtherApps: true)
-        // Anything but the Cancel button (a new screenshot closes this alert
-        // from outside) still keeps the take.
-        if alert.runModal() == .alertSecondButtonReturn {
-            discardTake(tmpURL)
-            return
+        // Only the Discard button drops the take. Esc saves it, and so does
+        // anything that closes this alert from outside.
+        let escMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
+            guard event.keyCode == 53, event.window === alert.window else { return event }
+            alert.buttons[0].performClick(nil)
+            return nil
         }
-
-        Defaults.recordingSaveFormat = selectedFormat
-        saveRecordingToConfiguredDirectory(tmpURL: tmpURL, format: selectedFormat)
+        defer { if let escMonitor { NSEvent.removeMonitor(escMonitor) } }
+        return alert.runModal() == .alertSecondButtonReturn ? nil : selectedFormat
     }
 
     /// Save panel for recordings. Cancelling still keeps the take in the

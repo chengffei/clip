@@ -95,7 +95,7 @@
 "mergedLongScreenshot" = "Langer Screenshot zusammengefügt. Ränder ziehen zum Anpassen, ⌃⌘F füllt den Bildschirm";
 "scrollCaptureFinish" = "Fertig";
 "scrollCaptureNothingCaptured" = "Kein neuer Inhalt aufgenommen, daher kein langer Screenshot";
-"scrollCaptureManualHint" = "Scrolle in der Auswahl, dann klicke auf „Fertig“ oder drücke eine beliebige Taste";
+"scrollCaptureManualHint" = "Scrolle in der Auswahl, dann klicke auf „Fertig“ oder drücke den Zeilenschalter";
 "pinEditExitHint" = "Angeheftetes Bild wird bearbeitet. X beendet die Bearbeitung";
 "fullScreenEditExitHint" = "Vollbild-Screenshot wird bearbeitet. X beendet die Bearbeitung";
 "editSuspendedToast" = "Bearbeitung pausiert. Screenshot erneut auslösen, um fortzufahren";
@@ -408,3 +408,5 @@
 "screenshotSaveFailedCopied" = "Sichern fehlgeschlagen, stattdessen in die Zwischenablage kopiert: %@";
 "editDiscardedToast" = "Bearbeitung verworfen. Mit ⌘Z beim nächsten Screenshot zurückholen";
 "restoreDiscardedEdit" = "Verworfene Bearbeitung zurückholen";
+"pinClickThroughOnNoIcon" = "Durchklicken ist an. Öffne Clip erneut, um es in den Einstellungen zurückzusetzen.";
+"pinReopenClosed" = "Geschlossenes Bild wieder öffnen";

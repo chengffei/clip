@@ -93,6 +93,73 @@ final class OverlayPresentationTests: XCTestCase {
         }
     }
 
+    func testReturnAndCommandCFinishTheCapture() throws {
+        for (code, characters, modifiers) in [(UInt16(36), "\r", NSEvent.ModifierFlags()), (76, "\u{3}", []), (8, "c", .command)] {
+            var images = 0
+            let (controller, view) = try makeEditingSession(onComplete: { if $0 != nil { images += 1 } })
+            try pressKey(code, characters, modifiers: modifiers, in: view)
+            drainMainRunLoop()
+            XCTAssertEqual(images, 1, "key \(code)")
+            XCTAssertTrue(controller.isCaptureSessionEnded)
+            controller.cancel()
+        }
+    }
+
+    func testCommandCWithASelectedAnnotationKeepsEditing() throws {
+        let (controller, view) = try makeEditingSession()
+        defer { controller.cancel() }
+        let canvas = try XCTUnwrap(controller.editControllerForTesting?.canvasForTesting)
+        for _ in 0..<2 {
+            XCTAssertTrue(canvas.insertEmoji("🎯"))
+            try pressKey(8, "c", modifiers: .command, in: view)
+            XCTAssertFalse(controller.isCaptureSessionEnded)
+            try pressKey(0, "a", modifiers: .command, in: view)
+        }
+        try pressKey(8, "c", modifiers: .command, in: view)
+        XCTAssertFalse(controller.isCaptureSessionEnded, "several selected")
+    }
+
+    func testRightClickOpensAMenuOnlyWhileEditing() throws {
+        var menus: [[String]] = []
+        var timers: [Timer] = []
+        defer { timers.forEach { $0.invalidate() } }
+        let observer = NotificationCenter.default.addObserver(
+            forName: NSMenu.didBeginTrackingNotification, object: nil, queue: nil
+        ) { note in
+            guard let menu = note.object as? NSMenu else { return }
+            menus.append(menu.items.map(\.title))
+            // Cancelling before tracking is under way is ignored.
+            let cancel = Timer(timeInterval: 0.1, repeats: true) { _ in
+                menu.cancelTrackingWithoutAnimation()
+            }
+            RunLoop.main.add(cancel, forMode: .common)
+            timers.append(cancel)
+        }
+        defer { NotificationCenter.default.removeObserver(observer) }
+
+        let (controller, view) = try makeEditingSession()
+        try rightClick(in: view)
+        XCTAssertEqual(menus, [[L10n.tipConfirm, L10n.tipSave, L10n.tipPin, "", L10n.tipCancel]])
+        XCTAssertFalse(controller.isCaptureSessionEnded)
+        controller.cancel()
+
+        let selecting = OverlayWindowController(snapshotProvider: ControlledScreenSnapshotProvider(), onComplete: { _ in })
+        selecting.activate()
+        try rightClick(in: try XCTUnwrap(selecting.activeSelectionViews.first))
+        XCTAssertTrue(selecting.isCaptureSessionEnded)
+        XCTAssertEqual(menus.count, 1)
+    }
+
+    private func rightClick(in view: NSView) throws {
+        let window = try XCTUnwrap(view.window)
+        let event = try XCTUnwrap(NSEvent.mouseEvent(
+            with: .rightMouseDown, location: NSPoint(x: view.bounds.midX, y: view.bounds.midY), modifierFlags: [],
+            timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber, context: nil,
+            eventNumber: 0, clickCount: 1, pressure: 1
+        ))
+        NSApp.sendEvent(event)
+    }
+
     func testEscapeClosesTheCornerPanelBeforeLeaving() throws {
         let (controller, view) = try makeEditingSession()
         defer { controller.cancel() }

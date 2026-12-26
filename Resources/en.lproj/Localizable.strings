@@ -95,7 +95,7 @@
 "mergedLongScreenshot" = "Long screenshot merged. Drag the edges to resize, ⌃⌘F to fill the screen";
 "scrollCaptureFinish" = "Done";
 "scrollCaptureNothingCaptured" = "No new content was captured, so no long screenshot was made";
-"scrollCaptureManualHint" = "Scroll inside the selection, then click Done or press any key";
+"scrollCaptureManualHint" = "Scroll inside the selection, then click Done or press Return";
 "pinEditExitHint" = "Editing pinned image. Press X to exit editing";
 "fullScreenEditExitHint" = "Editing full-screen screenshot. Press X to exit editing";
 "editSuspendedToast" = "Edit suspended, trigger screenshot again to continue";
@@ -408,3 +408,5 @@
 "screenshotSaveFailedCopied" = "Screenshot save failed, copied to the clipboard instead: %@";
 "editDiscardedToast" = "Edit discarded. Press ⌘Z in your next screenshot to get it back";
 "restoreDiscardedEdit" = "Restore Discarded Edit";
+"pinClickThroughOnNoIcon" = "Click through is on. Open Clip again to restore it in Settings.";
+"pinReopenClosed" = "Reopen Closed Pin";

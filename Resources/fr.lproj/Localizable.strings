@@ -95,7 +95,7 @@
 "mergedLongScreenshot" = "Capture longue assemblée. Faites glisser les bords pour redimensionner, ⌃⌘F pour remplir l’écran";
 "scrollCaptureFinish" = "Terminé";
 "scrollCaptureNothingCaptured" = "Aucun nouveau contenu capturé : pas de capture longue";
-"scrollCaptureManualHint" = "Faites défiler dans la sélection, puis cliquez sur Terminé ou appuyez sur une touche";
+"scrollCaptureManualHint" = "Faites défiler dans la sélection, puis cliquez sur Terminé ou appuyez sur Retour";
 "pinEditExitHint" = "Modification de l’image épinglée. Appuyez sur X pour quitter";
 "fullScreenEditExitHint" = "Modification de la capture plein écran. Appuyez sur X pour quitter";
 "editSuspendedToast" = "Modification suspendue, relancez une capture pour reprendre";
@@ -408,3 +408,5 @@
 "screenshotSaveFailedCopied" = "Échec de la sauvegarde, capture copiée dans le presse-papiers : %@";
 "editDiscardedToast" = "Modification abandonnée. ⌘Z lors de la prochaine capture pour la retrouver";
 "restoreDiscardedEdit" = "Récupérer la modification abandonnée";
+"pinClickThroughOnNoIcon" = "Clics traversants activés. Rouvrez Clip pour les désactiver dans les réglages.";
+"pinReopenClosed" = "Rouvrir l’épingle fermée";

@@ -95,7 +95,7 @@
 "mergedLongScreenshot" = "長いスクリーンショットをつなげました。端をドラッグでサイズ変更、⌃⌘F で画面いっぱいに表示";
 "scrollCaptureFinish" = "完了";
 "scrollCaptureNothingCaptured" = "新しい内容が取り込まれなかったため、長いスクリーンショットは作成されませんでした";
-"scrollCaptureManualHint" = "選択範囲の中をスクロールし、「完了」をクリックするか任意のキーを押してください";
+"scrollCaptureManualHint" = "選択範囲の中をスクロールし、「完了」をクリックするか Return キーを押してください";
 "pinEditExitHint" = "ピン留め画像を編集中。X キーで編集を終了";
 "fullScreenEditExitHint" = "フルスクリーンのスクリーンショットを編集中。X キーで編集を終了";
 "editSuspendedToast" = "編集を中断しました。もう一度スクリーンショットを撮ると再開します";
@@ -408,3 +408,5 @@
 "screenshotSaveFailedCopied" = "保存できなかったため、クリップボードにコピーしました：%@";
 "editDiscardedToast" = "編集を破棄しました。次のスクリーンショット中に ⌘Z で戻せます";
 "restoreDiscardedEdit" = "破棄した編集を戻す";
+"pinClickThroughOnNoIcon" = "クリック透過がオンです。Clip をもう一度開くと、設定で元に戻せます。";
+"pinReopenClosed" = "閉じたピンをもう一度開く";

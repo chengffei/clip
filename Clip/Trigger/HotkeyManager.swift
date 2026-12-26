@@ -15,6 +15,8 @@ final class HotkeyManager {
     private var fullScreenScreenshotHotKeyRef: EventHotKeyRef?
     private var colorPickerHotKeyRef: EventHotKeyRef?
     private var pinClipboardHotKeyRef: EventHotKeyRef?
+    private var returnHotKeyRefs: [EventHotKeyRef] = []
+    private var returnCallback: (() -> Void)?
     private var callback: ((CaptureTriggerContext) -> Void)?
     private var quickPinCallback: (() -> Void)?
     private var textRecognitionCallback: (() -> Void)?
@@ -34,6 +36,7 @@ final class HotkeyManager {
     private static let copyImageTextHotKeyID: UInt32 = 13
     private static let quickPinHotKeyID: UInt32 = 18
     private static let pinClipboardHotKeyID: UInt32 = 19
+    private static let returnHotKeyID: UInt32 = 20
 
     private init() {}
 
@@ -46,6 +49,7 @@ final class HotkeyManager {
         unregisterFullScreenScreenshot()
         unregisterColorPicker()
         unregisterPinClipboard()
+        unregisterReturn()
         if let handler = eventHandlerRef {
             RemoveEventHandler(handler)
             eventHandlerRef = nil
@@ -261,6 +265,31 @@ final class HotkeyManager {
             UnregisterEventHotKey(ref)
             pinClipboardHotKeyRef = nil
         }
+    }
+
+    /// Takes Return and keypad Enter from every app until `unregisterReturn`.
+    /// Only for the length of a scroll capture. False when Return is refused.
+    func registerReturn(callback: @escaping () -> Void) -> Bool {
+        unregisterReturn()
+        installEventHandlerIfNeeded()
+        for keyCode in [kVK_Return, kVK_ANSI_KeypadEnter] {
+            var ref: EventHotKeyRef?
+            let id = EventHotKeyID(signature: Self.regularHotKeySignature, id: Self.returnHotKeyID)
+            let status = RegisterEventHotKey(UInt32(keyCode), 0, id, GetApplicationEventTarget(), 0, &ref)
+            guard status == noErr, let ref else {
+                unregisterReturn()
+                return false
+            }
+            returnHotKeyRefs.append(ref)
+        }
+        returnCallback = callback
+        return true
+    }
+
+    func unregisterReturn() {
+        returnHotKeyRefs.forEach { UnregisterEventHotKey($0) }
+        returnHotKeyRefs = []
+        returnCallback = nil
     }
 
     // MARK: - Recording lifecycle
@@ -607,6 +636,8 @@ final class HotkeyManager {
                     callback = mgr.colorPickerCallback
                 case HotkeyManager.pinClipboardHotKeyID:
                     callback = mgr.pinClipboardCallback
+                case HotkeyManager.returnHotKeyID:
+                    callback = mgr.returnCallback
                 default:
                     callback = nil
                 }

@@ -23,7 +23,29 @@ final class EditorShortcutRegistryTests: XCTestCase {
             EditorShortcutAction.toolbar(.undo).defaultBinding,
             binding(kVK_ANSI_Z, modifiers: UInt32(cmdKey))
         )
-        XCTAssertEqual(EditorShortcutAction.toolbar(.redo).defaultBinding, binding(kVK_ANSI_Z))
+        XCTAssertEqual(
+            EditorShortcutAction.toolbar(.redo).defaultBinding,
+            binding(kVK_ANSI_Z, modifiers: UInt32(cmdKey | shiftKey))
+        )
+    }
+
+    func testRedoTakesTheStandardKeyAndTheOldOneUntilZIsReused() throws {
+        let saved = Defaults.editorShortcutConfiguration
+        defer { Defaults.editorShortcutConfiguration = saved }
+        Defaults.editorShortcutConfiguration = EditorShortcutConfiguration()
+        func z(_ modifiers: NSEvent.ModifierFlags) throws -> NSEvent {
+            try XCTUnwrap(NSEvent.keyEvent(
+                with: .keyDown, location: .zero, modifierFlags: modifiers, timestamp: 0, windowNumber: 0, context: nil,
+                characters: "z", charactersIgnoringModifiers: "z", isARepeat: false, keyCode: UInt16(kVK_ANSI_Z)
+            ))
+        }
+        XCTAssertTrue(EditorShortcutRegistry.isRedo(try z([.command, .shift])))
+        XCTAssertTrue(EditorShortcutRegistry.isRedo(try z([])))
+        XCTAssertFalse(EditorShortcutRegistry.isRedo(try z(.command)))
+
+        EditorShortcutRegistry.setBinding(binding(kVK_ANSI_Z), for: .toolbar(.pen))
+        XCTAssertFalse(EditorShortcutRegistry.isRedo(try z([])))
+        XCTAssertTrue(EditorShortcutRegistry.isRedo(try z([.command, .shift])))
     }
 
     func testEveryToolbarItemExceptMoveSelectionHasAConfigurableAction() {

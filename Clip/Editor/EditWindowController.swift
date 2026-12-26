@@ -196,7 +196,7 @@ class EditWindowController {
     /// the stitched long screenshot.
     private var scrollCaptureHintWindow: ScrollCaptureHintWindow?
     private var manualScrollCaptureTimer: DispatchSourceTimer?
-    /// Key monitor while Clip is deactivated for scroll capture, so any key
+    /// Key monitor while Clip is deactivated for scroll capture, so Return
     /// stops scrolling and hands the stitched image to the editor.
     private var scrollCaptureKeyMonitor: Any?
 
@@ -3003,6 +3003,41 @@ class EditWindowController {
         )
     }
 
+    /// ⌘C and Return finish the capture like the blue Copy button. With
+    /// annotations selected ⌘C belongs to them, so it never ends the edit.
+    func finishFromStandardKey(_ event: NSEvent) -> Bool {
+        let modifiers = event.modifierFlags.intersection([.command, .option, .control, .shift])
+        let isReturn = modifiers.isEmpty
+            && [kVK_Return, kVK_ANSI_KeypadEnter].contains(Int(event.keyCode))
+        let isCopy = modifiers == .command && event.charactersIgnoringModifiers?.lowercased() == "c"
+        guard isReturn || isCopy, !isTextEditing else { return false }
+        if event.isARepeat || (isCopy && canvasView?.hasSelectedAnnotations == true) { return true }
+        confirmFromKeyboard()
+        return true
+    }
+
+    /// Right-click menu while editing. Returns nil when no action applies.
+    func makeContextMenu() -> NSMenu? {
+        guard canvasView != nil, !isWaitingForWindowCaptureOutput, !isScrollCaptureBusy else { return nil }
+        let menu = NSMenu()
+        for id in [ToolbarItemID.confirm, .save, .pin, .divider1, .close] {
+            if id.isDivider {
+                menu.addItem(.separator())
+                continue
+            }
+            let item = NSMenuItem(title: id.localizedTitle, action: #selector(contextMenuItemChosen(_:)), keyEquivalent: "")
+            item.target = self
+            item.representedObject = id.rawValue
+            menu.addItem(item)
+        }
+        return menu
+    }
+
+    @objc private func contextMenuItemChosen(_ sender: NSMenuItem) {
+        guard let raw = sender.representedObject as? String, let id = ToolbarItemID(rawValue: raw) else { return }
+        _ = performToolbarItem(id, togglesSelectedTool: false)
+    }
+
     /// Save-to-file (⌘S) entry point — mirrors `confirmFromKeyboard`'s phased
     /// behavior so the hotkey works regardless of which stage the editor is in.
     func saveFromKeyboard() {
@@ -3311,17 +3346,26 @@ class EditWindowController {
         return windowBaseImage ?? WindowEffects.roundedCorners(image)
     }
 
-    /// While scroll capture runs Clip is deactivated, so a local key monitor
-    /// would not fire; this global monitor lets any key finish the capture.
+    /// Return finishes a scroll capture. Other keys go to the page, so Space,
+    /// Page Down and the arrows can scroll it. Clip is deactivated meanwhile:
+    /// a hot key also keeps Return away from the page, where it could send a
+    /// half-typed message; the global monitor covers a failed registration.
     private func installScrollCaptureKeyMonitor() {
         removeScrollCaptureKeyMonitor()
-        scrollCaptureKeyMonitor = NSEvent.addGlobalMonitorForEvents(matching: .keyDown) { [weak self] _ in
-            guard let self, self.isScrollCapturing else { return }
-            self.stopScrollCapture()
+        if HotkeyManager.shared.registerReturn(callback: { [weak self] in self?.stopScrollCapture() }) { return }
+        scrollCaptureKeyMonitor = NSEvent.addGlobalMonitorForEvents(matching: .keyDown) { [weak self] event in
+            guard Self.finishesScrollCapture(event) else { return }
+            self?.stopScrollCapture()
         }
     }
 
+    static func finishesScrollCapture(_ event: NSEvent) -> Bool {
+        [kVK_Return, kVK_ANSI_KeypadEnter].contains(Int(event.keyCode))
+            && event.modifierFlags.intersection([.command, .option, .control, .shift]).isEmpty
+    }
+
     private func removeScrollCaptureKeyMonitor() {
+        HotkeyManager.shared.unregisterReturn()
         if let scrollCaptureKeyMonitor {
             NSEvent.removeMonitor(scrollCaptureKeyMonitor)
             self.scrollCaptureKeyMonitor = nil

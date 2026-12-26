@@ -160,6 +160,7 @@ class SettingsView: NSView {
     private var menuBarTitleLabel: NSTextField!
     private var launchAtLoginTitleLabel: NSTextField!
     private var pinAcrossSpacesTitleLabel: NSTextField!
+    private var pinRestoreMouseButton: NSButton!
     private var pinAcrossSpacesSubtitleLabel: NSTextField!
     private var langTitleLabel: NSTextField!
     private var accessibilityNameLabel: NSTextField!
@@ -245,6 +246,12 @@ class SettingsView: NSView {
             self,
             selector: #selector(screenParametersChanged),
             name: NSApplication.didChangeScreenParametersNotification,
+            object: nil
+        )
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(refreshPinRestoreMouse),
+            name: .pinClickThroughDidChange,
             object: nil
         )
     }
@@ -577,7 +584,7 @@ class SettingsView: NSView {
         let pinCard = CardView()
         let pinInner = verticalInnerStack()
         pinCard.addSubview(pinInner)
-        pin(pinInner, to: pinCard, insets: NSEdgeInsets(top: 6, left: 14, bottom: 6, right: 14))
+        pin(pinInner, to: pinCard, insets: NSEdgeInsets(top: 6, left: 14, bottom: 14, right: 14))
         let pinAcrossSpaces = makeToggleRow(
             title: L10n.pinAcrossSpaces,
             subtitle: L10n.pinAcrossSpacesHint,
@@ -589,6 +596,16 @@ class SettingsView: NSView {
         pinAcrossSpacesSwitch = pinAcrossSpaces.toggle
         pinInner.addArrangedSubview(pinAcrossSpaces.row)
         pinAcrossSpaces.row.widthAnchor.constraint(equalTo: pinInner.widthAnchor).isActive = true
+
+        // The menu bar icon can be hidden, so its way back is here as well.
+        let restoreMouse = NSButton(title: L10n.pinRestoreMouse, target: self, action: #selector(pinRestoreMouseClicked))
+        restoreMouse.controlSize = .small
+        restoreMouse.bezelStyle = .rounded
+        restoreMouse.font = NSFont.systemFont(ofSize: 12)
+        pinRestoreMouseButton = restoreMouse
+        pinInner.addArrangedSubview(restoreMouse)
+        pinInner.setCustomSpacing(8, after: restoreMouse)
+        refreshPinRestoreMouse()
 
         capture.addArrangedSubview(pinCard)
         pinCard.widthAnchor.constraint(equalTo: capture.widthAnchor).isActive = true
@@ -2017,6 +2034,13 @@ class SettingsView: NSView {
         Defaults.recordingShowsInput = sender.state == .on
     }
 
+    @objc private func pinRestoreMouseClicked() { PinWindowManager.shared.restoreMouseForAllPins() }
+
+    /// Dimmed unless some pin currently lets clicks through.
+    @objc private func refreshPinRestoreMouse() {
+        pinRestoreMouseButton?.isEnabled = PinWindowManager.shared.hasClickThroughPins
+    }
+
     @objc private func pinAcrossSpacesToggled(_ sender: NSSwitch) {
         Defaults.pinAcrossSpaces = sender.state == .on
     }
@@ -3095,6 +3119,7 @@ class SettingsView: NSView {
         quitButton?.title = L10n.settingsQuit + "…"
         launchAtLoginTitleLabel?.stringValue = L10n.launchAtLogin
         pinAcrossSpacesTitleLabel?.stringValue = L10n.pinAcrossSpaces
+        pinRestoreMouseButton?.title = L10n.pinRestoreMouse
         pinAcrossSpacesSubtitleLabel?.stringValue = L10n.pinAcrossSpacesHint
         pinAcrossSpacesSwitch?.state = Defaults.pinAcrossSpaces ? .on : .off
         langTitleLabel?.stringValue = L10n.languageHeader

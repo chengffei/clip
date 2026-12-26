@@ -95,7 +95,7 @@
 "mergedLongScreenshot" = "긴 스크린샷을 합쳤습니다. 가장자리를 드래그해 크기를 조절하고, ⌃⌘F로 화면을 채웁니다";
 "scrollCaptureFinish" = "완료";
 "scrollCaptureNothingCaptured" = "새로 캡처된 내용이 없어 긴 스크린샷을 만들지 않았습니다";
-"scrollCaptureManualHint" = "선택 영역 안에서 스크롤한 다음 완료를 클릭하거나 아무 키나 누르세요";
+"scrollCaptureManualHint" = "선택 영역 안에서 스크롤한 다음 완료를 클릭하거나 Return 키를 누르세요";
 "pinEditExitHint" = "고정 이미지 편집 중. X를 누르면 편집을 마칩니다";
 "fullScreenEditExitHint" = "전체 화면 스크린샷 편집 중. X를 누르면 편집을 마칩니다";
 "editSuspendedToast" = "편집이 일시 중단되었습니다. 스크린샷을 다시 실행하면 이어서 편집합니다";
@@ -408,3 +408,5 @@
 "screenshotSaveFailedCopied" = "스크린샷을 저장하지 못해 클립보드에 복사했습니다: %@";
 "editDiscardedToast" = "편집을 취소했습니다. 다음 스크린샷 중 ⌘Z로 되돌릴 수 있습니다";
 "restoreDiscardedEdit" = "취소한 편집 복원";
+"pinClickThroughOnNoIcon" = "클릭 통과가 켜졌습니다. Clip을 다시 열어 설정에서 되돌릴 수 있습니다.";
+"pinReopenClosed" = "닫은 고정 이미지 다시 열기";

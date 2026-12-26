@@ -113,7 +113,7 @@ enum EditorShortcutAction: Hashable {
             modifiers = UInt32(cmdKey)
         case .toolbar(.redo):
             keyCode = kVK_ANSI_Z
-            modifiers = 0
+            modifiers = UInt32(cmdKey | shiftKey)
         case .toolbar(.pin):
             keyCode = kVK_ANSI_P
             modifiers = 0
@@ -208,6 +208,15 @@ enum EditorShortcutRegistry {
 
     static func eventMatches(_ event: NSEvent, action: EditorShortcutAction) -> Bool {
         binding(for: action)?.matches(event) == true
+    }
+
+    /// Redo moved from bare Z to the standard ⇧⌘Z. Bare Z keeps working for
+    /// anyone used to it, unless redo was customized or Z now does something else.
+    static func isRedo(_ event: NSEvent) -> Bool {
+        if eventMatches(event, action: .toolbar(.redo)) { return true }
+        return EditorShortcutBinding(keyCode: UInt32(kVK_ANSI_Z), modifiers: 0).matches(event)
+            && !hasOverride(for: .toolbar(.redo))
+            && action(matching: event) == nil
     }
 
     static func hasOverride(for action: EditorShortcutAction) -> Bool {

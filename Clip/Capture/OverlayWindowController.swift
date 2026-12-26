@@ -761,6 +761,10 @@ class OverlayWindowController {
             if self?.editController?.handleEditorShortcutFromKeyboard(for: event) == true {
                 return nil
             }
+            if self?.colorSamplerActiveProvider() != true,
+               self?.editController?.finishFromStandardKey(event) == true {
+                return nil
+            }
             return event
         }
         leftMouseLocalMonitor = NSEvent.addLocalMonitorForEvents(matching: .leftMouseDown) { [weak self] event in
@@ -798,13 +802,24 @@ class OverlayWindowController {
             if self?.editController?.isTextEditing == true {
                 return event
             }
+            // Before an edit starts a right-click backs out; afterwards it
+            // opens a menu, so a stray click cannot throw the capture away.
+            if let editor = self?.editController {
+                if self?.colorSamplerActiveProvider() != true, let menu = editor.makeContextMenu(),
+                   let view = event.window?.contentView {
+                    ToolTipWindow.hide()
+                    // In the overlay's own view, so it opens above the overlay.
+                    menu.popUp(positioning: nil, at: view.convert(event.locationInWindow, from: nil), in: view)
+                }
+                return nil
+            }
             self?.cancel()
             return nil
         }
         rightMouseGlobalMonitor = NSEvent.addGlobalMonitorForEvents(matching: .rightMouseDown) { [weak self] _ in
-            if self?.editController?.isTextEditing == true {
-                return
-            }
+            // With an editor open these clicks belong to another app, such as
+            // the page being scrolled for a long screenshot.
+            guard self?.editController == nil else { return }
             self?.cancel()
         }
 
