@@ -2083,9 +2083,9 @@ class EditWindowController {
             ) + [previewWindow].compactMap { $0.windowNumber > 0 ? CGWindowID($0.windowNumber) : nil },
             isWholeWindow: isWindowCapture
         )
-        capturer.onPreviewUpdated = { [weak self] image in
+        capturer.onPreviewUpdated = { [weak self] image, growsUp in
             guard let self, self.isScrollCapturing else { return }
-            self.scrollPreviewWindow?.updatePreview(image, anchorRect: self.selectionRect, screen: self.screen)
+            self.scrollPreviewWindow?.updatePreview(image, growsUp: growsUp, anchorRect: self.selectionRect, screen: self.screen)
         }
         scrollCapturer = capturer
         FileLog.write("scroll capture started")
@@ -4364,11 +4364,23 @@ private final class RotationSubToolbar: NSView {
 /// Small live thumbnail of the stitched long screenshot beside the selection.
 /// The window is exactly the scaled image, with no padding, so no surface
 /// colour shows around it (the 2026-10-27 "white border").
-private final class ScrollPreviewWindow: NSPanel {
+final class ScrollPreviewWindow: NSPanel {
     private let imageView = NSImageView()
-    private let maxPreviewWidth: CGFloat = 96
-    private let maxPreviewHeight: CGFloat = 320
+    private static let maxPreviewWidth: CGFloat = 96
+    private static let minPreviewWidth: CGFloat = 40
     private let gap: CGFloat = 12
+
+    /// Thumbnail size and how much of the image's height it shows. The whole
+    /// page stays visible: the thumbnail grows as tall as the selection, then
+    /// narrows. Only a page too long even for the narrowest one is cut.
+    static func layout(imageSize: NSSize, selectionHeight: CGFloat) -> (size: NSSize, shownFraction: CGFloat) {
+        let maxHeight = max(320, selectionHeight)
+        let aspect = imageSize.height / imageSize.width
+        let width = max(minPreviewWidth, min(maxPreviewWidth, maxHeight / aspect)).rounded()
+        let fullHeight = max(1, (width * aspect).rounded())
+        let height = min(maxHeight, fullHeight)
+        return (NSSize(width: width, height: height), height / fullHeight)
+    }
 
     init() {
         super.init(
@@ -4396,18 +4408,16 @@ private final class ScrollPreviewWindow: NSPanel {
         contentView = imageView
     }
 
-    /// Fits the whole stitched image so far; once it is taller than the cap
-    /// the thumbnail keeps the cap and shows the newest part at the bottom.
-    func updatePreview(_ image: NSImage, anchorRect: NSRect, screen: NSScreen?) {
+    func updatePreview(_ image: NSImage, growsUp: Bool, anchorRect: NSRect, screen: NSScreen?) {
         guard image.size.width > 0, image.size.height > 0 else { return }
-        let width = maxPreviewWidth
-        let fullHeight = (width * image.size.height / image.size.width).rounded()
-        let height = min(maxPreviewHeight, fullHeight)
-        if fullHeight > height {
-            // Show the bottom band at the thumbnail's scale.
-            let bandHeight = image.size.height * height / fullHeight
+        let (size, shownFraction) = Self.layout(imageSize: image.size, selectionHeight: anchorRect.height)
+        let width = size.width, height = size.height
+        if shownFraction < 1 {
+            // Show the newest end at the thumbnail's scale.
+            let bandHeight = image.size.height * shownFraction
+            let bandY = growsUp ? image.size.height - bandHeight : 0
             let band = NSImage(size: NSSize(width: image.size.width, height: bandHeight), flipped: false) { rect in
-                image.draw(in: rect, from: NSRect(x: 0, y: 0, width: image.size.width, height: bandHeight),
+                image.draw(in: rect, from: NSRect(x: 0, y: bandY, width: image.size.width, height: bandHeight),
                            operation: .copy, fraction: 1)
                 return true
             }

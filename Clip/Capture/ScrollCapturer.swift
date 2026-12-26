@@ -45,7 +45,8 @@ final class ScrollCapturer {
         case noOverlap
     }
 
-    var onPreviewUpdated: ((NSImage) -> Void)?
+    /// The page so far, and whether it grows upward.
+    var onPreviewUpdated: ((NSImage, Bool) -> Void)?
     /// Readable from any thread without waiting on the capture queue, which
     /// may itself be waiting on the main thread.
     var frameCount: Int { countLock.withLock { storedFrameCount } }
@@ -103,7 +104,6 @@ final class ScrollCapturer {
     /// only, so the corners don't repeat at every seam (2026-12-26).
     private let windowCornerRows: Int
     private var footerRows: Int { max(stickyFooterPx ?? 0, windowCornerRows) }
-    private var previewFooterTrimmed = false
     private var stickyHeaderDetectionDone: Bool = false
     private var stickyHeaderSamplesTaken: Int = 0
 
@@ -112,7 +112,10 @@ final class ScrollCapturer {
     // full-resolution preview buffer it replaced was copied in full for every
     // accepted frame (2026-11-09).
     private var previewThumbnail: PreviewThumbnail?
-    private var previewHeightPixels: Int = 0
+    /// Page row of the last accepted frame's top; the first frame's is 0.
+    private var previewKeptPosition = 0
+    /// Page position the preview last showed.
+    private var previewShownPosition = 0
     private var previewScale: CGFloat = 1
     private var previewPointWidth: CGFloat = 0
     /// Smallest footer allowance any trimmed frame kept; the final stitch
@@ -167,11 +170,12 @@ final class ScrollCapturer {
     /// `tracking` feeds the frames through the live stream's motion
     /// tracker instead of the per-poll overlap search.
     static func stitchForTesting(
-        _ images: [NSImage], tracking: Bool = false, windowCornerRows: Int = 0,
-        previewSink: ((NSImage) -> Void)? = nil
+        _ images: [NSImage], tracking: Bool = false, windowCornerRows: Int = 0, minimumNewRows: Int = 8,
+        previewSink: ((NSImage, Bool) -> Void)? = nil
     ) -> (accepted: Int, image: NSImage?) {
         let capturer = ScrollCapturer(
-            replaying: images, tracking: tracking, windowCornerRows: windowCornerRows, previewSink: previewSink)
+            replaying: images, tracking: tracking, windowCornerRows: windowCornerRows,
+            minimumNewRows: minimumNewRows, previewSink: previewSink)
         return capturer.captureQueue.sync {
             if ProcessInfo.processInfo.environment["CLIP_SCROLL_BENCH"] != nil {
                 let bytes = capturer.frames.reduce(0) { $0 + $1.bitmap.height * $1.bitmap.bytesPerRow }
@@ -185,7 +189,8 @@ final class ScrollCapturer {
     deinit { stream?.stop() }
 
     private init(
-        replaying images: [NSImage], tracking: Bool, windowCornerRows: Int, previewSink: ((NSImage) -> Void)? = nil
+        replaying images: [NSImage], tracking: Bool, windowCornerRows: Int, minimumNewRows: Int,
+        previewSink: ((NSImage, Bool) -> Void)? = nil
     ) {
         self.windowCornerRows = windowCornerRows
         captureRect = .zero
@@ -194,7 +199,8 @@ final class ScrollCapturer {
         onPreviewUpdated = previewSink
         for image in images {
             if tracking, let frame = makeFrame(from: image) {
-                _ = track(frame, minimumNewRows: 8)
+                _ = track(frame, minimumNewRows: minimumNewRows)
+                showTrackedFrameInPreview()
             } else {
                 _ = consider(image)
             }
@@ -403,6 +409,7 @@ final class ScrollCapturer {
             let result = track(frame, minimumNewRows: last ? 8 : max(8, bitmap.height / 4))
             if result == .appended || outcome != .appended { outcome = result }
         }
+        showTrackedFrameInPreview()
         return outcome
     }
 
@@ -653,11 +660,10 @@ final class ScrollCapturer {
         FileLog.write("scroll capture frame \(frames.count + 1) overlap=\(overlap) new=\(frame.bitmap.height - overlap) of \(frame.bitmap.height)px\(up ? " up" : "")")
         frames.append(frame)
         overlaps.append(overlap)
-        if up {
-            prependToPreview(frame.bitmap, overlapPixels: overlap)
-        } else {
-            appendToPreview(frame.bitmap, overlapPixels: overlap)
-        }
+        let newRows = frame.bitmap.height - overlap
+        let position = previewKeptPosition + (up ? -newRows : newRows)
+        showInPreview(frame.bitmap, at: position)
+        previewKeptPosition = position
         trimFrameBeforeLast(up: up)
     }
 
@@ -695,54 +701,55 @@ final class ScrollCapturer {
     private func initPreview(from frame: CapturedFrame) {
         previewScale = CGFloat(frame.bitmap.height) / max(frame.pointSize.height, 1)
         previewPointWidth = frame.pointSize.width
-        previewFooterTrimmed = false
-        guard let thumbnail = PreviewThumbnail(sourceWidth: frame.bitmap.width, sourceHeight: frame.bitmap.height),
-              let image = frame.bitmap.makeCGImage(rows: 0..<frame.bitmap.height) else { return }
-        thumbnail.append(image, sourceRows: frame.bitmap.height)
+        previewKeptPosition = 0
+        guard let thumbnail = PreviewThumbnail(sourceWidth: frame.bitmap.width, sourceHeight: frame.bitmap.height)
+        else { return }
         previewThumbnail = thumbnail
-        previewHeightPixels = frame.bitmap.height
-        emitPreviewImage()
+        showInPreview(frame.bitmap, at: 0)
     }
 
-    private func appendToPreview(_ bitmap: BitmapData, overlapPixels: Int) {
-        guard let previewThumbnail else { return }
+    /// Frames are kept only every quarter screen, so without this the preview
+    /// stopped short of what the user had already scrolled to (2026-12-26).
+    private func showTrackedFrameInPreview() {
+        guard let kept = frames.last else { return }
+        let advance = trackedPosition - keptPosition
+        let ahead = scrollsUp.map { $0 ? advance < 0 : advance > 0 } ?? (advance != 0)
+        let frame = ahead ? trackedFrame ?? kept : kept
+        let position = previewKeptPosition + (ahead ? advance : 0)
+        guard position != previewShownPosition else { return }
+        showInPreview(frame.bitmap, at: position)
+    }
 
-        let newRows = bitmap.height - overlapPixels
-        guard newRows > 0 else { return }
-        // A sticky footer would otherwise repeat between every appended band:
-        // drop it from the first frame once and take new rows from above it.
-        let footer = min(footerRows, max(0, bitmap.height - newRows))
-        if footer > 0, !previewFooterTrimmed {
-            let trimmed = min(footer, previewHeightPixels)
-            previewThumbnail.removeFromEnd(sourceRows: trimmed)
-            previewHeightPixels -= trimmed
-            previewFooterTrimmed = true
+    /// Draws a frame whose top sits at page row `position` and publishes the
+    /// page up to it. Mirrors the final stitch: a fixed footer shows once, at
+    /// the bottom, and a fixed header once, at the top.
+    private func showInPreview(_ bitmap: BitmapData, at position: Int) {
+        guard let previewThumbnail else { return }
+        let height = bitmap.height
+        let footer = min(footerRows, height)
+        let up = scrollsUp ?? (position < 0)
+        // Until the direction is settled, a look the other way may have
+        // painted over the first frame.
+        if frames.count == 1, position != 0 { previewThumbnail.draw(frames[0].bitmap, rows: 0..<height, at: 0) }
+        if position == 0 {
+            previewThumbnail.draw(bitmap, rows: 0..<height, at: 0)
+        } else if up {
+            previewThumbnail.draw(bitmap, rows: 0..<(height - footer), at: position)
+        } else {
+            // Everything above the last kept frame's footer is already there.
+            let start = max(0, min(height, previewKeptPosition + height - footer - position))
+            previewThumbnail.draw(bitmap, rows: start..<height, at: position + start)
         }
-        let sourceStart = previewFooterTrimmed ? bitmap.height - footer - newRows : overlapPixels
-        guard let band = bitmap.makeCGImage(rows: sourceStart..<(sourceStart + newRows)) else { return }
-        previewThumbnail.append(band, sourceRows: newRows)
-        previewHeightPixels += newRows
-        emitPreviewImage()
+        previewShownPosition = position
+        emitPreviewImage(rows: min(0, position)..<(max(0, position) + height), growsUp: up)
     }
 
-    /// Scrolling up, the new frame sits above the page so far: its top rows
-    /// go above the thumbnail.
-    private func prependToPreview(_ bitmap: BitmapData, overlapPixels: Int) {
-        guard let previewThumbnail else { return }
-        let newRows = bitmap.height - overlapPixels
-        guard newRows > 0, let band = bitmap.makeCGImage(rows: 0..<newRows) else { return }
-        previewThumbnail.prepend(band, sourceRows: newRows)
-        previewHeightPixels += newRows
-        emitPreviewImage()
-    }
-
-    private func emitPreviewImage() {
-        guard let previewThumbnail, previewHeightPixels > 0,
-              let cgImage = previewThumbnail.makeImage() else { return }
-        let totalHeightPoints = CGFloat(previewHeightPixels) / previewScale
+    private func emitPreviewImage(rows: Range<Int>, growsUp: Bool) {
+        guard let cgImage = previewThumbnail?.makeImage(rows: rows) else { return }
+        let totalHeightPoints = CGFloat(rows.count) / previewScale
         let image = NSImage(cgImage: cgImage, size: NSSize(width: previewPointWidth, height: totalHeightPoints))
         let sink = onPreviewUpdated
-        DispatchQueue.main.async { sink?(image) }
+        DispatchQueue.main.async { sink?(image, growsUp) }
     }
 
     /// A downscaled strip of the stitched page so far. Bands are drawn in at
@@ -756,10 +763,6 @@ final class ScrollCapturer {
         private var capacity: Int
         /// Thumbnail row where source row 0 (the top of the first frame) sits.
         private var anchor: Int
-        /// Source rows covered so far; `sourceTop` goes negative when the
-        /// page grows upward.
-        private var sourceTop = 0
-        private var sourceBottom = 0
 
         init?(sourceWidth: Int, sourceHeight: Int) {
             guard sourceWidth > 0, sourceHeight > 0 else { return nil }
@@ -799,32 +802,18 @@ final class ScrollCapturer {
             anchor += shift
         }
 
-        private func draw(_ image: CGImage, sourceRange: Range<Int>) {
-            ensureRoom(top: row(sourceRange.lowerBound), bottom: row(sourceRange.upperBound))
-            let top = row(sourceRange.lowerBound)
-            let bottom = row(sourceRange.upperBound)
+        /// Draws `rows` of a frame with the first of them at page row `target`.
+        func draw(_ bitmap: BitmapData, rows: Range<Int>, at target: Int) {
+            guard !rows.isEmpty, let image = bitmap.makeCGImage(rows: rows) else { return }
+            ensureRoom(top: row(target), bottom: row(target + rows.count))
+            let top = row(target), bottom = row(target + rows.count)
             guard bottom > top, top >= 0, bottom <= capacity else { return }
             context.draw(image, in: CGRect(x: 0, y: CGFloat(capacity - bottom),
                                            width: CGFloat(Self.pixelWidth), height: CGFloat(bottom - top)))
         }
 
-        func append(_ image: CGImage, sourceRows rows: Int) {
-            draw(image, sourceRange: sourceBottom..<(sourceBottom + rows))
-            sourceBottom += rows
-        }
-
-        func prepend(_ image: CGImage, sourceRows rows: Int) {
-            draw(image, sourceRange: (sourceTop - rows)..<sourceTop)
-            sourceTop -= rows
-        }
-
-        func removeFromEnd(sourceRows rows: Int) {
-            sourceBottom = max(sourceTop, sourceBottom - rows)
-        }
-
-        func makeImage() -> CGImage? {
-            let top = row(sourceTop)
-            let bottom = row(sourceBottom)
+        func makeImage(rows: Range<Int>) -> CGImage? {
+            let top = row(rows.lowerBound), bottom = row(rows.upperBound)
             guard bottom > top, top >= 0, bottom <= capacity else { return nil }
             return context.makeImage()?.cropping(to: CGRect(x: 0, y: top, width: Self.pixelWidth, height: bottom - top))
         }

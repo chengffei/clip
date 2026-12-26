@@ -60,7 +60,7 @@ final class ScrollMemoryBenchTests: XCTestCase {
         var previews = 0
         var lastPreview: NSImage?
         let started = Date()
-        let result = ScrollCapturer.stitchForTesting(images, tracking: true) { image in
+        let result = ScrollCapturer.stitchForTesting(images, tracking: true) { image, _ in
             previews += 1
             lastPreview = image
         }

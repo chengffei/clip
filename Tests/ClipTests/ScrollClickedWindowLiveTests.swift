@@ -80,6 +80,13 @@ final class ScrollClickedWindowLiveTests: XCTestCase {
             RunLoop.main.run(until: Date().addingTimeInterval(0.016))
         }
         RunLoop.main.run(until: Date().addingTimeInterval(0.3))
+        // Before finishing, the thumbnail already shows the page to its end.
+        let preview = try XCTUnwrap(app.windows.first { $0 is ScrollPreviewWindow && $0.isVisible })
+        XCTAssertEqual(preview.frame.height / preview.frame.width, (header + rows.frame.height) / size.width, accuracy: 0.03)
+        if let dir = ProcessInfo.processInfo.environment["CLIP_SNAPSHOT_DIR"] {
+            let shown = try XCTUnwrap((preview.contentView as? NSImageView)?.image)
+            try shown.pngDataPreservingBacking()?.write(to: URL(fileURLWithPath: "\(dir)/preview.png"))
+        }
         controller.confirmFromKeyboard()
         let deadline = Date().addingTimeInterval(15)
         while controller.isWindowCapture, Date() < deadline { RunLoop.main.run(until: Date().addingTimeInterval(0.1)) }

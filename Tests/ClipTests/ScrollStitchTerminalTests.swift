@@ -97,6 +97,64 @@ final class ScrollStitchTerminalTests: XCTestCase {
         }
     }
 
+    /// The preview once stopped at the last kept frame and dropped the footer,
+    /// so it looked cut off until the capture was finished (2026-12-26).
+    func testPreviewShowsThePageUpToTheCurrentScrollPosition() throws {
+        let footer = 160, page = makePage(height: frameHeight + 700)
+        // The last step is under a quarter frame: tracked, but not kept.
+        for tops in [[0, 100, 260, 400, 560, 700], [700, 600, 440, 300, 140, 0], [300, 200, 300, 460, 600, 700]] {
+            var previews: [NSImage] = []
+            let result = ScrollCapturer.stitchForTesting(
+                tops.map { slice(page, top: $0, footerHeight: footer) }, tracking: true, windowCornerRows: 64,
+                minimumNewRows: frameHeight / 4, previewSink: { image, _ in previews.append(image) })
+            XCTAssertLessThan(result.accepted, tops.count)
+            RunLoop.main.run(until: Date().addingTimeInterval(0.05))
+            let preview = try XCTUnwrap(previews.last)
+            let first = tops.last! == 0 ? 0 : tops[0]
+            let covered = frameHeight + 700 - first
+            XCTAssertEqual(preview.size.height, CGFloat(covered) / 2, accuracy: 0.5)
+
+            // Same picture as the page, with the footer once at the bottom.
+            let cg = try XCTUnwrap(preview.cgImage(forProposedRect: nil, context: nil, hints: nil))
+            let whole = try XCTUnwrap(page.cropping(to: CGRect(x: 0, y: first, width: width, height: covered)))
+            let mismatched = thumbnailMismatches(cg, whole, ignoringBottom: footer)
+            // Lone rows differ by resampling; a misplaced band is a run of them
+            // (a text line is about 8 thumbnail rows).
+            let runs = mismatched.filter { mismatched.contains($0 + 1) && mismatched.contains($0 + 2) }
+            XCTAssertEqual(runs, [], "tops \(tops)")
+            let last = rgba(cg).suffix(cg.width * 4 * 3).prefix(cg.width * 2)
+            XCTAssertGreaterThan(last.reduce(0) { $0 + Int($1) } / last.count, 240, "footer missing for tops \(tops)")
+        }
+    }
+
+    func testPreviewWindowFitsTheWholePage() {
+        // The mini program capture that looked cut: 414 x 2140 pt.
+        let fits = ScrollPreviewWindow.layout(imageSize: NSSize(width: 414, height: 2140), selectionHeight: 780)
+        XCTAssertEqual(fits.shownFraction, 1)
+        XCTAssertEqual(fits.size.width, 96)
+        let long = ScrollPreviewWindow.layout(imageSize: NSSize(width: 414, height: 6000), selectionHeight: 780)
+        XCTAssertEqual(long.shownFraction, 1, accuracy: 0.02)
+        XCTAssertLessThan(long.size.width, 96)
+        XCTAssertLessThan(ScrollPreviewWindow.layout(imageSize: NSSize(width: 414, height: 20000), selectionHeight: 780).shownFraction, 1)
+    }
+
+    /// Thumbnail rows that differ from the page scaled down the same way. A
+    /// band may land one thumbnail row off, since bands start on whole rows.
+    private func thumbnailMismatches(_ thumbnail: CGImage, _ page: CGImage, ignoringBottom: Int) -> [Int] {
+        let context = CGContext(
+            data: nil, width: thumbnail.width, height: thumbnail.height, bitsPerComponent: 8, bytesPerRow: 0,
+            space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+        context.interpolationQuality = .medium
+        context.draw(page, in: CGRect(x: 0, y: 0, width: thumbnail.width, height: thumbnail.height))
+        let a = rgba(thumbnail), b = rgba(context.makeImage()!), stride = thumbnail.width * 4
+        let end = thumbnail.height - ignoringBottom * thumbnail.height / page.height - 2
+        return (1..<end).filter { row in
+            (-1...1).map { shift in
+                (0..<stride).reduce(0) { $0 + abs(Int(a[row * stride + $1]) - Int(b[(row + shift) * stride + $1])) }
+            }.min()! > stride * 10
+        }
+    }
+
     // MARK: - Fixtures
 
     private func makePage(height: Int) -> CGImage {
