@@ -45,6 +45,10 @@ class KeyMonitor {
     private var tapDownTime: TimeInterval = 0
     private var commandIsDown = false
     private var otherKeyPressed = false
+    /// What set `otherKeyPressed`, for the log ("key", "mouse", "scroll", …).
+    private var dirtySource: String?
+    /// Input seen while ⌘ was held that deliberately does not break the tap.
+    private var ignoredSource: String?
 
     /// A tap is a ⌘ press released within this time with no other input
     /// (Karabiner's to_if_alone and QMK's tapping term use the same rule).
@@ -95,13 +99,17 @@ class KeyMonitor {
         }
         keyDownMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.keyDown, .leftMouseDown, .rightMouseDown, .otherMouseDown, .scrollWheel, .magnify, .rotate, .swipe, .gesture]) { [weak self] event in
             switch event.type {
-            case .scrollWheel, .magnify, .rotate, .swipe, .gesture:
-                self?.notePointerGesture()
-                return
+            case .scrollWheel:
+                self?.noteScroll(isMomentum: !event.momentumPhase.isEmpty)
+            case .gesture:
+                self?.noteIgnoredInput("touch")
+            case .magnify, .rotate, .swipe:
+                self?.notePointerGesture("gesture\(event.type.rawValue)")
+            case .keyDown:
+                self?.markDirty("key")
             default:
-                break
+                self?.markDirty("mouse")
             }
-            self?.otherKeyPressed = true
         }
         Self.log.notice("path: NSEvent monitors, accessibility=\(axTrusted)")
         FileLog.write("KeyMonitor path=nsevent-monitor accessibility=\(axTrusted)")
@@ -136,7 +144,7 @@ class KeyMonitor {
         previousCommandDownTime = 0
         lastCommandUpTime = 0
         commandIsDown = false
-        otherKeyPressed = false
+        clearDirty()
     }
 
     private func handleFlagsChanged(_ event: NSEvent) {
@@ -156,9 +164,12 @@ class KeyMonitor {
         // speculative full-screen snapshot.
         // Scrolls and trackpad gestures count only while ⌘ is held (⌘-scroll zoom,
         // pinch): momentum scrolling right before a real double tap must not block it.
+        // Momentum scrolling and bare touches (type 29) never count: both keep
+        // arriving on their own while ⌘ is tapped.
         let types: [CGEventType] = [.flagsChanged, .keyDown, .leftMouseDown, .rightMouseDown, .otherMouseDown, .scrollWheel]
         let mask = types.reduce(CGEventMask(0)) { $0 | (CGEventMask(1) << $1.rawValue) }
             | Self.gestureEventTypes.reduce(CGEventMask(0)) { $0 | (CGEventMask(1) << $1) }
+            | (CGEventMask(1) << Self.touchEventType)
 
         guard let tap = CGEvent.tapCreate(
             tap: .cgSessionEventTap,
@@ -190,13 +201,16 @@ class KeyMonitor {
         switch type {
         case .tapDisabledByTimeout, .tapDisabledByUserInput:
             Self.log.error("event tap disabled (\(type.rawValue)), re-enabling")
+            FileLog.write("KeyMonitor tap disabled type=\(type.rawValue), re-enabling")
             if let eventTap {
                 CGEvent.tapEnable(tap: eventTap, enable: true)
             }
-        case .keyDown, .leftMouseDown, .rightMouseDown, .otherMouseDown:
-            otherKeyPressed = true
+        case .keyDown:
+            markDirty("key")
+        case .leftMouseDown, .rightMouseDown, .otherMouseDown:
+            markDirty("mouse")
         case .scrollWheel:
-            notePointerGesture()
+            noteScroll(isMomentum: event.getIntegerValueField(.scrollWheelEventMomentumPhase) != 0)
         case .flagsChanged:
             let flags = event.flags
             handleModifierSample(ModifierSample(
@@ -207,29 +221,61 @@ class KeyMonitor {
                 eventUptime: Double(event.timestamp) / 1_000_000_000
             ))
         default:
-            if Self.gestureEventTypes.contains(UInt64(type.rawValue)) {
-                notePointerGesture()
+            let raw = UInt64(type.rawValue)
+            if raw == Self.touchEventType {
+                noteIgnoredInput("touch")
+            } else if Self.gestureEventTypes.contains(raw) {
+                notePointerGesture("gesture\(raw)")
             }
         }
     }
 
-    /// NSEvent raw types for trackpad gestures (rotate 18, gesture 29,
-    /// magnify 30, swipe 31, smartMagnify 32); CGEventType has no names for them.
-    private static let gestureEventTypes: [UInt64] = [18, 29, 30, 31, 32]
+    /// NSEvent raw types for trackpad gestures (rotate 18, magnify 30,
+    /// swipe 31, smartMagnify 32); CGEventType has no names for them.
+    private static let gestureEventTypes: [UInt64] = [18, 30, 31, 32]
+
+    /// NSEventTypeGesture: sent for every touch frame while a finger rests on
+    /// the trackpad, so it says nothing about intent. Logged, never counted.
+    private static let touchEventType: UInt64 = 29
 
     /// A scroll or trackpad gesture made while ⌘ is held breaks the tap.
-    func notePointerGesture() {
-        if commandIsDown { otherKeyPressed = true }
+    func notePointerGesture(_ source: String = "gesture") {
+        if commandIsDown { markDirty(source) }
+    }
+
+    /// Momentum scrolling is the system coasting after the fingers left; only
+    /// a scroll the user is driving breaks the tap.
+    func noteScroll(isMomentum: Bool) {
+        if isMomentum {
+            noteIgnoredInput("momentum")
+        } else {
+            notePointerGesture("scroll")
+        }
     }
 
     /// Test hook: a mouse button went down (the event tap and the fallback monitors do the same).
-    func noteMouseDown() { otherKeyPressed = true }
+    func noteMouseDown() { markDirty("mouse") }
+
+    private func markDirty(_ source: String) {
+        otherKeyPressed = true
+        if dirtySource == nil { dirtySource = source }
+    }
+
+    private func noteIgnoredInput(_ source: String) {
+        if commandIsDown, ignoredSource == nil { ignoredSource = source }
+    }
+
+    private func clearDirty() {
+        otherKeyPressed = false
+        dirtySource = nil
+        ignoredSource = nil
+    }
 
     func handleModifierSample(_ sample: ModifierSample) {
         guard isEnabled else { return }
 
         if sample.hasDisruptiveModifiers {
-            otherKeyPressed = true
+            markDirty("modifier")
             tapDownTime = 0
             commandIsDown = sample.commandIsDown
             return
@@ -270,7 +316,7 @@ class KeyMonitor {
             tapDownTime = 0
             previousCommandDownTime = commandDownTime
             commandDownTime = now
-            otherKeyPressed = false
+            clearDirty()
             return
         }
 
@@ -280,11 +326,11 @@ class KeyMonitor {
             let hold = now - commandDownTime
             let isTap = commandDownTime > 0 && !otherKeyPressed && hold <= Self.maxTapHold
             tapDownTime = isTap ? commandDownTime : 0
-            FileLog.write("⌘ up hold=\(Self.ms(hold))ms otherKey=\(otherKeyPressed) tap=\(isTap)")
+            FileLog.write("⌘ up hold=\(Self.ms(hold))ms otherKey=\(otherKeyPressed) by=\(dirtySource ?? "-") ignored=\(ignoredSource ?? "-") tap=\(isTap)")
             if isTap, isRegularDoubleTapEnabled, let onFirstTapReleased {
                 onFirstTapReleased()
             }
-            otherKeyPressed = false
+            clearDirty()
             return
         }
 

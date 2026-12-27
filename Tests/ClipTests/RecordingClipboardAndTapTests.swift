@@ -134,4 +134,26 @@ final class CommandTapMisfireTests: XCTestCase {
         }
         XCTAssertEqual(r.triggers, 1)
     }
+
+    func testMomentumScrollDuringTapDoesNotBlock() {
+        // A scroll still coasting while ⌘ is tapped (2026-12-27).
+        let r = run { m in
+            m.handleModifierSample(sample(true, 60.00))
+            m.noteScroll(isMomentum: true)
+            m.handleModifierSample(sample(false, 60.08))
+            m.handleModifierSample(sample(true, 60.16))
+        }
+        XCTAssertEqual(r.triggers, 1)
+        XCTAssertEqual(r.prefetches, 1)
+    }
+
+    func testDrivenScrollDuringTapStillBlocks() {
+        let r = run { m in
+            m.handleModifierSample(sample(true, 70.00))
+            m.noteScroll(isMomentum: false)
+            m.handleModifierSample(sample(false, 70.08))
+            m.handleModifierSample(sample(true, 70.16))
+        }
+        XCTAssertEqual(r.triggers, 0)
+    }
 }
