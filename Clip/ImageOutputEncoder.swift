@@ -21,6 +21,26 @@ enum ImageOutputEncoder {
     private static let indexedPNGCompressionLevel: Int32 = 6
     private static let queue = DispatchQueue(label: "clip.image-output-encoder", qos: .userInitiated)
 
+    /// Images still being encoded or handed to their completion. Main thread only.
+    private static var unfinished = 0
+    private static var idleHandlers: [() -> Void] = []
+    static var isIdle: Bool { unfinished == 0 }
+
+    /// Runs `handler` once every image handed in so far is where it belongs.
+    /// Quitting waits for this: by then the editor is closed and the encoder
+    /// holds the only copy.
+    static func whenIdle(_ handler: @escaping () -> Void) {
+        if isIdle { handler() } else { idleHandlers.append(handler) }
+    }
+
+    private static func finishedOne() {
+        unfinished -= 1
+        guard isIdle else { return }
+        let handlers = idleHandlers
+        idleHandlers = []
+        handlers.forEach { $0() }
+    }
+
     static func encodeAsync(
         image: NSImage,
         quality: ScreenshotImageQuality,
@@ -31,12 +51,14 @@ enum ImageOutputEncoder {
             return
         }
 
+        unfinished += 1
         queue.async {
             let result = Result {
                 try encode(source: source, quality: quality)
             }
             DispatchQueue.main.async {
                 completion(result)
+                finishedOne()
             }
         }
     }
@@ -51,6 +73,7 @@ enum ImageOutputEncoder {
             return
         }
 
+        unfinished += 1
         queue.async {
             let result = Result {
                 let primary = try encode(source: source, quality: quality)
@@ -68,6 +91,7 @@ enum ImageOutputEncoder {
             }
             DispatchQueue.main.async {
                 completion(result)
+                finishedOne()
             }
         }
     }

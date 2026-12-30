@@ -11,7 +11,19 @@ final class MCPBridgeServer {
     private var acceptSource: DispatchSourceRead?
     private let workQueue = DispatchQueue(label: "com.chengffei.clip.mcp", attributes: .concurrent)
 
-    var isRunning: Bool { listenFD >= 0 }
+    /// Requests being answered at once. Each blocks a thread, and the pool
+    /// (about 64) is shared with captures, encoding and OCR.
+    static let maxConnections = 16
+    private let stateLock = NSLock()
+    private var running = false
+    private var connections = 0
+
+    /// Readable from the worker threads: requests still in progress when MCP
+    /// is turned off stop here.
+    var isRunning: Bool { stateLock.withLock { running } }
+
+    /// Called on the main thread after a client captured the screen, to show it in the menu bar.
+    var onCapture: (() -> Void)?
 
     func applyPreference() {
         if Defaults.mcpEnabled {
@@ -50,6 +62,7 @@ final class MCPBridgeServer {
         chmod(path, 0o600)
         _ = fcntl(fd, F_SETFL, fcntl(fd, F_GETFL) | O_NONBLOCK)
         listenFD = fd
+        stateLock.withLock { running = true }
 
         let source = DispatchSource.makeReadSource(fileDescriptor: fd, queue: workQueue)
         source.setEventHandler { [weak self] in self?.acceptPending() }
@@ -61,6 +74,7 @@ final class MCPBridgeServer {
 
     func stop() {
         guard listenFD >= 0 else { return }
+        stateLock.withLock { running = false }
         acceptSource?.cancel()
         acceptSource = nil
         listenFD = -1
@@ -80,14 +94,36 @@ final class MCPBridgeServer {
             setsockopt(client, SOL_SOCKET, SO_NOSIGPIPE, &noSigPipe, socklen_t(MemoryLayout<Int32>.size))
             var tv = timeval(tv_sec: 60, tv_usec: 0)
             setsockopt(client, SOL_SOCKET, SO_SNDTIMEO, &tv, socklen_t(MemoryLayout<timeval>.size))
+            // The request is one line, sent right after connecting.
+            tv.tv_sec = 5
             setsockopt(client, SOL_SOCKET, SO_RCVTIMEO, &tv, socklen_t(MemoryLayout<timeval>.size))
-            workQueue.async { [weak self] in self?.serve(client) }
+            let admitted = stateLock.withLock { () -> Bool in
+                guard connections < Self.maxConnections else { return false }
+                connections += 1
+                return true
+            }
+            guard admitted else {
+                FileLog.write("mcp: refused a connection, \(Self.maxConnections) already open")
+                Self.send(["ok": false, "error": "Clip is busy with other requests. Try again in a few seconds."], to: client)
+                close(client)
+                continue
+            }
+            workQueue.async { [self] in
+                serve(client)
+                stateLock.withLock { connections -= 1 }
+            }
         }
     }
 
     private func serve(_ fd: Int32) {
         defer { close(fd) }
-        let reply: [String: Any]
+        // The socket's 0600 mode already keeps other users out.
+        var uid = uid_t.max, gid = gid_t.max
+        guard getpeereid(fd, &uid, &gid) == 0, uid == geteuid() else {
+            FileLog.write("mcp: refused a connection from uid \(uid)")
+            return
+        }
+        var reply: [String: Any]
         do {
             let data = try MCPBridge.readAll(fd, limit: 1024 * 1024)
             guard let request = try JSONSerialization.jsonObject(with: data) as? [String: Any],
@@ -95,6 +131,7 @@ final class MCPBridgeServer {
                 throw ToolError("bad request")
             }
             let args = request["arguments"] as? [String: Any] ?? [:]
+            FileLog.write("mcp: \(Self.logLine(tool: tool, args: args)) by \(Self.clientDescription(fd))")
             reply = ["ok": true, "result": try handle(
                 tool: tool, args: args,
                 // Older `Clip mcp` processes close their side after asking.
@@ -105,9 +142,41 @@ final class MCPBridgeServer {
         } catch {
             reply = ["ok": false, "error": String(describing: error)]
         }
+        if !isRunning { reply = ["ok": false, "error": Self.turnedOff.message] }
+        Self.send(reply, to: fd)
+    }
+
+    private static func send(_ reply: [String: Any], to fd: Int32) {
         guard var out = try? JSONSerialization.data(withJSONObject: reply) else { return }
         out.append(0x0A)
         try? MCPBridge.writeAll(fd, out)
+    }
+
+    /// What was asked for, on one line. Values come from the client, so line
+    /// breaks are taken out.
+    static func logLine(tool: String, args: [String: Any]) -> String {
+        let details = ["target", "window_id", "display_id", "mode", "image_path"].compactMap { key in
+            args[key].map { "\(key)=\($0)" }
+        }
+        let line = ([tool] + details).joined(separator: " ")
+        return String(line.components(separatedBy: .newlines).joined(separator: " ").prefix(300))
+    }
+
+    /// The connecting process and its parent: for `Clip mcp`, the parent is
+    /// the AI client that started it.
+    static func clientDescription(_ fd: Int32) -> String {
+        var pid: pid_t = 0
+        var size = socklen_t(MemoryLayout<pid_t>.size)
+        guard getsockopt(fd, SOL_LOCAL, LOCAL_PEERPID, &pid, &size) == 0, pid > 0 else { return "unknown" }
+        func describe(_ pid: pid_t) -> String {
+            var path = [CChar](repeating: 0, count: 4 * Int(MAXPATHLEN))
+            let length = proc_pidpath(pid, &path, UInt32(path.count))
+            return "\(length > 0 ? String(cString: path) : "?")[\(pid)]"
+        }
+        var info = proc_bsdinfo()
+        let infoSize = Int32(MemoryLayout<proc_bsdinfo>.size)
+        guard proc_pidinfo(pid, PROC_PIDTBSDINFO, 0, &info, infoSize) == infoSize else { return describe(pid) }
+        return "\(describe(pid)) from \(describe(pid_t(info.pbi_ppid)))"
     }
 
     // MARK: - Tools
@@ -116,6 +185,8 @@ final class MCPBridgeServer {
         let message: String
         init(_ message: String) { self.message = message }
     }
+
+    private static let turnedOff = ToolError("MCP was turned off in Clip's settings")
 
     private func handle(tool: String, args: [String: Any], isWaiting: @escaping () -> Bool) throws -> [String: Any] {
         switch tool {
@@ -127,10 +198,7 @@ final class MCPBridgeServer {
         case "recognize_text":
             let capture: Capture
             if let path = args["image_path"] as? String, !path.isEmpty {
-                guard let loaded = NSImage(contentsOfFile: (path as NSString).expandingTildeInPath) else {
-                    throw ToolError("cannot read image at \(path)")
-                }
-                capture = Capture(image: loaded, frame: .null)
+                capture = Capture(image: try Self.loadImage(at: path), frame: .null)
             } else {
                 capture = try captureImage(args: args)
             }
@@ -222,7 +290,31 @@ final class MCPBridgeServer {
         var showsTopmost = false
     }
 
+    private static let maxImageFileBytes = 500 * 1_048_576
+
+    /// An image file named by the client. Devices and pipes can block or
+    /// never end, so only regular files are opened.
+    private static func loadImage(at path: String) throws -> NSImage {
+        let url = URL(fileURLWithPath: (path as NSString).expandingTildeInPath).resolvingSymlinksInPath()
+        guard let values = try? url.resourceValues(forKeys: [.isRegularFileKey, .fileSizeKey]),
+              values.isRegularFile == true else {
+            throw ToolError("cannot read image at \(path)")
+        }
+        guard (values.fileSize ?? 0) <= maxImageFileBytes else {
+            throw ToolError("the file at \(path) is larger than \(maxImageFileBytes / 1_048_576) MB")
+        }
+        guard let image = NSImage(contentsOf: url) else { throw ToolError("cannot read image at \(path)") }
+        return image
+    }
+
     private func captureImage(args: [String: Any]) throws -> Capture {
+        let capture = try takeImage(args: args)
+        DispatchQueue.main.async { [weak self] in self?.onCapture?() }
+        return capture
+    }
+
+    private func takeImage(args: [String: Any]) throws -> Capture {
+        guard isRunning else { throw Self.turnedOff }
         guard CGPreflightScreenCaptureAccess() else {
             throw ToolError("Clip has no Screen Recording permission")
         }
@@ -233,8 +325,8 @@ final class MCPBridgeServer {
             let (screen, rect) = try onMain { () throws -> (NSScreen, CGRect) in
                 let screen = displayID.flatMap(Self.screen(for:))
                     ?? NSScreen.screens.first(where: { $0.frame.contains(NSEvent.mouseLocation) })
-                    ?? NSScreen.screens[0]
-                guard let id = Self.displayID(of: screen) else { throw ToolError("no display") }
+                    ?? NSScreen.screens.first
+                guard let screen, let id = Self.displayID(of: screen) else { throw ToolError("no display") }
                 return (screen, CGDisplayBounds(id))
             }
             return Capture(image: try capture(rect: rect, screen: screen), frame: rect, showsTopmost: true)
@@ -413,13 +505,12 @@ final class MCPBridgeServer {
 
     private static func saveCapture(_ cg: CGImage, prefix: String = "clip") throws -> URL {
         defer { pruneOldCaptures() }
-        try? FileManager.default.createDirectory(at: MCPBridge.captureDirectoryURL, withIntermediateDirectories: true)
         let formatter = DateFormatter()
         formatter.dateFormat = "yyyyMMdd-HHmmss-SSS"
         let url = MCPBridge.captureDirectoryURL
             .appendingPathComponent("\(prefix)-\(formatter.string(from: Date())).png")
         guard let data = pngData(cg) else { throw ToolError("encode failed") }
-        try data.write(to: url)
+        guard try LatestCapture.keep(data, at: url, while: { shared.isRunning }) else { throw turnedOff }
         return url
     }
 
@@ -485,10 +576,7 @@ final class MCPBridgeServer {
     private static func showToUser(args: [String: Any]) throws -> [String: Any] {
         let base: NSImage
         if let path = args["image_path"] as? String, !path.isEmpty {
-            guard let loaded = NSImage(contentsOfFile: (path as NSString).expandingTildeInPath) else {
-                throw ToolError("cannot read image at \(path)")
-            }
-            base = loaded
+            base = try loadImage(at: path)
         } else if let latest = LatestCapture.load(), let loaded = NSImage(contentsOf: latest.url) {
             if let w = latest.info["point_width"] as? Double, let h = latest.info["point_height"] as? Double, w > 0, h > 0 {
                 loaded.size = NSSize(width: w, height: h)
@@ -517,11 +605,13 @@ final class MCPBridgeServer {
         let image = NSImage(cgImage: rendered, size: base.size)
         let pin = args["pin"] as? Bool ?? true
         let copy = args["copy"] as? Bool ?? false
+        guard shared.isRunning else { throw turnedOff }
+        var pinned = false
         DispatchQueue.main.sync {
-            if pin { PinLauncher.pin(image: image) }
+            if pin { pinned = PinLauncher.pin(image: image) }
             if copy { ClipboardManager.copyToClipboard(image: image) }
         }
-        var reply: [String: Any] = ["path": url.path, "pinned": pin, "copied": copy, "annotations": output.drawn]
+        var reply: [String: Any] = ["path": url.path, "pinned": pinned, "copied": copy, "annotations": output.drawn]
         if !skipped.isEmpty { reply["skipped"] = skipped }
         return reply
     }
@@ -678,7 +768,7 @@ final class MCPBridgeServer {
         // Keep a day's worth, and never more than the newest 40.
         let cutoff = Date().addingTimeInterval(-24 * 3600)
         let dated = files
-            .filter { $0.pathExtension == "png" && $0.lastPathComponent != "latest.png" }
+            .filter { LatestCapture.isClientCapture($0.lastPathComponent) }
             .map { ($0, (try? $0.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate ?? .distantPast) }
             .sorted { $0.1 > $1.1 }
         for (index, entry) in dated.enumerated() where index >= 40 || entry.1 < cutoff {

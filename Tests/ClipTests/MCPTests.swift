@@ -338,6 +338,93 @@ final class MCPTests: XCTestCase {
         XCTAssertFalse(FileManager.default.fileExists(atPath: captureDir))
     }
 
+    func testTurningMCPOffLeavesOtherFilesAlone() throws {
+        let folder = URL(fileURLWithPath: captureDir)
+        try FileManager.default.createDirectory(at: folder.appendingPathComponent("history"), withIntermediateDirectories: true)
+        let kept = ["notes.txt", "holiday.png", "clip-art.png", "history/essay.json"]
+        let ours = ["latest.png", "latest.json", "clip-20261229-101500-123.png", "clip-ai-20261229-101500-123.png",
+                    "history/capture-20261229-101500-123.png", "history/capture-20261229-101500-123.json"]
+        for name in kept + ours { try Data("x".utf8).write(to: folder.appendingPathComponent(name)) }
+        LatestCapture.clear()
+        LatestCapture.waitForWrites()
+        for name in kept { XCTAssertTrue(FileManager.default.fileExists(atPath: folder.appendingPathComponent(name).path), name) }
+        for name in ours { XCTAssertFalse(FileManager.default.fileExists(atPath: folder.appendingPathComponent(name).path), name) }
+    }
+
+    /// Connected while MCP was on, answered after it was turned off.
+    func testARequestInProgressEndsWhenMCPIsTurnedOff() throws {
+        let url = try writeTextImage("Mark me")
+        defer { try? FileManager.default.removeItem(at: url) }
+        MCPBridgeServer.shared.start()
+        let fd = try connect()
+        defer { close(fd) }
+        Thread.sleep(forTimeInterval: 0.2)
+        MCPBridgeServer.shared.stop()
+        let request = try JSONSerialization.data(withJSONObject: [
+            "tool": "show_to_user", "arguments": ["image_path": url.path, "pin": false]])
+        try MCPBridge.writeAll(fd, request + Data([0x0A]))
+        let reply = try readReply(fd)
+        XCTAssertEqual(reply["ok"] as? Bool, false)
+        XCTAssertTrue((reply["error"] as? String ?? "").contains("turned off"))
+        XCTAssertFalse(FileManager.default.fileExists(atPath: captureDir))
+    }
+
+    func testIdleConnectionsCannotUseUpTheThreads() throws {
+        MCPBridgeServer.shared.start()
+        var idle: [Int32] = []
+        defer { idle.forEach { close($0) } }
+        for _ in 0..<MCPBridgeServer.maxConnections {
+            idle.append(try connect())
+            Thread.sleep(forTimeInterval: 0.02)
+        }
+        Thread.sleep(forTimeInterval: 0.2)
+        let extra = try connect()
+        defer { close(extra) }
+        XCTAssertTrue((try readReply(extra)["error"] as? String ?? "").contains("busy"))
+        idle.forEach { close($0) }
+        idle = []
+        Thread.sleep(forTimeInterval: 0.3)
+        XCTAssertEqual(call("list_targets")["isError"] as? Bool, false)
+    }
+
+    func testImagePathOpensOnlyRegularFiles() throws {
+        MCPBridgeServer.shared.start()
+        let link = "/tmp/clip-mcp-link-\(UUID().uuidString).png"
+        try FileManager.default.createSymbolicLink(atPath: link, withDestinationPath: "/dev/zero")
+        defer { try? FileManager.default.removeItem(atPath: link) }
+        for path in ["/dev/zero", link, "/tmp", "/tmp/clip-does-not-exist.png"] {
+            let result = call("recognize_text", ["image_path": path], timeout: 10)
+            XCTAssertTrue(texts(result).joined().contains("cannot read image"), path)
+        }
+    }
+
+    func testTheLogNamesTheToolAndTheClient() throws {
+        XCTAssertEqual(MCPBridgeServer.logLine(tool: "capture", args: ["target": "window", "window_id": 7, "max_side": 900]),
+                       "capture target=window window_id=7")
+        XCTAssertEqual(MCPBridgeServer.logLine(tool: "a\nb", args: ["target": "x\r\ny"]), "a b target=x  y")
+        var pair: [Int32] = [0, 0]
+        XCTAssertEqual(socketpair(AF_UNIX, SOCK_STREAM, 0, &pair), 0)
+        defer { pair.forEach { close($0) } }
+        XCTAssertTrue(MCPBridgeServer.clientDescription(pair[0]).contains("[\(getpid())] from "),
+                      MCPBridgeServer.clientDescription(pair[0]))
+    }
+
+    private func connect() throws -> Int32 {
+        let fd = socket(AF_UNIX, SOCK_STREAM, 0)
+        var address = try XCTUnwrap(MCPBridge.makeAddress(path: socketPath))
+        let result = withUnsafePointer(to: &address) {
+            $0.withMemoryRebound(to: sockaddr.self, capacity: 1) {
+                Darwin.connect(fd, $0, socklen_t(MemoryLayout<sockaddr_un>.size))
+            }
+        }
+        XCTAssertEqual(result, 0)
+        return fd
+    }
+
+    private func readReply(_ fd: Int32) throws -> [String: Any] {
+        try XCTUnwrap(JSONSerialization.jsonObject(with: MCPBridge.readAll(fd)) as? [String: Any])
+    }
+
     func testCaptureIsRetriedOnceAndFailuresAreExplained() throws {
         struct Refused: Error {}
         var attempts = 0
@@ -501,5 +588,16 @@ extension MCPStdioServer {
         DispatchQueue.global().async { out = readResource(uri); done.fulfill() }
         test.wait(for: [done], timeout: 20)
         return out
+    }
+}
+
+final class RunningCopyTests: XCTestCase {
+    func testTheCopyStartedFirstStays() {
+        let early = Date(timeIntervalSince1970: 100), late = Date(timeIntervalSince1970: 200)
+        XCTAssertTrue(RunningCopy.isEarlier(launch: early, pid: 9, than: late, pid: 1))
+        XCTAssertFalse(RunningCopy.isEarlier(launch: late, pid: 1, than: early, pid: 9))
+        // Started together: one of the two gives way, not both.
+        XCTAssertTrue(RunningCopy.isEarlier(launch: early, pid: 1, than: early, pid: 9))
+        XCTAssertFalse(RunningCopy.isEarlier(launch: early, pid: 9, than: early, pid: 1))
     }
 }

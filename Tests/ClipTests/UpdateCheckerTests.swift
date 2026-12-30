@@ -23,4 +23,14 @@ final class UpdateCheckerTests: XCTestCase {
         XCTAssertNil(UpdateChecker.version(fromJSDelivr: Data(#"{"version": null}"#.utf8)))
         XCTAssertEqual(UpdateChecker.release(for: "0.5.0").pageURL.lastPathComponent, "v0.5.0")
     }
+
+    /// The version goes into the address the browser opens.
+    func testVersionsWithAnythingButDigitsAndDotsAreRefused() throws {
+        for bad in ["9.9.9/../../../../someone/else/releases", "9.9.9?x=1", "9", "1.2.3.4.5", "1..2", "1.2\n", "１.２"] {
+            let json = try JSONSerialization.data(withJSONObject: ["version": bad])
+            XCTAssertNil(UpdateChecker.version(fromJSDelivr: json), bad)
+        }
+        let url = try XCTUnwrap(URL(string: "https://github.com/chengffei/clip/releases/tag/v9.9.9%2F..%2F.."))
+        XCTAssertNil(UpdateChecker.release(fromTagURL: url))
+    }
 }

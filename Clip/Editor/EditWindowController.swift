@@ -2081,12 +2081,12 @@ class EditWindowController {
                 selectionWindow: hostSelectionView?.window,
                 hintWindow: hintWindow
             ) + [previewWindow].compactMap { $0.windowNumber > 0 ? CGWindowID($0.windowNumber) : nil },
-            isWholeWindow: isWindowCapture
+            isWholeWindow: isWindowCapture,
+            onPreviewUpdated: { [weak self] image, growsUp in
+                guard let self, self.isScrollCapturing else { return }
+                self.scrollPreviewWindow?.updatePreview(image, growsUp: growsUp, anchorRect: self.selectionRect, screen: self.screen)
+            }
         )
-        capturer.onPreviewUpdated = { [weak self] image, growsUp in
-            guard let self, self.isScrollCapturing else { return }
-            self.scrollPreviewWindow?.updatePreview(image, growsUp: growsUp, anchorRect: self.selectionRect, screen: self.screen)
-        }
         scrollCapturer = capturer
         FileLog.write("scroll capture started")
         installScrollCaptureKeyMonitor()
@@ -2147,7 +2147,6 @@ class EditWindowController {
         stopManualScrollCapture()
         removeScrollCaptureKeyMonitor()
         let finishingCapturer = scrollCapturer
-        finishingCapturer?.onPreviewUpdated = nil
         scrollCapturer = nil
         scrollCaptureControlWindow?.dismiss()
         scrollCaptureControlWindow = nil

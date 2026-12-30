@@ -91,6 +91,55 @@ final class RecordingKeepTests: XCTestCase {
         XCTAssertEqual(total, 10, accuracy: 0.1)
     }
 
+    // MARK: Ending once
+
+    @MainActor
+    func testATakeReportsItsEndOnce() async throws {
+        let engine = RecordingEngine()
+        var ends = 0
+        engine.onCompletion = { _, _ in ends += 1 }
+        engine.fail(RecordingEngine.RecordingError.noFrames)
+        engine.fail(RecordingEngine.RecordingError.noDisplay)
+        try await Task.sleep(nanoseconds: 200_000_000)
+        XCTAssertEqual(ends, 1)
+    }
+
+    /// A second copy of Clip must not "recover" what the first is recording.
+    func testATakeOfARunningProcessIsNotAnOrphan() throws {
+        XCTAssertFalse(RecordingEngine.belongsToRunningProcess(RecordingEngine.makeOutputURL()), "our own")
+        let other = Process()
+        other.executableURL = URL(fileURLWithPath: "/bin/sleep")
+        other.arguments = ["60"]
+        try other.run()
+        let take = folder.appendingPathComponent("clip-recording-20261229-101500-\(other.processIdentifier)-A1B2C3D4-1-2.mp4")
+        try Data().write(to: take)
+        XCTAssertTrue(RecordingEngine.belongsToRunningProcess(take))
+        // Made before that process started: the number was reused.
+        try FileManager.default.setAttributes([.creationDate: Date(timeIntervalSinceNow: -3600)], ofItemAtPath: take.path)
+        XCTAssertFalse(RecordingEngine.belongsToRunningProcess(URL(fileURLWithPath: take.path)))
+        try FileManager.default.setAttributes([.creationDate: Date()], ofItemAtPath: take.path)
+        other.terminate()
+        other.waitUntilExit()
+        XCTAssertFalse(RecordingEngine.belongsToRunningProcess(URL(fileURLWithPath: take.path)))
+        let old = folder.appendingPathComponent("clip-recording-20261229-101500-A1B2C3D4-1111-2222.mp4")
+        try Data().write(to: old)
+        XCTAssertFalse(RecordingEngine.belongsToRunningProcess(old), "named by 0.14.1 or earlier")
+    }
+
+    @MainActor
+    func testQuittingCanWaitForAnImageBeingSaved() {
+        let image = NSImage(size: NSSize(width: 300, height: 300), flipped: false) {
+            NSColor.orange.setFill(); $0.fill(); return true
+        }
+        let idle = expectation(description: "idle")
+        var saved = false
+        ImageOutputEncoder.encodeAsync(image: image, quality: .original) { _ in saved = true }
+        XCTAssertFalse(ImageOutputEncoder.isIdle)
+        ImageOutputEncoder.whenIdle { XCTAssertTrue(saved); idle.fulfill() }
+        wait(for: [idle], timeout: 10)
+        XCTAssertTrue(ImageOutputEncoder.isIdle)
+    }
+
     // MARK: Saving
 
     func testAnUnusableFolderFallsBackInsteadOfLosingTheTake() throws {

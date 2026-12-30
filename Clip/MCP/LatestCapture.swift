@@ -93,10 +93,39 @@ enum LatestCapture {
         return (imageURL, info)
     }
 
+    /// Writes a capture an AI client took, unless `allowed` says no. Runs on
+    /// the queue `clear()` uses, so nothing lands in the folder after it.
+    static func keep(_ data: Data, at url: URL, while allowed: () -> Bool) throws -> Bool {
+        try queue.sync {
+            guard allowed() else { return false }
+            try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try data.write(to: url)
+            return true
+        }
+    }
+
+    /// Names given to captures taken by AI clients: clip-20261229-101500-123.png.
+    static func isClientCapture(_ name: String) -> Bool {
+        name.range(of: #"^clip(-ai)?-\d{8}-\d{6}-\d{3}\.png$"#, options: .regularExpression) != nil
+    }
+
     /// Deletes everything kept for AI clients: this history and the captures
-    /// they took themselves. The folder holds nothing else.
+    /// they took themselves. Only files Clip names itself, and the folders
+    /// once empty: CLIP_MCP_CAPTURE_DIR can point at any folder.
     static func clear() {
-        let folder = MCPBridge.captureDirectoryURL
-        queue.async { try? FileManager.default.removeItem(at: folder) }
+        let folder = MCPBridge.captureDirectoryURL, history = historyURL
+        queue.async {
+            let fm = FileManager.default
+            func remove(in directory: URL, where isOurs: (String) -> Bool) {
+                for name in (try? fm.contentsOfDirectory(atPath: directory.path)) ?? [] where isOurs(name) {
+                    try? fm.removeItem(at: directory.appendingPathComponent(name))
+                }
+                rmdir(directory.path)
+            }
+            remove(in: history) {
+                $0.range(of: #"^capture-\d{8}-\d{6}-\d{3}\.(png|json)$"#, options: .regularExpression) != nil
+            }
+            remove(in: folder) { $0 == "latest.png" || $0 == "latest.json" || isClientCapture($0) }
+        }
     }
 }

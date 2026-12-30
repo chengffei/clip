@@ -60,9 +60,27 @@ class StatusBarController: NSObject {
     var recordingState: RecordingState = .idle {
         didSet {
             guard recordingState != oldValue else { return }
-            statusItem.button?.image = recordingState == .idle ? Self.statusBarIcon() : Self.recordingIcon()
+            showStateIcon()
             setupMenu()
         }
+    }
+
+    private func showStateIcon() {
+        statusItem.button?.image = recordingState == .idle ? Self.statusBarIcon() : Self.recordingIcon()
+    }
+
+    private var clientCaptureEnd: DispatchWorkItem?
+
+    /// An AI client took a capture: a camera for a second, longer while more follow.
+    func noteClientCapture() {
+        clientCaptureEnd?.cancel()
+        let image = NSImage(systemSymbolName: "camera.fill", accessibilityDescription: "Clip")?
+            .withSymbolConfiguration(NSImage.SymbolConfiguration(pointSize: 15, weight: .regular))
+        image?.isTemplate = true
+        statusItem.button?.image = image
+        let end = DispatchWorkItem { [weak self] in self?.showStateIcon() }
+        clientCaptureEnd = end
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1, execute: end)
     }
 
     var onRestoreDiscardedEdit: (() -> Void)?

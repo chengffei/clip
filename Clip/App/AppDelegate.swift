@@ -17,7 +17,9 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     private var mcpInteractive: MCPInteractiveRequest?
     private struct MCPInteractiveRequest {
         let completion: (NSImage?) -> Void
-        let generation: Int
+        /// `LatestCapture` generation when `overlay` opened. What the user
+        /// captures before that is not meant for the AI.
+        var generation: Int
         let scrolling: Bool
         let id: UUID
         /// False once the client has gone away or cancelled.
@@ -52,6 +54,12 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         FileLog.write("launch accessibility=\(AppPermissions.accessibilityGranted) screenRecording=\(AppPermissions.screenRecordingGranted)")
+        if let running = RunningCopy.earlier() {
+            // Two copies would both answer ⌘⌘ and fight over the MCP socket.
+            FileLog.write("another copy is running (pid \(running.processIdentifier)), handing over")
+            RunningCopy.show(running) { NSApp.terminate(nil) }
+            return
+        }
         Defaults.removeRetiredKeys()
         MCPBridgeServer.shared.applyPreference()
 
@@ -128,6 +136,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             onOpenSettings: { [weak self] in self?.openSettings() }
         )
         statusBarController.setMenuBarVisible(Defaults.showMenuBar)
+        MCPBridgeServer.shared.onCapture = { [weak self] in self?.statusBarController.noteClientCapture() }
         statusBarController.onQuit = { [weak self] in self?.requestQuit() }
         statusBarController.onStopRecording = { [weak self] in self?.stopRecordingAndSave() }
         statusBarController.onTogglePauseRecording = { [weak self] in
@@ -523,6 +532,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             overlayController?.cursorChipOverride = pending.scrolling ? L10n.mcpScrollForAI : L10n.mcpFrameForAI
             overlayController?.startsScrollCapture = pending.scrolling
             mcpInteractive?.overlay = overlayController
+            mcpInteractive?.generation = LatestCapture.currentGeneration
         }
         overlayController?.activate()
         applyHotkeyState()
@@ -756,7 +766,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             if let url {
                 if wasDiscarded { discardTake(url) } else { placeTake(url) }
             }
-            NSApp.reply(toApplicationShouldTerminate: true)
+            ImageOutputEncoder.whenIdle { NSApp.reply(toApplicationShouldTerminate: true) }
             return
         }
         if wasDiscarded {
@@ -843,6 +853,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         )) ?? []
         let takes = files.filter {
             $0.lastPathComponent.hasPrefix(RecordingEngine.temporaryFilePrefix) && $0.pathExtension == "mp4"
+                && !RecordingEngine.belongsToRunningProcess($0)
         }
         guard !takes.isEmpty else { return }
         Task { @MainActor in
@@ -872,13 +883,18 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         if let pendingTake {
             placeTake(pendingTake)
-            return .terminateNow
+        } else if let recordingEngine {
+            quitAfterRecording = true
+            recordingEngine.stopRecording()
         }
-        guard let recordingEngine else { return .terminateNow }
-        quitAfterRecording = true
-        recordingEngine.stopRecording()
-        // Never hold up a logout for good; the next launch recovers the file.
-        DispatchQueue.main.asyncAfter(deadline: .now() + 10) {
+        if !quitAfterRecording {
+            if ImageOutputEncoder.isIdle { return .terminateNow }
+            FileLog.write("quit waits for an image being saved")
+            ImageOutputEncoder.whenIdle { NSApp.reply(toApplicationShouldTerminate: true) }
+        }
+        // Never hold up a logout for good. The next launch recovers a take, but
+        // not an image, so that gets longer (a very long one encodes in ~20 s).
+        DispatchQueue.main.asyncAfter(deadline: .now() + (quitAfterRecording ? 10 : 30)) {
             NSApp.reply(toApplicationShouldTerminate: true)
         }
         return .terminateLater

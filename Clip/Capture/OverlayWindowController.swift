@@ -1135,8 +1135,8 @@ class OverlayWindowController {
 
     private func enterSuspendedSelection() {
         guard let suspendedDraft else { return }
-        let screen = screenForSuspendedDraft(suspendedDraft)
-        guard let window = windows.first(where: { $0.screen == screen }),
+        guard let screen = screenForSuspendedDraft(suspendedDraft),
+              let window = windows.first(where: { $0.screen == screen }),
               let selectionView = window.contentView as? SelectionView
         else { return }
 
@@ -1174,7 +1174,7 @@ class OverlayWindowController {
         )
     }
 
-    private func screenForSuspendedDraft(_ draft: SuspendedEditDraft) -> NSScreen {
+    private func screenForSuspendedDraft(_ draft: SuspendedEditDraft) -> NSScreen? {
         if let displayID = draft.screenDisplayID,
            let screen = NSScreen.screens.first(where: {
                ($0.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? CGDirectDisplayID) == displayID
@@ -1184,7 +1184,7 @@ class OverlayWindowController {
         if let screen = NSScreen.screens.first(where: { $0.frame == draft.screenFrame }) {
             return screen
         }
-        return screenForMouseLocation() ?? NSScreen.main ?? NSScreen.screens.first!
+        return screenForMouseLocation() ?? NSScreen.main ?? NSScreen.screens.first
     }
 
     private func screenForMouseLocation() -> NSScreen? {
@@ -1376,7 +1376,7 @@ class OverlayWindowController {
     }
 
     private func convertToCGRect(_ screenRect: NSRect) -> CGRect {
-        let primaryHeight = NSScreen.screens[0].frame.height
+        let primaryHeight = NSScreen.screens.first?.frame.height ?? 0
         return CGRect(
             x: screenRect.origin.x,
             y: primaryHeight - screenRect.origin.y - screenRect.height,

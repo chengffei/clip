@@ -46,7 +46,8 @@ final class ScrollCapturer {
     }
 
     /// The page so far, and whether it grows upward.
-    var onPreviewUpdated: ((NSImage, Bool) -> Void)?
+    /// Fixed at creation because the capture queue reads it.
+    private let onPreviewUpdated: ((NSImage, Bool) -> Void)?
     /// Readable from any thread without waiting on the capture queue, which
     /// may itself be waiting on the main thread.
     var frameCount: Int { countLock.withLock { storedFrameCount } }
@@ -80,6 +81,8 @@ final class ScrollCapturer {
     /// Mean pixel difference of the overlap `findOverlap` last settled on;
     /// lower is a closer match. Infinity when it found none.
     private var lastMatchScore: Double = .infinity
+    /// Set once stitching starts; a poll that was still queued then does nothing.
+    private var finished = false
 
     // MARK: - Sticky element exclusion state
     //
@@ -126,8 +129,10 @@ final class ScrollCapturer {
         rect: CGRect,
         screen: NSScreen,
         excludingWindowNumbers: [CGWindowID] = [],
-        isWholeWindow: Bool = false
+        isWholeWindow: Bool = false,
+        onPreviewUpdated: ((NSImage, Bool) -> Void)? = nil
     ) {
+        self.onPreviewUpdated = onPreviewUpdated
         // Covers the largest system window radius (26 pt) with some margin.
         self.windowCornerRows = isWholeWindow ? Int(32 * screen.backingScaleFactor) : 0
         // Fractional point rects made ScreenCaptureKit resample every frame,
@@ -218,6 +223,7 @@ final class ScrollCapturer {
 
     func stopAndStitch(completion: @escaping (NSImage?) -> Void) {
         captureQueue.async {
+            self.finished = true
             var result: NSImage?
 
             if let stream = self.stream, stream.isRunning {
@@ -267,6 +273,7 @@ final class ScrollCapturer {
     func captureSynchronously(expectedShiftPoints: CGFloat) -> FrameOutcome {
         var outcome: FrameOutcome = .noNewContent
         captureQueue.sync {
+            guard !finished else { return }
             outcome = captureFrame(expectedShiftPoints: expectedShiftPoints, settled: false)
         }
         return outcome
@@ -823,7 +830,7 @@ final class ScrollCapturer {
 
     private func stitchAcceptedFrames() -> NSImage? {
         // Top to bottom, whichever way the user scrolled.
-        let frames = scrollsUp == true ? Array(self.frames.reversed()) : self.frames
+        var frames = scrollsUp == true ? Array(self.frames.reversed()) : self.frames
         let overlaps = scrollsUp == true ? Array(self.overlaps.reversed()) : self.overlaps
         guard let firstFrame = frames.first else { return nil }
 
@@ -841,9 +848,16 @@ final class ScrollCapturer {
         guard let stitchedBitmap = makeOutputBitmap(
             from: firstFrame.bitmap,
             totalHeightPixels: totalHeightPixels
-        ) else {
+        ), let blank = BitmapData(width: 1, height: 1, format: firstFrame.bitmap.imageFormat) else {
+            FileLog.write("scroll capture could not allocate \(totalHeightPixels) rows; keeping the first frame only")
             return firstFrame.image
         }
+
+        // From here each frame is let go as soon as its rows are copied.
+        // Keeping them all until the end held the page in memory twice.
+        for index in self.frames.indices { self.frames[index].bitmap = blank }
+        trackedFrame = nil
+        pendingFrame = nil
 
         var destinationRow = 0
 
@@ -860,6 +874,7 @@ final class ScrollCapturer {
             )
 
             destinationRow += rowsToCopy
+            if index != frames.indices.last { frames[index].bitmap = blank }
         }
         if footer > 0, let last = frames.last {
             copyRows(
@@ -1419,7 +1434,7 @@ final class ScrollCapturer {
 
     private final class BitmapData {
         /// Keeps the pixel bytes alive: an NSBitmapImageRep, the CFData of a
-        /// captured CGImage, or an NSMutableData allocated here.
+        /// captured CGImage, or a buffer allocated here.
         private let storage: AnyObject
         /// Set when `data` points into a CFData; CGImages are then built over
         /// it directly instead of copying the pixels out.
@@ -1493,10 +1508,17 @@ final class ScrollCapturer {
             guard width > 0, height > 0 else { return nil }
             let bytesPerPixel = max(1, format.bitsPerPixel / 8)
             let rowBytes = width * bytesPerPixel
-            guard let buffer = NSMutableData(length: rowBytes * height) else { return nil }
-            storage = buffer
-            backingData = buffer as CFData
-            data = buffer.mutableBytes.assumingMemoryBound(to: UInt8.self)
+            // Mapped directly: NSMutableData writes every page up front, and
+            // malloc keeps freed buffers of this size around. This way the
+            // stitched image takes memory only as its rows are filled, while
+            // the frames it is made from give theirs back.
+            let count = rowBytes * height
+            guard let buffer = mmap(nil, count, PROT_READ | PROT_WRITE, MAP_ANON | MAP_PRIVATE, -1, 0),
+                  buffer != MAP_FAILED else { return nil }
+            let owner = NSData(bytesNoCopy: buffer, length: count) { munmap($0, $1) } as CFData
+            storage = owner
+            backingData = owner
+            data = buffer.assumingMemoryBound(to: UInt8.self)
             self.bytesPerRow = rowBytes
             self.width = width
             self.height = height

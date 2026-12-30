@@ -54,6 +54,31 @@ final class MCPInteractiveOwnershipTests: XCTestCase {
         XCTAssertEqual(answers.count, 1)
     }
 
+    /// The user takes a shot of their own, then opens the AI's selection and
+    /// cancels it: the AI hears "cancelled", not the private shot.
+    func testAShotTakenWhileTheAIWaitsIsNotHandedOver() throws {
+        guard AppPermissions.screenRecordingGranted else { throw XCTSkip("needs Screen Recording") }
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("clip-own-\(UUID().uuidString)")
+        setenv("CLIP_MCP_CAPTURE_DIR", folder.path, 1)
+        let enabled = UserDefaults.standard.object(forKey: "mcpEnabled")
+        Defaults.mcpEnabled = true
+        defer {
+            LatestCapture.waitForWrites()
+            UserDefaults.standard.set(enabled, forKey: "mcpEnabled")
+            unsetenv("CLIP_MCP_CAPTURE_DIR")
+            try? FileManager.default.removeItem(at: folder)
+        }
+        let app = makeApp()
+        XCTAssertTrue(app.startMCPInteractiveCapture { self.answers.append($0) })
+        LatestCapture.record(NSImage(size: NSSize(width: 20, height: 20), flipped: false) {
+            NSColor.red.setFill(); $0.fill(); return true
+        }, source: "copy")
+        app.handleTrigger()
+        try XCTUnwrap(app.overlayForTesting).cancel()
+        XCTAssertEqual(answers.count, 1)
+        XCTAssertNil(answers[0])
+    }
+
     func testAnImageFinishedAfterTheClientLeftStaysWithTheUser() throws {
         guard AppPermissions.screenRecordingGranted else { throw XCTSkip("needs Screen Recording") }
         let app = makeApp()

@@ -83,11 +83,13 @@ enum PinLauncher {
     /// Creates a floating pinned window for `image`. When `origin` is nil the
     /// window is centered on the screen under the cursor. Oversized images are
     /// scaled down to fit the screen.
+    /// Returns false when no display is connected.
+    @discardableResult
     static func pin(
         image: NSImage,
         at origin: NSPoint? = nil
-    ) {
-        let screen = activeScreen()
+    ) -> Bool {
+        guard let screen = activeScreen() else { return false }
         let size = fittedSize(for: image.size, on: screen)
         let frameOrigin = origin ?? centeredOrigin(for: size, on: screen)
 
@@ -96,6 +98,7 @@ enum PinLauncher {
             size: size,
             origin: frameOrigin
         )
+        return true
     }
 
     /// Pins the image on the clipboard: image data, or an image file copied
@@ -167,11 +170,11 @@ enum PinLauncher {
 
     // MARK: - Helpers
 
-    private static func activeScreen() -> NSScreen {
+    private static func activeScreen() -> NSScreen? {
         let cursor = NSEvent.mouseLocation
         return NSScreen.screens.first(where: { $0.frame.contains(cursor) })
             ?? NSScreen.main
-            ?? NSScreen.screens[0]
+            ?? NSScreen.screens.first
     }
 
 

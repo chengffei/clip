@@ -116,8 +116,13 @@ enum UpdateChecker {
     static func version(fromJSDelivr data: Data) -> String? {
         struct Payload: Decodable { let version: String? }
         guard let version = (try? JSONDecoder().decode(Payload.self, from: data))?.version,
-              version.first?.isNumber == true else { return nil }
+              isVersion(version) else { return nil }
         return version
+    }
+
+    /// Digits and dots only: the version becomes part of the page address.
+    private static func isVersion(_ text: String) -> Bool {
+        text.range(of: #"\A[0-9]+(\.[0-9]+){1,3}\z"#, options: .regularExpression) != nil
     }
 
     /// Reads the version from a release page URL such as
@@ -127,7 +132,7 @@ enum UpdateChecker {
         guard parts.count >= 2, parts[parts.count - 2] == "tag" else { return nil }
         let tag = parts[parts.count - 1]
         let version = tag.hasPrefix("v") ? String(tag.dropFirst()) : tag
-        guard version.first?.isNumber == true else { return nil }
+        guard isVersion(version) else { return nil }
         return Release(version: version, pageURL: url)
     }
 

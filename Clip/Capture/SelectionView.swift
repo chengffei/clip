@@ -742,13 +742,13 @@ class SelectionView: NSView {
     private func updateWindowHover(screenPoint: NSPoint) {
         guard let detector = windowDetector,
               let win = self.window,
-              let screen = win.screen else {
+              let screen = win.screen,
+              let primaryHeight = NSScreen.screens.first?.frame.height else {
             clearHover()
             return
         }
 
         // Convert screen point → CG point
-        let primaryHeight = NSScreen.screens[0].frame.height
         let cgPoint = CGPoint(x: screenPoint.x, y: primaryHeight - screenPoint.y)
 
         if let detected = detector.windowAt(cgPoint: cgPoint) {

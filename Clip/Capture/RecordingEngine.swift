@@ -54,6 +54,9 @@ final class RecordingEngine: NSObject {
     }
 
     private(set) var state: State = .idle
+    /// `onCompletion` has run for this take. Stopping while the stream is
+    /// still starting can otherwise report twice. Main thread only.
+    private var completed = false
 
     private let fps: Int
     private let recordingQueue = DispatchQueue(label: "clip.recording")
@@ -91,6 +94,7 @@ final class RecordingEngine: NSObject {
         excludeWindowNumbers: [CGWindowID] = []
     ) {
         guard state == .idle else { return }
+        completed = false
         guard rect.width > 0, rect.height > 0 else {
             fail(RecordingError.invalidSelection)
             return
@@ -252,6 +256,8 @@ final class RecordingEngine: NSObject {
                 self?.startProgressTimer()
             }
         } catch {
+            // Stopped meanwhile: finalizeCapture owns the writer and reports.
+            guard captureActive.get() else { return }
             fail(error)
         }
     }
@@ -304,8 +310,14 @@ final class RecordingEngine: NSObject {
             return
         }
         self.writer = nil
+        complete(writer.url, error)
+    }
+
+    private func complete(_ url: URL?, _ error: Error?) {
         state = .idle
-        onCompletion?(writer.url, error)
+        guard !completed else { return }
+        completed = true
+        onCompletion?(url, error)
     }
 
     private func startProgressTimer() {
@@ -320,7 +332,7 @@ final class RecordingEngine: NSObject {
         progressTimer = timer
     }
 
-    private func fail(_ error: Error) {
+    func fail(_ error: Error) {
         captureActive.set(false)
         capturePaused.set(false)
         recordingQueue.sync {}
@@ -329,8 +341,7 @@ final class RecordingEngine: NSObject {
             guard let self else { return }
             self.progressTimer?.invalidate()
             self.progressTimer = nil
-            self.state = .idle
-            self.onCompletion?(nil, error)
+            self.complete(nil, error)
         }
     }
 
@@ -342,7 +353,21 @@ final class RecordingEngine: NSObject {
 
     static let temporaryFilePrefix = "clip-recording-"
 
-    private static func makeOutputURL() -> URL {
+    /// True while the process that is writing or saving this take still runs,
+    /// such as a second copy of Clip. A process that started after the file
+    /// was made only reuses the number.
+    static func belongsToRunningProcess(_ url: URL) -> Bool {
+        // clip-recording-<date>-<time>-<pid>-<token>.mp4
+        let parts = url.lastPathComponent.dropFirst(temporaryFilePrefix.count).split(separator: "-")
+        guard parts.count > 3, let pid = pid_t(parts[2]), pid != getpid() else { return false }
+        var info = proc_bsdinfo()
+        let size = Int32(MemoryLayout<proc_bsdinfo>.size)
+        guard proc_pidinfo(pid, PROC_PIDTBSDINFO, 0, &info, size) == size,
+              let created = (try? url.resourceValues(forKeys: [.creationDateKey]))?.creationDate else { return false }
+        return Date(timeIntervalSince1970: TimeInterval(info.pbi_start_tvsec)) <= created
+    }
+
+    static func makeOutputURL() -> URL {
         let formatter = DateFormatter()
         formatter.dateFormat = "yyyyMMdd-HHmmss"
         formatter.locale = Locale(identifier: "en_US_POSIX")
@@ -350,7 +375,7 @@ final class RecordingEngine: NSObject {
         let token = ProcessInfo.processInfo.globallyUniqueString
             .replacingOccurrences(of: "/", with: "-")
         return FileManager.default.temporaryDirectory
-            .appendingPathComponent("\(temporaryFilePrefix)\(date)-\(token).mp4")
+            .appendingPathComponent("\(temporaryFilePrefix)\(date)-\(getpid())-\(token).mp4")
     }
 
     enum RecordingError: LocalizedError {

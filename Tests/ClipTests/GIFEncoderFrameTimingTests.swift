@@ -33,10 +33,20 @@ final class GIFEncoderFrameTimingTests: XCTestCase {
         XCTAssertEqual(try encode([(0, 9)], end: 5).map(\.delay).reduce(0, +), 5, accuracy: 0.02)
     }
 
-    private func encode(_ input: [(time: Double, gray: UInt8)], end: Double) throws -> [(delay: Double, gray: Int)] {
+    /// A long take is encoded in pieces and joined; it must play the same.
+    func testJoinedSegmentsMatchOneEncode() throws {
+        let input = (0..<40).map { (Double($0) / 15, UInt8($0 * 6)) }
+        let whole = try encode(input, end: 3), joined = try encode(input, end: 3, maxSegmentBytes: 7 * 64)
+        XCTAssertEqual(joined.map(\.delay), whole.map(\.delay))
+        // Colors are rounded to a palette either way.
+        for (frame, source) in zip(joined, input) { XCTAssertEqual(Double(frame.gray), Double(source.1), accuracy: 6) }
+    }
+
+    private func encode(_ input: [(time: Double, gray: UInt8)], end: Double,
+                        maxSegmentBytes: Int = .max) throws -> [(delay: Double, gray: Int)] {
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("clip-gif-timing-\(UUID().uuidString).gif")
         defer { try? FileManager.default.removeItem(at: url) }
-        let encoder = GIFEncoder(url: url, fps: 15)
+        let encoder = GIFEncoder(url: url, fps: 15, maxSegmentBytes: maxSegmentBytes)
         for frame in input { encoder.addFrame(try RecordingFixture.buffer(gray: frame.gray), at: frame.time) }
         XCTAssertTrue(encoder.finish(at: end))
         let source = try XCTUnwrap(CGImageSourceCreateWithURL(url as CFURL, nil))
